@@ -52,7 +52,7 @@
 
 | Resource | Link / Details |
 | :--- | :--- |
-| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.23.apk` (v2.4.23)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.24/AskOptSam-v2.4.24.apk) |
+| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.24.apk` (v2.4.24)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.24/AskOptSam-v2.4.24.apk) |
 | **Single source** | Releases come from `askoptsam-eye` only; `askoptsam-app` is archived. |
 | **All Releases** | [GitHub Releases Page](https://github.com/galaxymushi/askoptsam-eye/releases) |
 | **Latest Version** | `2.4.24` (`versionCode 37`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
