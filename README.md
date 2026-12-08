@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="assets/branding/logo.png" width="150" alt="AskOptSam Logo" />
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="assets/branding/eye-mark.png" width="115" alt="Eye Msaidizi wa Maono Logo" />
@@ -15,12 +15,12 @@
   <a href="https://github.com/galaxymushi/askoptsam-eye/releases/latest">
     <img src="https://img.shields.io/github/v/release/galaxymushi/askoptsam-eye?style=for-the-badge&label=Latest%20Release&color=0B5FF2" alt="Latest Release" />
   </a>
-  <a href="https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.23/AskOptSam-v2.4.23.apk">
-    <img src="https://img.shields.io/badge/Download_APK-v2.4.23-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
+  <a href="https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.24/AskOptSam-v2.4.24.apk">
+    <img src="https://img.shields.io/badge/Download_APK-v2.4.24-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
   </a>
   <img src="https://img.shields.io/badge/Flutter-3.47-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Gemini_AI-2.5_Flash_%2B_TTS-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini 2.5 Flash" />
-  <img src="https://img.shields.io/badge/Tests-59_Passing-10B981?style=for-the-badge" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/Tests-77_Passing-10B981?style=for-the-badge" alt="Tests Passing" />
 </p>
 
 <p align="center">
@@ -40,8 +40,8 @@
 
 **AskOptSam** is a unified Android application built for **Optsam Eye Care (Dar es Salaam, Tanzania)** that brings together two core experiences in a single accessible mobile app:
 
-1. **AskOptSam Optometry Assistant** — Interactive bilingual (Kiswahili & English) eye-health consultation, an autonomous daily eye-care briefing (**Jambo Jipya la Leo**), and a curated **28-day Eye Health Library (Maktaba)** featuring real, openly-licensed clinical and anatomical photographs.
-2. **Eye &middot; Msaidizi wa Maono** — A high-contrast, voice-guided camera assistant engineered for blind and low-vision users. Powered by **Gemini 2.5 Flash** vision (`gemini-2.5-flash`) and **Gemini Neural Text-to-Speech** (`gemini-2.5-flash-preview-tts`), it reads printed text aloud (**Soma**), answers spoken or typed questions about what is in front of the camera (**Uliza**), and narrates real-time spatial descriptions for safe navigation (**Elezea**).
+1. **AskOptSam Optometry Assistant** â€” Interactive bilingual (Kiswahili & English) eye-health consultation, an autonomous daily eye-care briefing (**Jambo Jipya la Leo**), and a curated **28-day Eye Health Library (Maktaba)** featuring real, openly-licensed clinical and anatomical photographs.
+2. **Eye &middot; Msaidizi wa Maono** â€” A high-contrast, voice-guided camera assistant engineered for blind and low-vision users. Powered by **Gemini 2.5 Flash** vision (`gemini-2.5-flash`) and **Gemini Neural Text-to-Speech** (`gemini-2.5-flash-preview-tts`), it reads printed text aloud (**Soma**), answers spoken or typed questions about what is in front of the camera (**Uliza**), and narrates real-time spatial descriptions for safe navigation (**Elezea**).
 
 > [!IMPORTANT]
 > **Medical Disclaimer:** AskOptSam provides general optometry and eye-health education and visual assistance. It is not a medical diagnostic device and does not replace a comprehensive eye exam by a licensed optometrist or ophthalmologist. For ocular emergencies (chemical splash, sudden vision loss, severe trauma), visit a clinic immediately.
@@ -52,15 +52,15 @@
 
 | Resource | Link / Details |
 | :--- | :--- |
-| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.23.apk` (v2.4.23)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.23/AskOptSam-v2.4.23.apk) |
-| **Direct APK (Mirror)** | [**Download from `askoptsam-app` (v2.4.23)**](https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.23/AskOptSam-v2.4.23.apk) |
+| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.23.apk` (v2.4.23)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.24/AskOptSam-v2.4.24.apk) |
+| **Single source** | Releases come from `askoptsam-eye` only; `askoptsam-app` is archived. |
 | **All Releases** | [GitHub Releases Page](https://github.com/galaxymushi/askoptsam-eye/releases) |
-| **Latest Version** | `2.4.23` (`versionCode 36`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| **Latest Version** | `2.4.24` (`versionCode 37`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
 | **Minimum Android** | Android 7.0+ (API 24+) |
 | **Support & Clinic** | [optsamtz@gmail.com](mailto:optsamtz@gmail.com) |
 
 ### Installation Steps
-1. Tap the **Direct APK** link above on your Android phone to download `AskOptSam-v2.4.23.apk`.
+1. Tap the **Direct APK** link above on your Android phone to download `AskOptSam-v2.4.24.apk`.
 2. Open the downloaded file and allow *"Install from this source"* if prompted by Android.
 3. **Automatic Over-the-Air Updates:** Once installed, AskOptSam checks GitHub Releases automatically and notifies you both in the notification bell and via an in-app update dialog whenever a new version is published.
 
@@ -96,7 +96,7 @@ Built specifically for blind, low-vision, and elderly users with oversized touch
   - Hold or tap the microphone (`speech_to_text` with `sw-TZ` and `en-US` locales) or type a question about what is in front of the camera.
   - Answers concisely using clock-face directions (e.g., *"at 12 o'clock"*).
 - **Elezea (Describe Scene & Continuous Guidance):**
-  - Describes the path ahead in 2–4 clear sentences, prioritizing walking hazards: stairs, curbs, vehicles, obstacles, doorways, and signs.
+  - Describes the path ahead in 2â€“4 clear sentences, prioritizing walking hazards: stairs, curbs, vehicles, obstacles, doorways, and signs.
   - Includes **Endelea (Continuous Auto-Describe)** mode that captures and narrates the surroundings every 6 seconds hands-free.
 
 ---
@@ -105,7 +105,7 @@ Built specifically for blind, low-vision, and elderly users with oversized touch
 
 | Component | Model / Engine | Highlights |
 | :--- | :--- | :--- |
-| **Vision & OCR (`Soma`, `Uliza`, `Elezea`)** | `gemini-2.5-flash` | Configured with `thinkingBudget: 0` for ~1.5s–2.8s visual recognition latency; automatic fallback to `gemini-3.5-flash`. |
+| **Vision & OCR (`Soma`, `Uliza`, `Elezea`)** | `gemini-2.5-flash` | Configured with `thinkingBudget: 0` for ~1.5sâ€“2.8s visual recognition latency; automatic fallback to `gemini-3.5-flash`. |
 | **Neural Voice TTS (`GeminiVoice`)** | `gemini-2.5-flash-preview-tts` | Synthesizes natural 24 kHz 16-bit PCM WAV speech in Kiswahili &amp; English across 8 voices (`Charon`, `Kore`, `Puck`, `Aoede`, `Fenrir`, `Zephyr`, `Leda`, `Orus`) with LRU audio caching and `DeviceFileSource` playback. |
 | **Offline Speech Fallback (`SpeechService`)** | Android `FlutterTts` | Instant offline fallback (`sw-TZ`, `sw-KE`, `en-US`) for urgent navigation cues or when offline. |
 | **IPv4-Preferred Transport (`GeminiHttp`)** | Custom `dart:io` `HttpClient` | Bypasses broken mobile/ISP IPv6 (`AAAA`) routes by resolving IPv4 (`A`) records first (`<40ms` TLS handshake), preventing 20s socket timeouts on Android. |
@@ -116,25 +116,25 @@ Built specifically for blind, low-vision, and elderly users with oversized touch
 
 ```text
 askoptsam/
-├── assets/
-│   ├── branding/                  # AskOptSam & Eye (eye-mark.png) logos
-│   ├── fonts/                     # Inter & Poppins font families
-│   ├── images/facts/              # 28 licensed clinical/eye photographs
-│   └── screenshots/               # Emulator-verified README screenshots
-├── lib/
-│   ├── main.dart                  # App bootstrap, GazeScope, UpdateGate
-│   ├── config.dart                # Build-time configuration & release endpoints
-│   ├── l10n.dart                  # AskOptSam Kiswahili & English strings
-│   ├── eye/                       # Eye · Msaidizi wa Maono module
-│   │   ├── theme.dart             # High-Contrast, Daylight & Low-Vision themes
-│   │   ├── l10n/strings.dart      # Bilingual accessibility strings (SW/EN)
-│   │   ├── screens/               # HomeScreen, ReadScreen, AskScreen, DescribeScreen, SettingsScreen
-│   │   ├── services/              # GeminiService, GeminiVoice, GeminiHttp, SpeechService, AppSettings
-│   │   └── widgets/               # EyeCameraBox, CameraShell, AccessibleScaffold, BigButton
-│   ├── screens/                   # AppShell, ChatScreen, EyeAssistantScreen, LibraryScreen, Auth, Privacy
-│   ├── services/                  # AiService, AuthService, UpdateService, LocalNotifications
-│   └── widgets/                   # Mascot (single-eye vector painter), GazeScope, UpdateGate
-└── test/                          # 27 automated widget & unit tests
+â”œâ”€â”€ assets/
+â”‚   â”œâ”€â”€ branding/                  # AskOptSam & Eye (eye-mark.png) logos
+â”‚   â”œâ”€â”€ fonts/                     # Inter & Poppins font families
+â”‚   â”œâ”€â”€ images/facts/              # 28 licensed clinical/eye photographs
+â”‚   â””â”€â”€ screenshots/               # Emulator-verified README screenshots
+â”œâ”€â”€ lib/
+â”‚   â”œâ”€â”€ main.dart                  # App bootstrap, GazeScope, UpdateGate
+â”‚   â”œâ”€â”€ config.dart                # Build-time configuration & release endpoints
+â”‚   â”œâ”€â”€ l10n.dart                  # AskOptSam Kiswahili & English strings
+â”‚   â”œâ”€â”€ eye/                       # Eye Â· Msaidizi wa Maono module
+â”‚   â”‚   â”œâ”€â”€ theme.dart             # High-Contrast, Daylight & Low-Vision themes
+â”‚   â”‚   â”œâ”€â”€ l10n/strings.dart      # Bilingual accessibility strings (SW/EN)
+â”‚   â”‚   â”œâ”€â”€ screens/               # HomeScreen, ReadScreen, AskScreen, DescribeScreen, SettingsScreen
+â”‚   â”‚   â”œâ”€â”€ services/              # GeminiService, GeminiVoice, GeminiHttp, SpeechService, AppSettings
+â”‚   â”‚   â””â”€â”€ widgets/               # EyeCameraBox, CameraShell, AccessibleScaffold, BigButton
+â”‚   â”œâ”€â”€ screens/                   # AppShell, ChatScreen, EyeAssistantScreen, LibraryScreen, Auth, Privacy
+â”‚   â”œâ”€â”€ services/                  # AiService, AuthService, UpdateService, LocalNotifications
+â”‚   â””â”€â”€ widgets/                   # Mascot (single-eye vector painter), GazeScope, UpdateGate
+â””â”€â”€ test/                          # 27 automated widget & unit tests
 ```
 
 ---
@@ -187,6 +187,6 @@ flutter build apk --release
 
 ## Authors & Contact
 
-- **J.M. SAMWEL** — *Founder*
-- **J.M. EMANUELI** — *Co-Founder*
-- **Optsam Eye Care** — Dar es Salaam, Tanzania &bull; [optsamtz@gmail.com](mailto:optsamtz@gmail.com)
+- **J.M. SAMWEL** â€” *Founder*
+- **J.M. EMANUELI** â€” *Co-Founder*
+- **Optsam Eye Care** â€” Dar es Salaam, Tanzania &bull; [optsamtz@gmail.com](mailto:optsamtz@gmail.com)
