@@ -2,6 +2,14 @@
 
 All notable changes to **AskOptSam** are documented in this file.
 
+## [2.4.25] - 2026-12-08
+
+### Fixed
+- **Mascot**: restored the original cloud-like character that follows the pointer and blinks; the Onee cone experiment is removed.
+- **Microphone**: the wake-word listener turns itself off after 30 seconds without a wake word instead of restarting forever.
+- **Speech after image recognition** starts sooner: the first sentence is synthesized while the description is still streaming.
+- 74 tests passing; `flutter analyze` shows no new issues.
+
 ## [2.4.24] - 2026-12-08
 
 ### Added

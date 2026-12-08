@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +7,7 @@ import '../l10n/strings.dart';
 import '../services/app_settings.dart';
 import '../services/camera_motion_tracker.dart';
 import '../services/gemini_service.dart';
+import '../services/gemini_voice.dart';
 import '../../services/contextual_reasoning_engine.dart';
 import '../services/haptics.dart';
 import '../services/speech_service.dart';
@@ -42,6 +43,7 @@ class _DescribeScreenState extends State<DescribeScreen> {
   bool _didAutoStart = false;
   String? _description;
   String? _error;
+  bool _prefetched = false;
   final List<String> _sceneMemory = [];
   Timer? _autoTimer;
 
@@ -67,6 +69,7 @@ class _DescribeScreenState extends State<DescribeScreen> {
       return;
     }
     final s = S.of(context);
+    _prefetched = false;
     setState(() {
       _busy = true;
       _error = null;
@@ -81,6 +84,12 @@ class _DescribeScreenState extends State<DescribeScreen> {
         onPartialText: (partial) {
           if (mounted) {
             setState(() => _description = partial);
+          }
+          // Synthesize the first sentence while the image answer is still
+          // streaming, so speech starts as soon as the answer is complete.
+          if (!_prefetched && partial.trim().length >= 15 && RegExp(r'[.!?:]').hasMatch(partial)) {
+            _prefetched = true;
+            GeminiVoice.instance.prefetchFirstSentence(partial);
           }
         },
       );

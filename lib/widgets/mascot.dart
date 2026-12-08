@@ -2,12 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// AskOptSam's living mascot: Onee, a blue cone with one big eye that floats,
-/// blinks, looks around and hops when tapped.
-///
-/// The proportions come from `assets/avatar/onee.avatar.json`, exported from
-/// Bible Strong Avatar Lab (`cone` 250 x 182 x 225, eye shift 0.2045). The
-/// colours are the app's own: blue for the body, navy for the pupil.
+import 'gaze.dart';
+
+/// AskOptSam's living mascot: a big-eyed helper that floats, sways, blinks and
+/// watches the pointer. Drawn in code so the eye can actually move.
 class Mascot extends StatelessWidget {
   const Mascot({
     super.key,
@@ -59,20 +57,12 @@ class _MascotViewState extends State<_MascotView>
     duration: const Duration(milliseconds: 460),
   );
 
+  Offset _smoothed = Offset.zero;
+
   @override
   void initState() {
     super.initState();
     if (!widget.frozen) _clock.repeat();
-  }
-
-  @override
-  void didUpdateWidget(_MascotView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.frozen && _clock.isAnimating) {
-      _clock.stop();
-    } else if (!widget.frozen && !_clock.isAnimating) {
-      _clock.repeat();
-    }
   }
 
   @override
@@ -82,231 +72,240 @@ class _MascotViewState extends State<_MascotView>
     super.dispose();
   }
 
-  void _tap() {
-    if (!widget.frozen) _hop.forward(from: 0);
-    widget.onTap?.call();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _tap,
-      behavior: HitTestBehavior.opaque,
-      child: Semantics(
-        button: widget.onTap != null,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_clock, _hop]),
-          builder: (context, _) => CustomPaint(
-            painter: _OneePainter(
-              seconds: _clock.value * 12,
-              hop: _hop.value,
-              thinking: widget.thinking,
-              frozen: widget.frozen,
-            ),
+    if (widget.frozen) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: CustomPaint(
+          painter: const _MascotPainter(
+            bob: 0,
+            sway: 0,
+            tilt: 0,
+            armWave: 0,
+            breathe: 1,
+            blink: 0,
+            gaze: Offset.zero,
+            hop: 0,
           ),
         ),
+      );
+    }
+
+    final gaze = GazeScope.of(context);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        _hop.forward(from: 0);
+        widget.onTap?.call();
+      },
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_clock, _hop]),
+        builder: (context, _) {
+          final s = _clock.value * 12.0;
+
+          final bob = math.sin(s * 1.9) * 5.0 + math.sin(s * 0.8) * 2.0;
+          final sway = math.sin(s * 1.05) * 5.0;
+          final tilt = math.sin(s * 1.05 + 0.4) * 0.02;
+          final armWave = math.sin(s * 2.6) * 0.16 + 0.05;
+          final breathe = 1 + math.sin(s * 1.9) * 0.012;
+          final hop = -math.sin(math.pi * _hop.value) * 20.0;
+          final tapBlink = _hop.isAnimating && _hop.value < 0.55
+              ? math.sin((_hop.value / 0.55) * math.pi)
+              : 0.0;
+          final blink = math.max(_blinkAt(s), tapBlink);
+
+          final pointer = gaze?.value ?? Offset.zero;
+          Offset target;
+          if (widget.thinking) {
+            target = Offset(
+              math.cos(s * 2.6) * 0.8,
+              math.sin(s * 2.6) * 0.55,
+            );
+          } else if (pointer != Offset.zero) {
+            target = pointer;
+          } else {
+            target = Offset(
+              math.sin(s * 0.95) * 0.55 + math.sin(s * 2.3) * 0.18,
+              math.cos(s * 0.8) * 0.34 + math.sin(s * 1.7) * 0.12,
+            );
+          }
+          if (target.distance > 1) target = target / target.distance;
+          _smoothed = Offset.lerp(_smoothed, target, 0.14)!;
+
+          return CustomPaint(
+            painter: _MascotPainter(
+              bob: bob,
+              sway: sway,
+              tilt: tilt,
+              armWave: armWave,
+              breathe: breathe,
+              blink: blink,
+              gaze: _smoothed,
+              hop: hop,
+            ),
+          );
+        },
       ),
     );
+  }
+
+  static double _blinkAt(double seconds) {
+    final cycle = (seconds + 1.8) % 3.4;
+    const length = 0.24;
+    if (cycle >= length) return 0;
+    return math.sin((cycle / length) * math.pi);
   }
 }
 
-class _OneePainter extends CustomPainter {
-  _OneePainter({
-    required this.seconds,
+class _MascotPainter extends CustomPainter {
+  const _MascotPainter({
+    required this.bob,
+    required this.sway,
+    required this.tilt,
+    required this.armWave,
+    required this.breathe,
+    required this.blink,
+    required this.gaze,
     required this.hop,
-    required this.thinking,
-    required this.frozen,
   });
 
-  final double seconds;
+  final double bob;
+  final double sway;
+  final double tilt;
+  final double armWave;
+  final double breathe;
+  final double blink;
+  final Offset gaze;
   final double hop;
-  final bool thinking;
-  final bool frozen;
 
-  static const _blue = Color(0xFF0A5FF2);
+  static const _blue = Color(0xFF0B5FF2);
   static const _cyan = Color(0xFF2CA9F2);
-  static const _navy = Color(0xFF0B1229);
-  static const _white = Color(0xFFFFFFFF);
+  static const _navy = Color(0xFF0B1230);
+  static const _lidLine = Color(0xFFB9D3FF);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final t = frozen ? 0.0 : seconds;
-
-    // Float all the time, and hop on a tap.
-    final float = math.sin(t * math.pi * 2 / 6) * h * 0.018;
-    final jump = -math.sin(math.pi * hop) * h * 0.09;
+    const designW = 288.0;
+    const designH = 396.0;
+    final scale = math.min(size.width / designW, size.height / designH);
 
     canvas.save();
-    canvas.translate(0, float + jump);
-    _shadow(canvas, w, h, lift: jump);
-    _cone(canvas, w, h);
-    _eye(canvas, w, h, t);
-    if (thinking) _thoughts(canvas, w, h, t);
-    canvas.restore();
-  }
-
-  void _shadow(Canvas canvas, double w, double h, {required double lift}) {
-    final fade = (1 - (lift.abs() / (h * 0.09)) * 0.5).clamp(0.4, 1.0);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(w / 2, h * 0.95),
-        width: w * 0.62,
-        height: h * 0.07,
-      ),
-      Paint()..color = _navy.withValues(alpha: 0.10 * fade),
+    canvas.translate(
+      (size.width - designW * scale) / 2,
+      (size.height - designH * scale) / 2,
     );
-  }
+    canvas.scale(scale);
 
-  /// A cone as the Lab draws it: a round tip over an elliptic base.
-  void _cone(Canvas canvas, double w, double h) {
-    final tip = Offset(w / 2, h * 0.14);
-    final base = Offset(w / 2, h * 0.86);
-    final rx = w * 0.40;
-    final ry = w * 0.09;
-    final tipRadius = w * 0.06;
+    canvas.translate(144, 372);
+    canvas.rotate(tilt);
+    canvas.translate(sway, bob + hop);
+    canvas.translate(-144, -372);
 
-    final body = Path()
-      ..moveTo(base.dx - rx, base.dy)
-      ..quadraticBezierTo(tip.dx - rx * 0.18, tip.dy + tipRadius * 2.2,
-          tip.dx - tipRadius, tip.dy + tipRadius * 0.4)
-      ..arcToPoint(
-        Offset(tip.dx + tipRadius, tip.dy + tipRadius * 0.4),
-        radius: Radius.circular(tipRadius),
-      )
-      ..quadraticBezierTo(tip.dx + rx * 0.18, tip.dy + tipRadius * 2.2,
-          base.dx + rx, base.dy)
-      ..arcToPoint(
-        Offset(base.dx - rx, base.dy),
-        radius: Radius.elliptical(rx, ry),
-        clockwise: false,
-      )
-      ..close();
+    final blue = Paint()..color = _blue;
+    final cyan = Paint()..color = _cyan;
 
-    final rect = Rect.fromLTRB(w * 0.08, h * 0.10, w * 0.92, h * 0.90);
-    canvas.drawPath(
-      body,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_cyan, _blue],
-        ).createShader(rect),
-    );
-
-    // The round base of a cone, a touch darker so it reads as 3D.
-    canvas.drawOval(
-      Rect.fromCenter(center: base, width: rx * 2, height: ry * 2),
-      Paint()..color = _blue,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: base.translate(0, -ry * 0.25),
-        width: rx * 1.7,
-        height: ry * 1.2,
-      ),
-      Paint()..color = _cyan.withValues(alpha: 0.45),
-    );
-
-    // A soft rim light down the left side.
-    canvas.drawPath(
-      body,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.012
-        ..color = _white.withValues(alpha: 0.22),
-    );
-  }
-
-  void _eye(Canvas canvas, double w, double h, double t) {
-    // shiftY 0.2045 of the head radius, from the exported file.
-    final center = Offset(
-      w / 2 + math.sin(t * 0.9) * w * 0.035,
-      h * 0.44 + h * 0.2045 * 0.35,
-    );
-    final r = w * 0.215;
-
-    canvas.drawCircle(center, r, Paint()..color = _white);
-    canvas.drawCircle(
-      center,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.008
-        ..color = _navy.withValues(alpha: 0.08),
-    );
-
-    final look = Offset(math.sin(t * 0.9), thinking ? -0.45 : math.cos(t * 0.6));
-    final iris = center + look * (r * 0.28);
-    canvas.drawCircle(
-      iris,
-      r * 0.60,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.35, -0.4),
-          radius: 0.9,
-          colors: const [Color(0xFF7FD4FF), _cyan, _blue],
-        ).createShader(Rect.fromCircle(center: iris, radius: r * 0.60)),
-    );
-    canvas.drawCircle(iris, r * 0.27, Paint()..color = _navy);
-    canvas.drawCircle(
-      iris.translate(r * 0.16, -r * 0.16),
-      r * 0.10,
-      Paint()..color = _white,
-    );
-    canvas.drawCircle(
-      iris.translate(-r * 0.14, r * 0.18),
-      r * 0.045,
-      Paint()..color = _white.withValues(alpha: 0.85),
-    );
-
-    // Blink: the lid comes down from the top of the eye, in the body colour.
-    final blink = _blink(t);
-    if (blink > 0.01) {
+    void drawArm(double cx, double angle) {
       canvas.save();
-      canvas.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: r)));
-      canvas.drawRect(
-        Rect.fromLTRB(
-          center.dx - r,
-          center.dy - r,
-          center.dx + r,
-          center.dy - r + 2 * r * blink,
-        ),
-        Paint()..color = _blue,
-      );
-      canvas.drawLine(
-        Offset(center.dx - r, center.dy - r + 2 * r * blink),
-        Offset(center.dx + r, center.dy - r + 2 * r * blink),
-        Paint()
-          ..color = _navy.withValues(alpha: 0.35)
-          ..strokeWidth = w * 0.006,
+      canvas.translate(cx, 322);
+      canvas.rotate(angle);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 36, height: 76),
+        cyan,
       );
       canvas.restore();
     }
-  }
 
-  double _blink(double t) {
-    final phase = (t * 0.75) % 1;
-    if (phase > 0.08) return 0;
-    return math.sin(phase / 0.08 * math.pi).abs();
-  }
+    drawArm(40, 0.32 + armWave);
+    drawArm(248, -0.32 - armWave);
 
-  void _thoughts(Canvas canvas, double w, double h, double t) {
-    for (var i = 0; i < 3; i++) {
-      final p = (t * 0.8 + i / 3) % 1;
+    canvas.save();
+    canvas.translate(144, 328);
+    canvas.scale(1.0, breathe);
+    canvas.translate(-144, -328);
+    canvas.drawRRect(
+      RRect.fromLTRBR(64, 284, 224, 372, const Radius.circular(42)),
+      blue,
+    );
+    canvas.restore();
+
+    const head = Offset(144, 160);
+    const headR = 126.0;
+    const eyeR = 73.0;
+    canvas.drawCircle(head, headR, Paint()..color = Colors.white);
+    canvas.drawCircle(
+      head,
+      headR,
+      Paint()
+        ..color = _blue
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 13,
+    );
+
+    canvas.save();
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: head, radius: eyeR)),
+    );
+    canvas.drawCircle(head, eyeR, blue);
+    canvas.drawCircle(head, 55, cyan);
+    final pupil =
+        head + Offset(gaze.dx * 20, gaze.dy * 20) + const Offset(0, 2);
+    canvas.drawCircle(pupil, 29, Paint()..color = _navy);
+    canvas.drawCircle(
+      pupil + const Offset(13, -14),
+      11,
+      Paint()..color = Colors.white,
+    );
+
+    if (blink > 0.01) {
+      final lidTop = head.dy - eyeR;
+      final lidY = lidTop + eyeR * 2 * blink;
+      canvas.drawRect(
+        Rect.fromLTRB(head.dx - eyeR - 4, lidTop - 4, head.dx + eyeR + 4, lidY),
+        Paint()..color = Colors.white,
+      );
+      if (blink < 0.98) {
+        canvas.drawLine(
+          Offset(head.dx - eyeR, lidY),
+          Offset(head.dx + eyeR, lidY),
+          Paint()
+            ..color = _lidLine
+            ..strokeWidth = 4
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    }
+    canvas.restore();
+
+    if (blink > 0.01) {
       canvas.drawCircle(
-        Offset(w * (0.72 + i * 0.08), h * (0.16 - p * 0.06)),
-        w * (0.018 + 0.012 * i) * (1 - p * 0.5),
-        Paint()..color = _navy.withValues(alpha: (1 - p) * 0.45),
+        head,
+        eyeR,
+        Paint()
+          ..color = _blue
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5,
       );
     }
+
+    final smile = Paint()
+      ..color = _navy
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromCircle(center: const Offset(144, 232), radius: 54),
+      0.7,
+      1.74,
+      false,
+      smile,
+    );
+
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_OneePainter oldDelegate) =>
-      oldDelegate.seconds != seconds ||
-      oldDelegate.hop != hop ||
-      oldDelegate.thinking != thinking ||
-      oldDelegate.frozen != frozen;
+  bool shouldRepaint(covariant _MascotPainter oldDelegate) => true;
 }

@@ -1,8 +1,8 @@
 {
-  "version": "2.4.24",
-  "tagName": "v2.4.24",
-  "title": "AskOptSam v2.4.24 (Maktaba Mpya, Mascot Onee & Theme Moja)",
-  "notes": "Maktaba mpya ya mada 30 za afya ya macho zenye picha halisi, mascot mpya ya Onee inayoreact, na theme moja ya rangi na fonti kwenye app yote. Maandishi ya tahadhari na credits sasa yanasomeka kwa watumiaji wenye maono hafifu.",
-  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.24/AskOptSam-v2.4.24.apk",
+  "version": "2.4.25",
+  "tagName": "v2.4.25",
+  "title": "AskOptSam v2.4.25 (Mascot ya Awali, Mic Inajizima & Sauti ya Haraka)",
+  "notes": "Mascot imerudishwa kwenye ile ya awali inayofuata kidole, microphone inajizima baada ya sekunde 30 bila wake word, na sauti huanza haraka baada ya utambuzi wa picha kwa sababu sentensi ya kwanza hutengenezwa mapema.",
+  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.25/AskOptSam-v2.4.25.apk",
   "pageUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/latest"
 }

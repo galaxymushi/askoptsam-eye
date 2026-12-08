@@ -710,18 +710,20 @@ class VoiceConciergeService extends ChangeNotifier {
           }
         },
       );
-      // Watchdog: if Android SpeechRecognizer silently drops without onStatus/onError,
-      // reset _passiveListening after 35s so wake-word listening never dies.
+      // The microphone is never left running on its own: after the 30 s
+      // listen window, stop. It starts again only when the app asks for it
+      // again (the app resumes, or hands-free mode is switched back on).
       _passiveRestartTimer?.cancel();
-      _passiveRestartTimer = Timer(const Duration(seconds: 35), () {
+      _passiveRestartTimer = Timer(const Duration(seconds: 30), () {
         if (state.value == ConciergeState.idle && _passiveListening) {
           _passiveListening = false;
-          _schedulePassiveWakeListening();
+          try {
+            _speech.stop();
+          } catch (_) {}
         }
       });
     } catch (_) {
       _passiveListening = false;
-      _schedulePassiveWakeListening();
     }
   }
 
