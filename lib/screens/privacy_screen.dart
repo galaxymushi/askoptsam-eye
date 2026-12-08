@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -7,6 +7,7 @@ import '../content/legal_text.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import '../widgets/ask_app_bar.dart';
 
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
@@ -84,13 +85,7 @@ class PrivacyScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('privacyTitle')),
-      ),
+      appBar: AskAppBar(title: t.get('privacyTitle')),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -216,13 +211,7 @@ class HelpScreen extends StatelessWidget {
     final t = L10nScope.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('helpTitle')),
-      ),
+      appBar: AskAppBar(title: t.get('helpTitle')),
       body: SafeArea(
         top: false,
         child: Padding(

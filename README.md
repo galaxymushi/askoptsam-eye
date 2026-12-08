@@ -15,12 +15,12 @@
   <a href="https://github.com/galaxymushi/askoptsam-eye/releases/latest">
     <img src="https://img.shields.io/github/v/release/galaxymushi/askoptsam-eye?style=for-the-badge&label=Latest%20Release&color=0B5FF2" alt="Latest Release" />
   </a>
-  <a href="https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.7/app-release.apk">
-    <img src="https://img.shields.io/badge/Download_APK-v2.4.7-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
+  <a href="https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.23/AskOptSam-v2.4.23.apk">
+    <img src="https://img.shields.io/badge/Download_APK-v2.4.23-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
   </a>
   <img src="https://img.shields.io/badge/Flutter-3.47-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Gemini_AI-2.5_Flash_%2B_TTS-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini 2.5 Flash" />
-  <img src="https://img.shields.io/badge/Tests-27_Passing-10B981?style=for-the-badge" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/Tests-59_Passing-10B981?style=for-the-badge" alt="Tests Passing" />
 </p>
 
 <p align="center">
@@ -52,15 +52,15 @@
 
 | Resource | Link / Details |
 | :--- | :--- |
-| **Direct APK (Primary)** | [**Download `app-release.apk` (v2.4.7)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.7/app-release.apk) |
-| **Direct APK (Mirror)** | [**Download from `askoptsam-app` (v2.4.7)**](https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.7/app-release.apk) |
+| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.23.apk` (v2.4.23)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.23/AskOptSam-v2.4.23.apk) |
+| **Direct APK (Mirror)** | [**Download from `askoptsam-app` (v2.4.23)**](https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.23/AskOptSam-v2.4.23.apk) |
 | **All Releases** | [GitHub Releases Page](https://github.com/galaxymushi/askoptsam-eye/releases) |
-| **Latest Version** | `2.4.7` (`versionCode 20`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| **Latest Version** | `2.4.23` (`versionCode 36`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
 | **Minimum Android** | Android 7.0+ (API 24+) |
 | **Support & Clinic** | [optsamtz@gmail.com](mailto:optsamtz@gmail.com) |
 
 ### Installation Steps
-1. Tap the **Direct APK** link above on your Android phone to download `app-release.apk`.
+1. Tap the **Direct APK** link above on your Android phone to download `AskOptSam-v2.4.23.apk`.
 2. Open the downloaded file and allow *"Install from this source"* if prompted by Android.
 3. **Automatic Over-the-Air Updates:** Once installed, AskOptSam checks GitHub Releases automatically and notifies you both in the notification bell and via an in-app update dialog whenever a new version is published.
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
@@ -7,6 +7,7 @@ import '../services/update_service.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'chat_screen.dart';
+import '../widgets/ask_app_bar.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -108,12 +109,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final settings = app.settings;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('notificationsTitle')),
+      appBar: AskAppBar(
+        title: t.get('notificationsTitle'),
         actions: [
           if (_unread > 0)
             TextButton(
@@ -223,8 +220,8 @@ class _NoticeTile extends StatelessWidget {
     final diff = today.difference(day).inDays;
     final hm = '${notice.createdAt.hour.toString().padLeft(2, '0')}:'
         '${notice.createdAt.minute.toString().padLeft(2, '0')}';
-    if (diff == 0) return '${t.get('daysToday')} · $hm';
-    if (diff == 1) return '${t.get('daysYesterday')} · $hm';
+    if (diff == 0) return '${t.get('daysToday')} Â· $hm';
+    if (diff == 1) return '${t.get('daysYesterday')} Â· $hm';
     return '${notice.createdAt.day}/${notice.createdAt.month}/'
         '${notice.createdAt.year}';
   }

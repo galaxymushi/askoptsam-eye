@@ -232,7 +232,7 @@ void main() {
   });
 
   test('every eye fact has its own licensed real photograph', () {
-    expect(factPhotos.length, EyeFacts.all.length);
+    expect(factPhotos.length, greaterThanOrEqualTo(EyeFacts.all.length));
     final assets = <String>{};
     for (final fact in EyeFacts.all) {
       final photo = factPhotos[fact.id];

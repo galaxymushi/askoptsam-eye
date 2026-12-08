@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/ask_app_bar.dart';
 import '../l10n/strings.dart';
 import '../services/speech_service.dart';
 import 'eye_ui.dart';
@@ -14,21 +15,46 @@ class SpeechActivityBar extends StatelessWidget {
     final s = S.of(context);
     final theme = Theme.of(context);
     return Container(
-      color: theme.scaffoldBackgroundColor,
+      key: const Key('speech-activity-bar'),
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        // A hairline and a soft lift keep the fixed bar from merging with
+        // whichever card happens to scroll up against it.
+        border: Border(
+          top: BorderSide(
+            color: theme.colorScheme.outline.withValues(alpha: 0.7),
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 10),
         child: SemanticControl(
           label: s.stopSpeaking,
           hint: s.silenceHint,
           onTap: SpeechService.instance.stop,
           child: SizedBox(
-            height: 60,
             width: double.infinity,
+            // A minimum, not a fixed height: at the app's 3.0x text scale the
+            // label must be allowed to wrap instead of being clipped.
             child: OutlinedButton.icon(
               onPressed: SpeechService.instance.stop,
               icon: const Icon(Icons.volume_off, size: 26),
-              label: Text(s.stopSpeaking),
+              label: Text(s.stopSpeaking, textAlign: TextAlign.center),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(60),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
             ),
           ),
         ),
@@ -61,16 +87,10 @@ class EyeScaffold extends StatelessWidget {
     final canPop = showBack ?? Navigator.of(context).canPop();
     return Scaffold(
       appBar: appBar ??
-          AppBar(
-            leadingWidth: canPop ? 150 : 16,
-            leading: canPop
-                ? const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 12, 0, 12),
-                    child: RudiPill(),
-                  )
-                : null,
-            title: Text(title),
+          AskAppBar(
+            title: title,
             actions: actions,
+            leading: canPop ? const RudiPill() : null,
           ),
       body: SafeArea(top: false, child: child),
       bottomNavigationBar: bottomBar ?? const SpeechActivityBar(),

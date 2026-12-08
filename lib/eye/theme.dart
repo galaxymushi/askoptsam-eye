@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 enum AppThemeMode { daylight, midnight, amber }
 
 /// Eye identity tokens, taken from the Eye app mockup: deep blue and white.
 class EyeColors {
-  static const blue = Color(0xFF0B3C91);
+  static const blue = Color(0xFF0A5FF2);
   static const blueDeep = Color(0xFF0B2D74);
   static const blueBright = Color(0xFF1A5FD6);
   static const sky = Color(0xFF1F9BE2);
@@ -17,7 +17,7 @@ class EyeColors {
 }
 
 class AppTheme {
-  static const sans = 'Poppins';
+  static const sans = 'Inter';
 
   static ThemeData build(AppThemeMode mode) {
     switch (mode) {

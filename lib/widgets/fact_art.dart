@@ -85,27 +85,34 @@ class FactPhotoCredit extends StatelessWidget {
     if (photo == null) return const SizedBox.shrink();
     final t = L10nScope.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = isDark ? AppColors.darkMuted : AppColors.muted;
+    // Attribution is a legal statement and is read by the same low-vision
+    // users as the article: body size and full ink, never 11.5px grey.
+    final color = isDark ? AppColors.darkText : AppColors.ink;
     return Align(
       alignment: Alignment.centerRight,
       child: InkWell(
         onTap: _open,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.photo_camera_outlined, size: 13, color: color),
-              const SizedBox(width: 5),
+              Icon(Icons.photo_camera_outlined, size: 16, color: color),
+              const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   t.format('photoCredit', {
                     'author': photo.author,
                     'license': photo.license,
                   }),
-                  maxLines: 2,
-                  style: TextStyle(fontSize: 11.5, height: 1.3, color: color),
+                  maxLines: 3,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.35,
+                    fontWeight: FontWeight.w500,
+                    color: color,
+                  ),
                 ),
               ),
             ],

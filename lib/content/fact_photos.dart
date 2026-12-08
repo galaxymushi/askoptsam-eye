@@ -1,4 +1,4 @@
-import 'eye_facts.dart';
+﻿import 'eye_facts.dart';
 
 /// Real, freely licensed photographs for the eye facts. Each file is a
 /// downscaled crop (900 px wide) of the original on Wikimedia Commons, and the
@@ -111,7 +111,7 @@ const Map<String, FactPhoto> factPhotos = {
   ),
   'contacts': FactPhoto(
     asset: 'assets/images/facts/contacts.jpg',
-    author: 'Reinhard Müller',
+    author: 'Reinhard MÃ¼ller',
     license: 'CC BY-SA 4.0',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Eye_with_contact_lens.jpg',
   ),
@@ -206,6 +206,216 @@ const Map<String, FactPhoto> factPhotos = {
     author: 'Creative magnet',
     license: 'CC BY-SA 4.0',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Snellen_Chart.jpg',
+  ),
+  'color-blindness': FactPhoto(
+    asset: 'assets/images/facts/color-blindness.jpg',
+    author: 'Wikimedia Commons contributor',
+    license: 'CC BY 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Ishihara_colour_blindness_test,_London,_England,_1948_Wellcome_L0058975.jpg',
+  ),
+  'amblyopia': FactPhoto(
+    asset: 'assets/images/facts/amblyopia.jpg',
+    author: 'National Eye Institute, National Institutes of Health',
+    license: 'Public domain',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Child_eyepatch.jpg',
+  ),
+  'strabismus': FactPhoto(
+    asset: 'assets/images/facts/strabismus.jpg',
+    author: 'Sgfin',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Esotropia.jpg',
+  ),
+  'keratoconus': FactPhoto(
+    asset: 'assets/images/facts/keratoconus.jpg',
+    author: 'William Charles Caccamise, Sr, MD',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:KeratoconusMunsonSignOS.jpg',
+  ),
+  'diabetic-retinopathy': FactPhoto(
+    asset: 'assets/images/facts/diabetic-retinopathy.jpg',
+    author: 'Shaofeng Hao, Changyan Liu, Na Li, Yanrong Wu, Dongdong Li, Qingyue Gao, Ziyou Yuan, Guanyan Li, Huilin Li, Jianzhou Yang, and Shengfu Fan.',
+    license: 'CC BY 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Fundus_-_diabetic_retinopathy.png',
+  ),
+  'hypertensive-retinopathy': FactPhoto(
+    asset: 'assets/images/facts/hypertensive-retinopathy.jpg',
+    author: 'Frank Wood',
+    license: 'CC BY 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Hypertensiveretinopathy.jpg',
+  ),
+  'macular-degeneration': FactPhoto(
+    asset: 'assets/images/facts/macular-degeneration.jpg',
+    author: 'Tmhlee',
+    license: 'CC BY-SA 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:MacularDegenerationFundus.jpg',
+  ),
+  'retinitis-pigmentosa': FactPhoto(
+    asset: 'assets/images/facts/retinitis-pigmentosa.jpg',
+    author: 'Christian Hamel',
+    license: 'CC BY 2.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Fundus_of_patient_with_retinitis_pigmentosa,_mid_stage.jpg',
+  ),
+  'foreign-body': FactPhoto(
+    asset: 'assets/images/facts/foreign-body.jpg',
+    author: 'Soldier of Wasteland',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Foreign_body_on_cornea.png',
+  ),
+  'cornea-transplant': FactPhoto(
+    asset: 'assets/images/facts/cornea-transplant.jpg',
+    author: 'John Ricks',
+    license: 'Public domain',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Corneal_transplant.jpg',
+  ),
+  'pterygium': FactPhoto(
+    asset: 'assets/images/facts/pterygium.jpg',
+    author: 'Jmvaras José Miguel Varas, MD',
+    license: 'CC BY 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Pterygium_Slitlamp.jpg',
+  ),
+  'blepharitis': FactPhoto(
+    asset: 'assets/images/facts/blepharitis.jpg',
+    author: 'Michael Corke',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Blepharitis_in_Left_eye.png',
+  ),
+  'stye': FactPhoto(
+    asset: 'assets/images/facts/stye.jpg',
+    author: 'Michal Klajban',
+    license: 'CC BY-SA 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Hordeolum.JPG',
+  ),
+  'keratitis': FactPhoto(
+    asset: 'assets/images/facts/keratitis.jpg',
+    author: 'MohdHaneef01',
+    license: 'CC BY 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Fluorescein-Stained_Central_Corneal_Epithelial_Defect_in_Infective_Keratitis.jpg',
+  ),
+  'orbital-cellulitis': FactPhoto(
+    asset: 'assets/images/facts/orbital-cellulitis.jpg',
+    author: 'Jonathan Trobe, M.D. - University of Michigan Kellogg Eye Center',
+    license: 'CC BY 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Orbital_cellulitis_-_no_watermark.jpg',
+  ),
+  'graves-eye': FactPhoto(
+    asset: 'assets/images/facts/graves-eye.jpg',
+    author: 'CDC/Dr. Sellers/Emory University',
+    license: 'Public domain',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Bilateral_exophthalmos.jpg',
+  ),
+  'ptosis': FactPhoto(
+    asset: 'assets/images/facts/ptosis.jpg',
+    author: 'Andrewya',
+    license: 'Public domain',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Congenitalptosis.JPG',
+  ),
+  'retinal-detachment': FactPhoto(
+    asset: 'assets/images/facts/retinal-detachment.jpg',
+    author: 'Amaris5',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Rhegmatogene_amotio_retinae.jpg',
+  ),
+  'trachoma': FactPhoto(
+    asset: 'assets/images/facts/trachoma.jpg',
+    author: 'Otis Historical Archives Nat\'l Museum of Health & Medicine',
+    license: 'CC BY 2.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Entropion_and_trichiasis_secondary_to_trachoma_A44-652-11.jpg',
+  ),
+  'eye-makeup': FactPhoto(
+    asset: 'assets/images/facts/eye-makeup.jpg',
+    author: 'Esra',
+    license: 'Copyrighted free use',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Eye_makeup.jpg',
+  ),
+  'eye-allergy': FactPhoto(
+    asset: 'assets/images/facts/eye-allergy.jpg',
+    author: 'James Heilman, MD',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Allergicconjunctivitis.jpg',
+  ),
+  'night-blindness': FactPhoto(
+    asset: 'assets/images/facts/night-blindness.jpg',
+    author: 'https://www.myupchar.com/en',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Depiction_of_vision_of_a_person_suffering_from_night_blindness.png',
+  ),
+  'eye-pressure': FactPhoto(
+    asset: 'assets/images/facts/eye-pressure.jpg',
+    author: 'Tonywirthlin at English Wikipedia',
+    license: 'CC BY-SA 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:PASCAL_SensorTip_on_eye.jpg',
+  ),
+  'visual-field-test': FactPhoto(
+    asset: 'assets/images/facts/visual-field-test.jpg',
+    author: 'RobertB3009',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Goldmann_perimeter_in_use.png',
+  ),
+  'nystagmus': FactPhoto(
+    asset: 'assets/images/facts/nystagmus.jpg',
+    author: 'Mr.Polaz',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Nystagmus_eye_movement.gif',
+  ),
+  'tear-duct-block': FactPhoto(
+    asset: 'assets/images/facts/tear-duct-block.jpg',
+    author: 'Natanalyzator',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Left_side_Dacryocystitis_woman_80_years.jpg',
+  ),
+  'subconjunctival-hemorrhage': FactPhoto(
+    asset: 'assets/images/facts/subconjunctival-hemorrhage.jpg',
+    author: 'FiP',
+    license: 'CC BY-SA 3.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Subconjunctival_hemorrhage_01.jpg',
+  ),
+  'refractive-surgery': FactPhoto(
+    asset: 'assets/images/facts/refractive-surgery.jpg',
+    author: 'Peretz Partensky from San Francisco, USA',
+    license: 'CC BY 2.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Lasik_eye_surgery.jpg',
+  ),
+  'corneal-abrasion': FactPhoto(
+    asset: 'assets/images/facts/corneal-abrasion.jpg',
+    author: 'James Heilman, MD',
+    license: 'CC BY-SA 4.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Corneal_Abrasion_with_Fluorescein_Staining.jpg',
+  ),
+  'chemical-injury': FactPhoto(
+    asset: 'assets/images/facts/chemical-injury.jpg',
+    author: 'Tim Morris from Leicester, UK',
+    license: 'CC BY 2.0',
+    sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Improvised_bandage_for_injured_eye.jpg',
   ),
 };
 

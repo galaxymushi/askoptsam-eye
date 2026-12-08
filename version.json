@@ -1,8 +1,8 @@
 {
-  "version": "2.4.23",
-  "tagName": "v2.4.23",
-  "title": "AskOptSam v2.4.23 (Donation Tile, Voice Startup Speed & Maktaba Refresh)",
-  "notes": "Mwongozo wa sauti unanza kusoma haraka (prefetch imoboreshwa), tile ya mchango (Donation) imerekebishwa kuwa na icon safi na kufungua email moja kwa moja, na Maktaba imesasishwa na ushahidi wa kisasa.",
-  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.23/AskOptSam-v2.4.23.apk",
+  "version": "2.4.24",
+  "tagName": "v2.4.24",
+  "title": "AskOptSam v2.4.24 (Maktaba Mpya, Mascot Onee & Theme Moja)",
+  "notes": "Maktaba mpya ya mada 30 za afya ya macho zenye picha halisi, mascot mpya ya Onee inayoreact, na theme moja ya rangi na fonti kwenye app yote. Maandishi ya tahadhari na credits sasa yanasomeka kwa watumiaji wenye maono hafifu.",
+  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.24/AskOptSam-v2.4.24.apk",
   "pageUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/latest"
 }

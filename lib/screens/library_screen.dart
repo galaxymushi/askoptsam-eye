@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../content/eye_facts.dart';
@@ -9,6 +9,7 @@ import '../services/notification_store.dart';
 import '../services/update_service.dart';
 import '../theme.dart';
 import '../widgets/fact_art.dart';
+import '../widgets/fact_slideshow.dart';
 import '../widgets/ui.dart';
 import 'chat_screen.dart';
 import 'fact_screen.dart';
@@ -261,7 +262,6 @@ class LibraryScreenState extends State<LibraryScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final visible = _visible;
     final today = EyeFacts.forDay(DateTime.now());
-    final more = EyeFacts.afterToday(DateTime.now());
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkPage : Colors.white,
@@ -355,17 +355,13 @@ class LibraryScreenState extends State<LibraryScreen> {
                           ),
                           SectionLabel(t.get('eyeInfo')),
                           SizedBox(
-                            height: 196,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              padding: EdgeInsets.zero,
-                              itemCount: more.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 12),
-                              itemBuilder: (context, index) => _FactCard(
-                                fact: more[index],
+                            height: 214,
+                            child: FactSlideshow(
+                              facts: EyeFacts.all,
+                              itemBuilder: (context, fact) => _FactCard(
+                                fact: fact,
                                 lang: t.language,
-                                onTap: () => _openFact(more[index]),
+                                onTap: () => _openFact(fact),
                               ),
                             ),
                           ),

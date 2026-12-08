@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
 import '../theme.dart';
+import '../widgets/ask_app_bar.dart';
 
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
@@ -14,13 +15,7 @@ class LanguageScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('languageTitle')),
-      ),
+      appBar: AskAppBar(title: t.get('languageTitle')),
       body: SafeArea(
         top: false,
         child: ListView(

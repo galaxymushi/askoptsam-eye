@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'welcome_screen.dart';
+import '../widgets/ask_app_bar.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -76,7 +77,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isSw ? 'Nenosiri limebadilishwa ✓' : 'Password updated ✓',
+            isSw ? 'Nenosiri limebadilishwa âœ“' : 'Password updated âœ“',
           ),
         ),
       );
@@ -99,13 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('profileTitle')),
-      ),
+      appBar: AskAppBar(title: t.get('profileTitle')),
       body: SafeArea(
         top: false,
         child: ListView(

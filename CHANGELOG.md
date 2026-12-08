@@ -2,6 +2,19 @@
 
 All notable changes to **AskOptSam** are documented in this file.
 
+## [2.4.24] - 2026-12-08
+
+### Added
+- **Maktaba Mpya**: 30 new eye-health facts (Kiswahili and English) with real, freely licensed photographs and full attribution. The Maktaba now switches through them one by one every 10 seconds, and stops switching when the system asks for reduced motion.
+- **New Mascot (Onee)**: the mascot is now a blue cone with one big eye, exported from Bible Strong Avatar Lab (`assets/avatar/onee.avatar.json`). It floats, blinks, looks around, hops on tap and shows a thinking state. `mascot_test.dart` covers size, painting and tap.
+
+### Changed
+- **One theme**: the Eye screens now use the app's blue (`#0A5FF2`) and Inter, instead of a second blue (`#0B3C91`) and Poppins.
+- **One app bar**: every inner screen uses `AskAppBar`; the Eye screens keep their labelled, large-touch back pill.
+- The medical disclaimer and photo credits are now body-sized and full-ink (WCAG AA), instead of 12.5px / 11.5px grey.
+- The stop-speaking bar separates from the content and grows with large text instead of clipping it.
+- README download links point at v2.4.23 instead of the outdated v2.4.7.
+
 ## [2.4.23] - 2026-11-30
 
 ### Changed

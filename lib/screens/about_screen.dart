@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n.dart';
 import '../services/update_service.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import '../widgets/ask_app_bar.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -80,13 +81,7 @@ class _AboutScreenState extends State<AboutScreen> {
     final t = L10nScope.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('aboutTitle')),
-      ),
+      appBar: AskAppBar(title: t.get('aboutTitle')),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(

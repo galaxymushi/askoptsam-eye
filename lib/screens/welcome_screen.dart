@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
+import '../widgets/ask_app_bar.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -144,13 +145,7 @@ class AuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        leadingWidth: 56,
-      ),
+      appBar: const AskAppBar(),
       body: SafeArea(
         top: false,
         child: LayoutBuilder(

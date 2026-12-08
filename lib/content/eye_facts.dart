@@ -1,4 +1,4 @@
-// Content for AskOptSam Eye Facts Library.
+﻿// Content for AskOptSam Eye Facts Library.
 //
 // 28 evidence-based clinical eye topics written with comprehensive medical accuracy
 // in both Kiswahili and English.
@@ -12,6 +12,8 @@
 // 6. Actionable Care & Prevention steps (actions)
 // 7. Emergency Alert / When to see doctor (whenToSeeDoctor)
 // 8. Actionable quick tip (tip)
+
+import 'eye_facts_extra.dart';
 
 enum FactArt { eye, screen, sun, food, drop, clock, moon, smoke }
 
@@ -97,7 +99,9 @@ class EyeFacts {
     ];
   }
 
-  static const all = <EyeFact>[
+  /// The original 28 facts. Kept for reference, but the Maktaba now shows the
+  /// Maktaba Mpya set in eye_facts_extra.dart.
+  static const legacy = <EyeFact>[
     // 1. The 20-20-20 Rule & Digital Eye Strain
     EyeFact(
       id: 'rule-20-20-20',
@@ -151,7 +155,7 @@ class EyeFacts {
       actionsEn: [
         '1. Follow the rule: Every 20 minutes, gaze out of a window or across a 6m room for 20 seconds.',
         '2. Blink deliberately 3 times to evenly redistribute fresh tear film.',
-        '3. Position desktop displays 50–70 cm away with the top of the monitor at eye level.',
+        '3. Position desktop displays 50â€“70 cm away with the top of the monitor at eye level.',
         '4. Eliminate harsh glare and reflections from lamps or windows on your screen.',
       ],
       whenToSeeDoctorSw: 'Ikiwa ukungu wa macho au maumivu ya kichwa hayaondoki hata ukipumzika, unaweza kuwa na uhitaji wa miwani ya kukinga au ya kurekebisha kuona.',
@@ -198,7 +202,7 @@ class EyeFacts {
       avoidEn: [
         '1. Avoid staring unblinkingly at digital screens for prolonged periods.',
         '2. Avoid partial or incomplete blinking where lid margins do not make contact.',
-        '3. Never ignore burning signals while on screens — your cornea is drying out.',
+        '3. Never ignore burning signals while on screens â€” your cornea is drying out.',
       ],
       actionsSw: [
         '1. Fanya zoezi: Fumba macho, pumzika kwa sekunde 2, fungua. Rudia mara 5 kila nusu saa.',
@@ -248,11 +252,11 @@ class EyeFacts {
       ],
       avoidSw: [
         '1. Acha kabisa kuvaa miwani ya jua ya barabarani isiyo na uthibitisho wa UV400 (ni hatari zaidi kuliko kutovaa).',
-        '2. Acha kutazama jua moja kwa moja – hata wakati wa kupatwa kwa jua (solar eclipse) kwani huchoma retina (solar retinopathy) na kusababisha upofu wa kudumu.',
+        '2. Acha kutazama jua moja kwa moja â€“ hata wakati wa kupatwa kwa jua (solar eclipse) kwani huchoma retina (solar retinopathy) na kusababisha upofu wa kudumu.',
         '3. Acha kufanya kazi za juani kati ya saa 4 asubuhi hadi saa 10 jioni bila kinga ya macho.',
       ],
       avoidEn: [
-        '1. Never wear uncertified street sunglasses lacking UV400 ratings — dark tint without UV filters dilates pupils, inviting massive UV damage.',
+        '1. Never wear uncertified street sunglasses lacking UV400 ratings â€” dark tint without UV filters dilates pupils, inviting massive UV damage.',
         '2. Never stare directly at the sun, especially during eclipses, which causes permanent photochemical retinal burns (solar retinopathy).',
         '3. Avoid prolonged mid-day sun exposure between 10 AM and 4 PM without head and eye shade.',
       ],
@@ -281,7 +285,7 @@ class EyeFacts {
       tipSw: 'Ongeza mboga za majani na nusu karoti kwenye mlo wako wa mchana angalau mara 4 kwa wiki.',
       tipEn: 'Incorporate dark greens and carrots into your meals at least 4 times per week.',
       whatIsItSw: 'Retina ya jicho, hasa eneo la kati liitwalo Macula, lina viwango vikubwa vya virutubisho vya Lutein na Zeaxanthin. Virutubisho hivi hufanya kazi kama miwani ya ndani ya jicho inayochuja mwanga hatari wa bluu na kuzuia seli zisife kutokana na umri (Macular Degeneration).',
-      whatIsItEn: 'The central retina (macula) depends on high concentrations of dietary carotenoids — lutein and zeaxanthin. These function as internal blue-light filters and antioxidants, protecting photoreceptors against oxidative cellular breakdown.',
+      whatIsItEn: 'The central retina (macula) depends on high concentrations of dietary carotenoids â€” lutein and zeaxanthin. These function as internal blue-light filters and antioxidants, protecting photoreceptors against oxidative cellular breakdown.',
       causesSw: [
         '1. Kula mara kwa mara vyakula vilivyosindikwa vyenye mafuta mabaya bila mboga za majani.',
         '2. Upungufu wa matunda na mboga za asili kwenye mlo wa kila siku.',
@@ -365,14 +369,14 @@ class EyeFacts {
         'Intermittent visual blur that clears temporarily immediately after a firm blink.',
       ],
       avoidSw: [
-        '1. Acha kusugua macho kwa mikono – kusugua kunachana kioo cha jicho na kuingiza bakteria.',
+        '1. Acha kusugua macho kwa mikono â€“ kusugua kunachana kioo cha jicho na kuingiza bakteria.',
         '2. Acha kukaa moja kwa moja mbele ya upepo wa feni au kiyoyozi unaopiga usoni.',
         '3. Acha kutumia dawa za matone za steroids au zenye kemikali ya kufanya jicho jeupe bila cheti cha daktari.',
         '4. Acha kutumia simu gizani kitandani kabla ya kulala.',
         '5. Acha kuvuta sigara au kukaa karibu na moshi wa kuni au sigara.',
       ],
       avoidEn: [
-        '1. Never rub your eyes with bare hands — rubbing shears the epithelial surface and spreads microbes.',
+        '1. Never rub your eyes with bare hands â€” rubbing shears the epithelial surface and spreads microbes.',
         '2. Avoid direct drafts from fans, blowers, or air conditioners aimed at your face.',
         '3. Stop using over-the-counter redness-relief drops or unsupervised steroid solutions.',
         '4. Avoid long smartphone scrolling in total darkness before sleep.',
@@ -436,7 +440,7 @@ class EyeFacts {
       avoidEn: [
         '1. Avoid purchasing unverified street ready-readers without a professional prescription check.',
         '2. Never skip annual eye evaluations, especially if you are over 40 or have a family risk history.',
-        '3. Never borrow someone else’s eyeglasses simply because they seem to clear your view.',
+        '3. Never borrow someone elseâ€™s eyeglasses simply because they seem to clear your view.',
       ],
       actionsSw: [
         '1. Pima macho kwa mtaalamu (Optometrist au Ophthalmologist) mara moja kila mwaka.',
@@ -505,7 +509,7 @@ class EyeFacts {
         '4. Osha uso kwa maji ya uvuguvugu kabla ya kulala ili kulegeza misuli ya uso.',
       ],
       actionsEn: [
-        '1. Commit to 7–8 hours of consistent, quality nightly sleep.',
+        '1. Commit to 7â€“8 hours of consistent, quality nightly sleep.',
         '2. Keep your sleep environment dark, quiet, and well-ventilated.',
         '3. If eyelid twitches develop, prioritize sleep, hydration, and reduce stimulant intake.',
         '4. Wash your face with lukewarm water before bedtime to relax facial muscles.',
@@ -521,7 +525,7 @@ class EyeFacts {
       titleSw: 'Moshi, Sigara na Uharibifu wa Retina',
       titleEn: 'Smoke, Tobacco Toxins & Retinal Health',
       bodySw: 'Uvutaji wa sigara huongeza hatari ya upofu kutokana na uharibifu wa seli za retina (AMD) mara mbili hadi tatu zaidi, na moshi wa kuni huchoma uso wa jicho na kuharibu tabaka la machozi.',
-      bodyEn: 'Tobacco smoking multiplies your risk of permanent blindness from macular degeneration by 200–300%, while biomass fire smoke severely inflames ocular tissues.',
+      bodyEn: 'Tobacco smoking multiplies your risk of permanent blindness from macular degeneration by 200â€“300%, while biomass fire smoke severely inflames ocular tissues.',
       tipSw: 'Kaa mbali na moshi wa jikoni wa kuni na epuka kabisa uvutaji wa sigara na shisha.',
       tipEn: 'Stay clear of indoor biomass cooking smoke and steer completely clear of tobacco and shisha.',
       whatIsItSw: 'Kemikali zenye sumu zilizomo kwenye moshi wa sigara huingia kwenye mzunguko wa damu na kubana mishipa midogo ya damu inayoilisha retina. Hii husababisha seli za macula kufa kwa kukosa hewa safi na lishe, na kusababisha mtoto wa jicho kukua kwa kasi ya ajabu.',
@@ -547,12 +551,12 @@ class EyeFacts {
         'Gradual onset of central dark blurs or wavy vision later in life.',
       ],
       avoidSw: [
-        '1. Acha kabisa kuvuta sigara au kutumia shisha – hakuna kiwango salama cha moshi kwa macho yako.',
+        '1. Acha kabisa kuvuta sigara au kutumia shisha â€“ hakuna kiwango salama cha moshi kwa macho yako.',
         '2. Acha kukaa jikoni kwenye moshi wa kuni bila hewa ya kutosha.',
         '3. Acha kuwasogeza watoto wadogo au wazee karibu na mapishi yenye moshi mzito.',
       ],
       avoidEn: [
-        '1. Cease all tobacco and nicotine smoking immediately — there is no safe threshold for ocular microvasculature.',
+        '1. Cease all tobacco and nicotine smoking immediately â€” there is no safe threshold for ocular microvasculature.',
         '2. Never cook in closed indoor spaces with biomass wood or charcoal fires without extraction flues.',
         '3. Keep infants and elders away from dense smoke zones.',
       ],
@@ -562,7 +566,7 @@ class EyeFacts {
         '3. Kila unapokumbana na moshi, osha uso na kope kwa maji safi na tumia matone ya kulowesha macho.',
       ],
       actionsEn: [
-        '1. Seek cessation support to stop smoking today — quitting immediately halts escalating macular risk.',
+        '1. Seek cessation support to stop smoking today â€” quitting immediately halts escalating macular risk.',
         '2. Adopt clean energy or improved cookstoves equipped with chimneys.',
         '3. Rinse your eyes with cool clean water and use lubricating drops after involuntary smoke exposure.',
       ],
@@ -657,22 +661,22 @@ class EyeFacts {
         '4. Long-term unsupervised use of topical, inhaled, or systemic corticosteroid medications.',
       ],
       symptomsSw: [
-        'Glaucoma ya kawaida (Open-Angle) HAINAGA DALILI YOYOTE mwanzoni – hakuna maumivu wala jicho kuwa jekundu.',
+        'Glaucoma ya kawaida (Open-Angle) HAINAGA DALILI YOYOTE mwanzoni â€“ hakuna maumivu wala jicho kuwa jekundu.',
         'Uoni wa pembeni kuanza kufutika taratibu kana kwamba unatazama kupitia bomba (tunnel vision).',
         'Katika Glaucoma ya ghafla (Angle-Closure): Maumivu makali sana ya jicho, kichefuchefu, kutapika, na kuona duara za rangi kuzunguka taa.',
       ],
       symptomsEn: [
-        'Primary open-angle glaucoma produces ZERO early symptoms — no pain, no redness, no early blur.',
+        'Primary open-angle glaucoma produces ZERO early symptoms â€” no pain, no redness, no early blur.',
         'Gradual peripheral visual field loss narrowing into tunnel vision.',
         'In acute angle-closure: Sudden excruciating ocular pain, severe headaches, nausea, vomiting, and colored halos.',
       ],
       avoidSw: [
-        '1. Acha kabisa kusubiri hadi uanze kuona vibaya ndipo ukapime macho – glaucoma ikianza kuonekana kwenye uoni, ule uliopotea haurudi kamwe.',
+        '1. Acha kabisa kusubiri hadi uanze kuona vibaya ndipo ukapime macho â€“ glaucoma ikianza kuonekana kwenye uoni, ule uliopotea haurudi kamwe.',
         '2. Acha kuacha kutumia matone uliyopewa na daktari kisa "macho yameshapona" (matone ya glaucoma ni ya kudhibiti maisha yote).',
         '3. Acha kutumia dawa za steroids bila ushauri wa daktari wa macho.',
       ],
       avoidEn: [
-        '1. Never postpone eye exams until vision degrades — damaged optic nerve fibers can never be regenerated.',
+        '1. Never postpone eye exams until vision degrades â€” damaged optic nerve fibers can never be regenerated.',
         '2. Never discontinue prescribed pressure-lowering drops because your eyes feel fine.',
         '3. Avoid self-administering steroid eye drops or skin creams around the eyes.',
       ],
@@ -680,13 +684,13 @@ class EyeFacts {
         '1. Pima shinikizo la jicho (IOP) na kuangaliwa mshipa wa kuona angalau mara moja kwa mwaka.',
         '2. Ikiwa uligundulika kuwa na glaucoma, weka matone yako ya jicho kila siku kwa wakati uliopangiwa.',
         '3. Wajulishe ndugu zako wa damu (watoto, kaka, dada) kuwa wapime macho kwani wako kwenye hatari kubwa ya urithi.',
-        '4. Kwa glaucoma ya wazi (open-angle), uliza daktari wako kuhusu laser ya SLT — kwa sasa inashauriwa kama tiba ya kwanza; hupunguza shinikizo kwa miaka mingi bila kuhitaji matone kila siku.',
+        '4. Kwa glaucoma ya wazi (open-angle), uliza daktari wako kuhusu laser ya SLT â€” kwa sasa inashauriwa kama tiba ya kwanza; hupunguza shinikizo kwa miaka mingi bila kuhitaji matone kila siku.',
       ],
       actionsEn: [
         '1. Undergo annual tonometry, pachymetry, and optic nerve evaluations.',
         '2. If diagnosed, adhere strictly to your daily hypotensive drop regimen without skipping doses.',
         '3. Encourage first-degree blood relatives to undergo comprehensive glaucoma screening.',
-        '4. For open-angle glaucoma, ask your specialist about SLT laser — now recommended as first-line therapy; it lowers pressure for years without daily drops.',
+        '4. For open-angle glaucoma, ask your specialist about SLT laser â€” now recommended as first-line therapy; it lowers pressure for years without daily drops.',
       ],
       whenToSeeDoctorSw: 'Ukipata maumivu makali ya ghafla ya jicho yanayoambatana na maumivu ya kichwa, kichefuchefu na ukungu, nenda hospitali ya dharura haraka sana.',
       whenToSeeDoctorEn: 'Rush to an emergency eye center if you experience sudden unbearable eye ache paired with nausea and cloudy vision (acute angle closure).',
@@ -729,7 +733,7 @@ class EyeFacts {
         'Sudden profound loss of central vision from vitreous hemorrhage.',
       ],
       avoidSw: [
-        '1. Acha kabisa kusubiri hadi uoni uharibike ndipo ukapime macho – uharibifu wa kisukari ukifika mbali ni mgumu kuurudisha.',
+        '1. Acha kabisa kusubiri hadi uoni uharibike ndipo ukapime macho â€“ uharibifu wa kisukari ukifika mbali ni mgumu kuurudisha.',
         '2. Acha kula vyakula vya sukari, wanga mweupe mwingi, na vinywaji vyenye sukari ya bandia.',
         '3. Acha kuruka dawa zako za kisukari au kuacha kupima kiwango chako cha sukari nyumbani.',
       ],
@@ -760,8 +764,8 @@ class EyeFacts {
       art: FactArt.screen,
       titleSw: 'Umbali Sahihi wa Skrini za Simu na Kompyuta',
       titleEn: 'Optimal Screen Distances & Ergonomics',
-      bodySw: 'Simu inapaswa kuwa umbali wa sentimita 35–40 kutoka usoni, na kompyuta sentimita 50–70. Kuweka skrini karibu mno huchosha misuli ya jicho haraka sana na huongeza tatizo la kutokuona mbali.',
-      bodyEn: 'Smartphones belong 35–40 cm from your eyes, and computer monitors 50–70 cm. Holding screens too close forces excessive muscle accommodation and accelerates myopia.',
+      bodySw: 'Simu inapaswa kuwa umbali wa sentimita 35â€“40 kutoka usoni, na kompyuta sentimita 50â€“70. Kuweka skrini karibu mno huchosha misuli ya jicho haraka sana na huongeza tatizo la kutokuona mbali.',
+      bodyEn: 'Smartphones belong 35â€“40 cm from your eyes, and computer monitors 50â€“70 cm. Holding screens too close forces excessive muscle accommodation and accelerates myopia.',
       tipSw: 'Inua simu juu hadi usawa wa macho badala ya kuinamisha shingo na kuibana karibu na uso.',
       tipEn: 'Raise the phone up toward eye level rather than bending your neck and hunching close.',
       whatIsItSw: 'Kila unaposogeza kitu karibu na macho, nguvu ya kulenga (accommodation) inatakiwa iongezeke mara dufu. Kitu kikiwa sentimita 20 badala ya 40, misuli ya jicho inafanya kazi mara mbili zaidi ya kawaida, na kusababisha jicho kurefuka kuelekea nyuma (myopia progression) hasa kwa vijana na watoto.',
@@ -787,7 +791,7 @@ class EyeFacts {
         '2. Acha kutumia kompyuta huku kioo chake kikiwa juu kuliko usawa wa macho yako (inaongeza ukavu).',
       ],
       avoidEn: [
-        '1. Never hold hand-held screens closer than 30–35 cm from your eyes.',
+        '1. Never hold hand-held screens closer than 30â€“35 cm from your eyes.',
         '2. Avoid monitors positioned above eye level which increases exposed corneal surface area.',
       ],
       actionsSw: [
@@ -797,7 +801,7 @@ class EyeFacts {
       ],
       actionsEn: [
         '1. Maintain the Harmon distance (elbow-to-knuckle distance, ~35-40 cm) for phones.',
-        '2. Keep desktop displays at an arm’s length (50–70 cm) with screen top slightly below eye level.',
+        '2. Keep desktop displays at an armâ€™s length (50â€“70 cm) with screen top slightly below eye level.',
         '3. Adjust system font sizing to large for effortless legibility.',
       ],
       whenToSeeDoctorSw: 'Kama unajikuta kila mara unalazimika kusogeza vitu karibu sana ili uone, pima macho kupata miwani inayofaa.',
@@ -851,14 +855,14 @@ class EyeFacts {
         '2. Weka kikomo cha saa 1 kwa siku kwa matumizi ya burudani ya skrini kwa watoto wa miaka 2 hadi 6.',
         '3. Mpeleke mtoto kupima macho kabla ya kuanza darasa la kwanza au anapoanza kulalamika.',
         '4. Hakikisha chumba anachosomea kina taa nzuri na mkao sahihi wa dawati.',
-        '5. Kama mtoto anashikwa na kuona mbali, ongea na daktari wa macho kuhusu tiba za kisasa za kuzuia kuongezeka: matone ya dozi ndogo ya atropine (0.01%-0.05%), lenzi za orthokeratology, au lenzi za MiSight — kwa sasa ndizo zinazoshauriwa kimataifa (IMI 2025).',
+        '5. Kama mtoto anashikwa na kuona mbali, ongea na daktari wa macho kuhusu tiba za kisasa za kuzuia kuongezeka: matone ya dozi ndogo ya atropine (0.01%-0.05%), lenzi za orthokeratology, au lenzi za MiSight â€” kwa sasa ndizo zinazoshauriwa kimataifa (IMI 2025).',
       ],
       actionsEn: [
-        '1. Guarantee 90–120 minutes of outdoor recreational play in natural daylight every day.',
+        '1. Guarantee 90â€“120 minutes of outdoor recreational play in natural daylight every day.',
         '2. Limit recreational screen entertainment to 1 hour daily for children aged 2 to 6.',
         '3. Arrange pediatric eye exams prior to school entry and at regular developmental stages.',
         '4. Ensure good study lighting and an ergonomic desk setup at home.',
-        '5. If your child is becoming short-sighted, ask an eye doctor about modern myopia-control treatments: low-dose atropine drops (0.01–0.05%), orthokeratology lenses, or MiSight dual-focus lenses — the current international standard of care (IMI 2025).',
+        '5. If your child is becoming short-sighted, ask an eye doctor about modern myopia-control treatments: low-dose atropine drops (0.01â€“0.05%), orthokeratology lenses, or MiSight dual-focus lenses â€” the current international standard of care (IMI 2025).',
       ],
       whenToSeeDoctorSw: 'Ukiona jicho moja linapinda (strabismus/chongo), mtoto anafumba jicho moja kusoma, au anasema haoni ubaoni, mpeleke kwa daktari wa macho haraka.',
       whenToSeeDoctorEn: 'Seek prompt optometric care if an eye turns inward/outward (strabismus), if the child closes one eye to see, or reports inability to see the blackboard.',
@@ -901,7 +905,7 @@ class EyeFacts {
         'Copious tearing and purulent discharge.',
       ],
       avoidSw: [
-        '1. Acha kabisa kugusisha maji ya bomba kwenye lenzi au boksi la lenzi – maji yana ameba hatari.',
+        '1. Acha kabisa kugusisha maji ya bomba kwenye lenzi au boksi la lenzi â€“ maji yana ameba hatari.',
         '2. Acha kulala na lenzi hata kama ni kwa ajili ya kusinzia nusu saa tu mchana.',
         '3. Acha kutumia tena (re-use) dawa ya lenzi iliyobaki kwenye boksi; mwaga yote kila siku.',
         '4. Acha kuazima au kubadilishana lenzi za urembo na mtu mwingine.',
@@ -925,7 +929,7 @@ class EyeFacts {
         '4. Remove lenses immediately upon any redness or discomfort, switch to spectacles, and call your optometrist.',
       ],
       whenToSeeDoctorSw: 'Ukivua lenzi na jicho bado likawa linauma, kuwa jekundu, au kuona kidoti cheupe kwenye kioo, hii ni dharura ya haraka inayohitaji kuonwa na daktari wa macho.',
-      whenToSeeDoctorEn: 'If an eye remains red, painful, or photophobic after lens removal, see an eye doctor immediately — corneal ulcers can progress to perforation within 48 hours.',
+      whenToSeeDoctorEn: 'If an eye remains red, painful, or photophobic after lens removal, see an eye doctor immediately â€” corneal ulcers can progress to perforation within 48 hours.',
     ),
 
     // 15. Hand Hygiene & Preventing Ocular Infections
@@ -995,7 +999,7 @@ class EyeFacts {
       tipSw: 'Bonyeza kona ya ndani ya jicho karibu na pua kwa dakika 1 baada ya kuweka tone ili kuzuia dawa kumezwa kooni.',
       tipEn: 'Gently press the inner corner of your eye (punctum) for 1 minute post-instillation to stop systemic absorption.',
       whatIsItSw: 'Mfuko wa chini wa jicho una uwezo wa kushikilia ujazo wa mikrolita 10 hadi 15 tu za kioevu, wakati tone moja la dawa lina mikrolita 30 hadi 50. Kwa hiyo, kuweka matone mawili au matatu kwa wakati mmoja hakusaidii zaidi, bali kunapoteza dawa na kuongeza hatari ya dawa kuingia kwenye mzunguko wa damu kupitia mrija wa pua (nasolacrimal duct).',
-      whatIsItEn: 'The lower fornix accommodates only 10–15 microliters of fluid, while an average ophthalmic dropper emits 30–50 microliters. Multiple successive drops overflow and drain down the nasolacrimal duct into the throat, increasing unwanted systemic side effects.',
+      whatIsItEn: 'The lower fornix accommodates only 10â€“15 microliters of fluid, while an average ophthalmic dropper emits 30â€“50 microliters. Multiple successive drops overflow and drain down the nasolacrimal duct into the throat, increasing unwanted systemic side effects.',
       causesSw: [
         '1. Kuweka matone huku ncha ya chupa ikigusa kope, machozi, au vidole.',
         '2. Kuweka matone mawili tofauti ya dawa mfululizo bila kusubiri dakika 5 katikati.',
@@ -1018,13 +1022,13 @@ class EyeFacts {
       ],
       avoidSw: [
         '1. Acha kugusisha ncha ya chupa ya dawa kwenye jicho, kope, au ngozi yako.',
-        '2. Acha kutumia chupa moja ya matone kati ya watu wawili – hii hueneza maambukizi kwa kasi.',
+        '2. Acha kutumia chupa moja ya matone kati ya watu wawili â€“ hii hueneza maambukizi kwa kasi.',
         '3. Acha kutumia dawa za matone zilizopitisha mwezi mmoja tangu zilipofunguliwa.',
       ],
       avoidEn: [
         '1. Never allow the bottle dropper tip to touch ocular tissue, eyelids, or fingers.',
         '2. Never share personal eye drop bottles between family members or colleagues.',
-        '3. Never use an opened medication bottle older than 28–30 days.',
+        '3. Never use an opened medication bottle older than 28â€“30 days.',
       ],
       actionsSw: [
         '1. Inamisha kichwa nyuma, vuta kope la chini kwa upole kutengeneza mfuko mdogo.',
@@ -1050,10 +1054,10 @@ class EyeFacts {
       titleEn: 'Screen Brightness, Blue Light & Sleep',
       bodySw: 'Utafiti wa kisasa unaonyesha hakuna ushahidi kwamba mwanga wa bluu kutoka kwenye skrini unaharibu macho, wala miwani ya kuzuia bluu haipunguzi uchovu wa macho. Kinacholeta matatizo ni kutumia skrini yenye mwangaza mkali usiku (huathiri usingizi), kusogeza skrini karibu mno na kufumba macho kidogo.',
       bodyEn: 'Current evidence shows no proof that blue light from screens damages your eyes, and blue-light blocking glasses do not reduce eye strain. What actually causes problems is bright screens at night (disrupting sleep), screens held too close, and reduced blinking.',
-      tipSw: 'Linda usingizi: zima skrini dakika 30 kabla ya kulala au washa "Night Light" jioni. Kwa afya ya macho, zingatia umbali sahihi, kufumba macho na kanuni ya 20-20-20 — badala ya kununua miwani ya bluu.',
-      tipEn: 'Protect your sleep: power off screens 30 minutes before bed or enable "Night Light" in the evening. For eye health, focus on proper distance, blinking and the 20-20-20 rule — not on buying blue-light glasses.',
+      tipSw: 'Linda usingizi: zima skrini dakika 30 kabla ya kulala au washa "Night Light" jioni. Kwa afya ya macho, zingatia umbali sahihi, kufumba macho na kanuni ya 20-20-20 â€” badala ya kununua miwani ya bluu.',
+      tipEn: 'Protect your sleep: power off screens 30 minutes before bed or enable "Night Light" in the evening. For eye health, focus on proper distance, blinking and the 20-20-20 rule â€” not on buying blue-light glasses.',
       whatIsItSw: 'Mwanga wa bluu (nanometer 415-455) upo kwenye jua na skrini zote; kioo cha jicho na lenzi ya ndani huzuia mionzi mingi hatari, na skrini hutoa kiwango kidogo cha bluu kuliko jua. Utafiti wa hivi karibuni (AAO na Chungu cha Cochrane, 2020) umeonyesha skrini haziharibu retina, na miwani ya kuzuia bluu haipunguzi uchovu. Athari pekee iliyothibitishwa ni kuchelewesha usingizi kwa kuzuia homoni ya melatonin jioni.',
-      whatIsItEn: 'Blue light (415–455 nm) exists in sunlight and every display; the cornea and lens block most harmful radiation, and screens emit far less blue than the sun. Recent evidence (AAO and the Cochrane review, 2020) shows screens do not damage the retina and blue-blocking glasses do not ease eye strain. Its only proven effect is delaying sleep by suppressing melatonin in the evening.',
+      whatIsItEn: 'Blue light (415â€“455 nm) exists in sunlight and every display; the cornea and lens block most harmful radiation, and screens emit far less blue than the sun. Recent evidence (AAO and the Cochrane review, 2020) shows screens do not damage the retina and blue-blocking glasses do not ease eye strain. Its only proven effect is delaying sleep by suppressing melatonin in the evening.',
       causesSw: [
         '1. Kusoma simu kitandani taa zote za chumbani zikiwa zimezimwa.',
         '2. Kuweka mwangaza wa skrini kuwa 100% ukiwa ndani ya chumba chenye mwanga hafifu.',
@@ -1075,31 +1079,31 @@ class EyeFacts {
         'Morning photosensitivity, dry discomfort, and mild visual blur.',
       ],
       avoidSw: [
-        '1. Acha kutumia simu chumbani kukiwa giza totoro – kama lazima utumie, washa taa ya kando ya kitanda (bedside lamp).',
+        '1. Acha kutumia simu chumbani kukiwa giza totoro â€“ kama lazima utumie, washa taa ya kando ya kitanda (bedside lamp).',
         '2. Acha mwangaza wa skrini uwe unang\'aa kuliko chumba ulichomo.',
         '3. Acha kuweka simu karibu sana na macho gizani.',
-        '4. Acha kununua miwani ya kuzuia mwanga wa bluu kwa ajili ya skrini – ushahidi unaonyesha haipunguzi uchovu wa macho.',
+        '4. Acha kununua miwani ya kuzuia mwanga wa bluu kwa ajili ya skrini â€“ ushahidi unaonyesha haipunguzi uchovu wa macho.',
       ],
       avoidEn: [
         '1. Never use mobile devices in a pitch-black bedroom without soft ambient bias lighting.',
         '2. Never keep displays significantly brighter than ambient room illumination.',
         '3. Avoid bringing screens close to your face in darkness.',
-        '4. Do not buy blue-light blocking glasses for screen use — evidence shows they do not reduce eye strain.',
+        '4. Do not buy blue-light blocking glasses for screen use â€” evidence shows they do not reduce eye strain.',
       ],
       actionsSw: [
         '1. Rekebisha mwangaza wa skrini ulingane sawa na mwanga wa chumba.',
-        '2. Washa mfumo wa Dark Mode na kioo chenye mwanga wa njano (Warm/Night Light) ifikapo jioni — husaidia usingizi, si kwa sababu "mwave wa bluu unaharibu jicho".',
+        '2. Washa mfumo wa Dark Mode na kioo chenye mwanga wa njano (Warm/Night Light) ifikapo jioni â€” husaidia usingizi, si kwa sababu "mwave wa bluu unaharibu jicho".',
         '3. Weka simu mbali na kitanda nusu saa kabla ya kulala ili upate usingizi bora.',
         '4. Kwa afya ya macho, zingatia umbali sahihi, kufumba macho kikamilifu na kanuni ya 20-20-20 badala ya kutegemea miwani ya bluu.',
       ],
       actionsEn: [
         '1. Calibrate screen luminance to harmonize with ambient room light.',
-        '2. Activate Dark Mode and warm color temperatures (Night Shift / Eye Comfort) after dusk — this helps sleep, not because "blue light damages eyes".',
+        '2. Activate Dark Mode and warm color temperatures (Night Shift / Eye Comfort) after dusk â€” this helps sleep, not because "blue light damages eyes".',
         '3. Keep smartphones off your bed 30 minutes before sleep.',
         '4. For eye health, prioritise correct distance, full blinking and the 20-20-20 rule rather than relying on blue-filter glasses.',
       ],
-      whenToSeeDoctorSw: 'Ukiona maumivu ya kichwa na macho hayakomi licha ya kubadilisha mwangaza na kufuata mapumziko, pima macho kupata miwani sahihi ya kurekebisha kuona — chaguo bora kuliko miwani ya bluu.',
-      whenToSeeDoctorEn: 'If eyestrain and sleep disruption persist despite dimmer screens and regular breaks, see your optometrist for a refraction check — a better investment than blue-light glasses.',
+      whenToSeeDoctorSw: 'Ukiona maumivu ya kichwa na macho hayakomi licha ya kubadilisha mwangaza na kufuata mapumziko, pima macho kupata miwani sahihi ya kurekebisha kuona â€” chaguo bora kuliko miwani ya bluu.',
+      whenToSeeDoctorEn: 'If eyestrain and sleep disruption persist despite dimmer screens and regular breaks, see your optometrist for a refraction check â€” a better investment than blue-light glasses.',
     ),
 
     // 18. Asthenopia & Refractive Headaches
@@ -1169,7 +1173,7 @@ class EyeFacts {
       titleSw: 'Kuona Usiku na Kuendesha Gari kwa Usalama',
       titleEn: 'Night Driving Vision, Glare & Anti-Reflective Lenses',
       bodySw: 'Miale mikali ya taa za magari yanayokuja mbele na mionzi ya taa za barabarani inaweza kumfanya dereva apoteze uoni kwa sekunde kadhaa. Miwani yenye koti ya Anti-Reflective (AR) huondoa miale hii.',
-      bodyEn: 'Blinding glare from oncoming LED headlights and street lamps can temporarily white out a driver’s vision for crucial seconds. Anti-Reflective (AR) coatings effectively tame this reflection.',
+      bodyEn: 'Blinding glare from oncoming LED headlights and street lamps can temporarily white out a driverâ€™s vision for crucial seconds. Anti-Reflective (AR) coatings effectively tame this reflection.',
       tipSw: 'Weka kioo cha mbele cha gari kikiwa safi kabisa ndani na nje; michirizi ya mafuta na vumbi huongeza miale ya mwanga mara dufu.',
       tipEn: 'Keep windshield glass spotless inside and outside; oily films and microscopic dust scatter light exponentially.',
       whatIsItSw: 'Wakati wa usiku, mboni ya jicho hupanuka (mydriasis) ili kupitisha mwanga mwingi zaidi. Mboni ikiwa pana, kasoro ndogo za uoni (aberrations) huonekana zaidi, na kusababisha taa za magari kuonekana kama mionzi mikubwa ya nyota (starbursts) na duara za mwanga (halos) zinazopofusha dereva kwa sekunde kadhaa (glare disability).',
@@ -1198,12 +1202,12 @@ class EyeFacts {
       ],
       avoidSw: [
         '1. Acha kutazama moja kwa moja taa za gari linalokuja mbele; badala yake tazama mstari mweupe wa upande wa kushoto wa barabara.',
-        '2. Acha kuvaa miwani ya jua yenye giza usiku – inapunguza mwanga unaohitajika kuona.',
+        '2. Acha kuvaa miwani ya jua yenye giza usiku â€“ inapunguza mwanga unaohitajika kuona.',
         '3. Acha kuendesha gari kwa kasi usiku ikiwa unajua uoni wako si thabiti gizani.',
       ],
       avoidEn: [
         '1. Avoid staring straight into oncoming headlamps; track the white shoulder line on your near-side lane.',
-        '2. Never wear dark sunglasses at night — they starve the retina of necessary photons.',
+        '2. Never wear dark sunglasses at night â€” they starve the retina of necessary photons.',
         '3. Never speed in low-contrast night conditions with compromised night vision.',
       ],
       actionsSw: [
@@ -1246,12 +1250,12 @@ class EyeFacts {
       ],
       symptomsSw: [
         'Mtoto au mtu mzima kuanza kujikwaa au kushindwa kutembea ifikapo saa 12 jioni.',
-        'Macho kutoa povu jeupe au doa kavu lenye umbo la pembe tatu kwenye uteupe wa jicho (Bitot’s spots).',
+        'Macho kutoa povu jeupe au doa kavu lenye umbo la pembe tatu kwenye uteupe wa jicho (Bitotâ€™s spots).',
         'Kioo cha jicho kuwa kavu, kupoteza ung\'avu na kuanza kupata ukungu mweupe.',
       ],
       symptomsEn: [
         'Child stumbling, groping for objects, or freezing as evening twilight sets in.',
-        'Triangular, foamy, pearly patches on the bulbar conjunctiva (Bitot’s spots).',
+        'Triangular, foamy, pearly patches on the bulbar conjunctiva (Bitotâ€™s spots).',
         'Cornea losing its glossy luster, becoming dull, dry, and hazy.',
       ],
       avoidSw: [
@@ -1261,7 +1265,7 @@ class EyeFacts {
       ],
       avoidEn: [
         '1. Never skip routine national vitamin A supplementation campaigns for under-5s.',
-        '2. Never exclude leafy greens or eggs from toddlers’ daily meals.',
+        '2. Never exclude leafy greens or eggs from toddlersâ€™ daily meals.',
         '3. Never place herbal concoctions in an eye showing signs of xerophthalmic ulceration.',
       ],
       actionsSw: [
@@ -1275,7 +1279,7 @@ class EyeFacts {
         '3. Prepare greens with a splash of healthy cooking oil to facilitate fat-soluble carotene absorption.',
       ],
       whenToSeeDoctorSw: 'Mtoto akishindwa kuona jioni au ukiona doa lenye povu jichoni, mpeleke hospitali mara moja; hii ni dharura ya kuokoa uoni na maisha.',
-      whenToSeeDoctorEn: 'If a child exhibits night blindness or foamy dry spots on the eye, seek medical care immediately — high-dose therapeutic vitamin A is urgently required.',
+      whenToSeeDoctorEn: 'If a child exhibits night blindness or foamy dry spots on the eye, seek medical care immediately â€” high-dose therapeutic vitamin A is urgently required.',
     ),
 
     // 21. Presbyopia: Natural Near-Focus Changes Past 40
@@ -1285,7 +1289,7 @@ class EyeFacts {
       titleSw: 'Macho ya Karibu Baada ya Miaka 40 (Presbyopia)',
       titleEn: 'Presbyopia: Natural Near-Focus Changes Past 40',
       bodySw: 'Kufikia umri wa miaka 40 hadi 45, lenzi ya asili ya jicho huanza kupoteza unyumbufu wake, na kufanya iwe vigumu kusoma herufi ndogo au simu bila kusogeza mikono mbali.',
-      bodyEn: 'Around age 40 to 45, your eye’s natural crystalline lens gradually loses flexibility, making it difficult to read fine text or decode your phone without holding it farther away.',
+      bodyEn: 'Around age 40 to 45, your eyeâ€™s natural crystalline lens gradually loses flexibility, making it difficult to read fine text or decode your phone without holding it farther away.',
       tipSw: 'Usione aibu kupima miwani ya kusomea (reading glasses); ni mabadiliko ya kawaida ya mwili kama vile nywele za mvi.',
       tipEn: 'Do not hesitate to obtain reading spectacles; it is an entirely normal physiological milestone like graying hair.',
       whatIsItSw: 'Ukiwa kijana, lenzi ya ndani ya jicho ni laini kama jeli na hubadilika sura kwa urahisi ili uone karibu. Kadiri miaka inavyofika 40+, protini za lenzi hukakamaa, na misuli ya jicho inashindwa kuikunja ili kulenga vitu vya karibu (Presbyopia). Hili si ugonjwa, bali ni mabadiliko ya kawaida ya kibiolojia.',
@@ -1313,14 +1317,14 @@ class EyeFacts {
         'Needing unusually bright direct light to distinguish letters.',
       ],
       avoidSw: [
-        '1. Acha tabia ya kununua miwani ya kusomea ya barabarani kiholela bila daktari kupima umbali wa mboni zako (PD) – miwani hiyo inaweza kuongeza kizunguzungu na maumivu ya kichwa.',
+        '1. Acha tabia ya kununua miwani ya kusomea ya barabarani kiholela bila daktari kupima umbali wa mboni zako (PD) â€“ miwani hiyo inaweza kuongeza kizunguzungu na maumivu ya kichwa.',
         '2. Acha kulazimisha kusoma kwa kukaza macho bila miwani (inachosha misuli ya uso bila faida).',
         '3. Acha kuazima miwani ya kusomea ya mkeo au mwenzako kwani kila mtu ana kiwango chake cha nguvu (diopter).',
       ],
       avoidEn: [
         '1. Avoid purchasing cheap, ready-made street reading glasses without checking your exact pupillary distance.',
         '2. Avoid chronic squinting and brow tension to read without appropriate optical correction.',
-        '3. Never share reading glasses with partners — individual refractive powers and astigmatism vary.',
+        '3. Never share reading glasses with partners â€” individual refractive powers and astigmatism vary.',
       ],
       actionsSw: [
         '1. Fanya kipimo cha macho kwa Optometrist ili kubaini kiwango kamili cha nguvu ya ziada (Add power) unachohitaji.',
@@ -1372,12 +1376,12 @@ class EyeFacts {
       ],
       avoidSw: [
         '1. Acha kabisa kununua miwani ya macho bila cheti rasmi cha daktari wa macho aliyesajiliwa.',
-        '2. Acha kusafisha lenzi za miwani kwa shati au taulo kavu yenye vumbi – inaleta mikwaruzo ya kudumu.',
+        '2. Acha kusafisha lenzi za miwani kwa shati au taulo kavu yenye vumbi â€“ inaleta mikwaruzo ya kudumu.',
         '3. Acha kuweka miwani chini kioo kikiwa kinagusa meza.',
       ],
       avoidEn: [
         '1. Never purchase corrective eyeglasses without an individualized clinical prescription.',
-        '2. Never clean lenses using clothing tails or rough tissues — embedded grit creates permanent scratches.',
+        '2. Never clean lenses using clothing tails or rough tissues â€” embedded grit creates permanent scratches.',
         '3. Never lay eyeglasses face-down on hard tables.',
       ],
       actionsSw: [
@@ -1405,7 +1409,7 @@ class EyeFacts {
       bodySw: 'Kujinunulia dawa za matone madukani bila uchunguzi kunaweza kusababisha upofu wa kudumu. Matone mengi ya madukani yana steroids au kemikali zinazopandisha shinikizo la jicho na kufanya vidonda kwenye kioo cha jicho.',
       bodyEn: 'Self-prescribing over-the-counter eye drops carries severe risks of irreversible blindness. Many generic drops contain steroids that trigger steroid glaucoma or worsen hidden viral ulcers.',
       tipSw: 'Kamwe usitumie dawa ya jicho ya rafiki au ndugu hata kama dalili zenu zinafanana kabisa.',
-      tipEn: 'Never borrow someone else’s eye drops, even if their symptoms appear completely identical.',
+      tipEn: 'Never borrow someone elseâ€™s eye drops, even if their symptoms appear completely identical.',
       whatIsItSw: 'Magonjwa mengi ya macho (mzio, bakteria, virusi kama herpes, na ukavu) yote huanza kwa dalili moja tu: "jicho kuwa jekundu". Ukitumia tone lenye steroid kwenye jicho lenye virusi vya herpes, steroid inaua kinga ya mwili na kufanya virusi hivyo vitoboe kioo cha jicho (corneal perforation), au ipandishe shinikizo la jicho na kusababisha glaucoma ya steroids.',
       whatIsItEn: 'Diverse ocular conditions (allergic conjunctivitis, bacterial infection, Herpes Simplex keratitis, dry eye) manifest with the identical sign: conjunctival redness. Instilling topical steroids onto an undiagnosed herpes dendrite accelerates corneal perforation and triggers steroid-induced ocular hypertension.',
       causesSw: [
@@ -1463,7 +1467,7 @@ class EyeFacts {
       tipSw: 'Osha mikono yako mara kwa mara kwa sabuni na usishiriki taulo au foronya za mito na mtu yeyote mwenye jicho jekundu.',
       tipEn: 'Wash hands frequently with soap and never share towels, washcloths, or pillows with an infected person.',
       whatIsItSw: 'Conjunctiva ni utando mwembamba ulio wazi unaofunika uteupe wa jicho na sehemu ya ndani ya kope. Utando huu ukivamiwa na virusi au bakteria, mishipa yake ya damu hutanuka na kutoa rangi nyekundu. Aina ya virusi (viral pink eye) hupona yenyewe ndani ya siku 7 hadi 14 bila kuhitaji antibayotiki, lakini inahitaji usafi mkubwa kuzuia kuambukiza wengine.',
-      whatIsItEn: 'The conjunctiva is the transparent mucous membrane lining the sclera and internal lids. When inflamed by viruses, bacteria, or allergens, micro-capillaries engorge. Viral conjunctivitis (typically adenovirus) is self-limiting over 7–14 days and unresponsive to antibiotics, requiring strict barrier hygiene.',
+      whatIsItEn: 'The conjunctiva is the transparent mucous membrane lining the sclera and internal lids. When inflamed by viruses, bacteria, or allergens, micro-capillaries engorge. Viral conjunctivitis (typically adenovirus) is self-limiting over 7â€“14 days and unresponsive to antibiotics, requiring strict barrier hygiene.',
       causesSw: [
         '1. Virusi vya Adenovirus (chanzo kikuu cha mlipuko wa jicho jekundu kwenye jamii).',
         '2. Bakteria (hutoa usaha mzito wa njano au kijani unaogandisha kope).',
@@ -1489,13 +1493,13 @@ class EyeFacts {
         'Intense, frustrating pruritic itching (cardinal sign of allergic forms).',
       ],
       avoidSw: [
-        '1. Acha kusugua macho – kusugua hueneza maambukizi kwenye jicho la pili na kuchubua kioo cha jicho.',
-        '2. Acha kutumia antibiotics za matone kwa jicho la virusi – hazisaidii na zinazalisha usugu wa vimelea.',
+        '1. Acha kusugua macho â€“ kusugua hueneza maambukizi kwenye jicho la pili na kuchubua kioo cha jicho.',
+        '2. Acha kutumia antibiotics za matone kwa jicho la virusi â€“ hazisaidii na zinazalisha usugu wa vimelea.',
         '3. Acha kwenda shuleni au ofisini ukiwa na jicho jekundu linalotoa majimaji hadi daktari athibitishe si la kuambukiza.',
         '4. Acha kuvaa lenzi za macho hadi jicho lipone kabisa.',
       ],
       avoidEn: [
-        '1. Never rub inflamed eyes — rubbing inoculates the unaffected fellow eye and risks corneal abrasions.',
+        '1. Never rub inflamed eyes â€” rubbing inoculates the unaffected fellow eye and risks corneal abrasions.',
         '2. Avoid indiscriminate antibiotic eye drops for self-limiting viral episodes.',
         '3. Avoid attending school or crowded workspaces while active weeping discharge persists.',
         '4. Stop wearing contact lenses until all inflammatory signs have completely resolved.',
@@ -1551,12 +1555,12 @@ class EyeFacts {
       avoidSw: [
         '1. Acha kabisa kuvaa lenzi za kawaida za macho wakati wa kuogelea au kuoga bwawani.',
         '2. Acha kufumbua macho ndani ya maji bila miwani ya kinga ya kuogelea.',
-        '3. Acha kusugua macho baada ya kuogelea – kemikali zilizobaki zitachoma zaidi kioo cha jicho.',
+        '3. Acha kusugua macho baada ya kuogelea â€“ kemikali zilizobaki zitachoma zaidi kioo cha jicho.',
       ],
       avoidEn: [
         '1. Never wear daily or extended-wear contact lenses into swimming pools, lakes, or oceans.',
         '2. Avoid opening unprotected bare eyes beneath treated or natural waters.',
-        '3. Avoid rubbing irritated eyes post-swim — residual chloramines will further irritate the cornea.',
+        '3. Avoid rubbing irritated eyes post-swim â€” residual chloramines will further irritate the cornea.',
       ],
       actionsSw: [
         '1. Vaa miwani halisi ya kuogelea (swimming goggles) inayobana vizuri usoni bila kupitisha maji.',
@@ -1616,7 +1620,7 @@ class EyeFacts {
         '3. Acha kusugua jicho ikiwa unahisi kuna kitu kimeingia ndani yake.',
       ],
       avoidEn: [
-        '1. Never substitute ordinary dress spectacles for safety goggles — standard mineral glass or thin plastic can shatter into ocular lacerations.',
+        '1. Never substitute ordinary dress spectacles for safety goggles â€” standard mineral glass or thin plastic can shatter into ocular lacerations.',
         '2. Never attempt to dislodge an embedded corneal foreign body with pins, needles, or magnets.',
         '3. Never rub your eye following high-speed projectile impact.',
       ],
@@ -1670,12 +1674,12 @@ class EyeFacts {
       ],
       avoidSw: [
         '1. Acha kusoma huku umelala kifudifudi au ukiwa umeweka kitabu karibu mno na pua yako.',
-        '2. Acha kusoma kwenye gari linalotikisika – mtikisiko unalazimisha macho kulenga upya kila sekunde na kuleta kichefuchefu.',
+        '2. Acha kusoma kwenye gari linalotikisika â€“ mtikisiko unalazimisha macho kulenga upya kila sekunde na kuleta kichefuchefu.',
         '3. Acha kutumia chumba chenye giza huku ukiangazia taa ndogo moja tu kwenye kitabu.',
       ],
       avoidEn: [
         '1. Never read while lying prone on your stomach with the book pinned near your face.',
-        '2. Avoid reading inside moving, vibrating vehicles — vestibular-ocular mismatch causes motion sickness.',
+        '2. Avoid reading inside moving, vibrating vehicles â€” vestibular-ocular mismatch causes motion sickness.',
         '3. Avoid reading in an otherwise dark room with only a pin-spot book light.',
       ],
       actionsSw: [
@@ -1685,7 +1689,7 @@ class EyeFacts {
         '4. Fuata kanuni ya 20-20-20: pumzisha macho kwa sekunde 20 kila baada ya kurasa chache.',
       ],
       actionsEn: [
-        '1. Maintain the Harmon reading distance (~35–40 cm, elbow-to-knuckle span).',
+        '1. Maintain the Harmon reading distance (~35â€“40 cm, elbow-to-knuckle span).',
         '2. Sit upright in a supportive chair with feet flat on the floor.',
         '3. Ensure uniform ambient lighting illuminates pages evenly without cast hand shadows.',
         '4. Pause every 20 minutes to gaze across the room for 20 seconds.',
@@ -1703,7 +1707,7 @@ class EyeFacts {
       bodySw: 'Zaidi ya 80% ya mambo anayojifunza mtoto shuleni hupitia machoni. Mtoto asiyeona vizuri mara nyingi hawezi kueleza tatizo hilo bali huonekana kama mjinga, mzembe au asiyetulia darasani.',
       bodyEn: 'Over 80% of classroom learning is visually mediated. Children with undetected visual impairment rarely complain; instead, they are mistakenly labeled slow, lazy, or distracted.',
       tipSw: 'Pima macho ya mtoto wako kabla ya kuanza shule ya awali au darasa la kwanza, na kurudia kila baada ya miaka 2.',
-      tipEn: 'Have your child’s vision screened before preschool or primary grade 1, repeating every 2 years.',
+      tipEn: 'Have your childâ€™s vision screened before preschool or primary grade 1, repeating every 2 years.',
       whatIsItSw: 'Ubongo wa mtoto hujifunza kuona kuanzia kuzaliwa hadi takriban umri wa miaka 8. Ikiwa jicho moja lina tatizo la kutoona vizuri au linapinda (strabismus) na halijatibiwa kabla ya umri wa miaka 8, ubongo huanza kulipuuza jicho hilo na kusababisha ulemavu wa kudumu wa kuona ujulikanao kama "Jicho Linalolala" (Amblyopia / Lazy Eye).',
       whatIsItEn: 'Visual neuro-pathways mature between infancy and approximately 8 years of age. If one eye suffers uncorrected refractive blur, ptosis, or strabismus during this critical neuroplasticity window, the cortex suppresses its inputs, causing irreversible Amblyopia (Lazy Eye). Early diagnosis reverses this deficit.',
       causesSw: [
@@ -1737,7 +1741,7 @@ class EyeFacts {
       ],
       avoidEn: [
         '1. Never reprimand a struggling student as lazy or unintelligent before verifying their visual acuity.',
-        '2. Never ignore an inward or outward drifting eye — children never "grow out" of strabismus on their own.',
+        '2. Never ignore an inward or outward drifting eye â€” children never "grow out" of strabismus on their own.',
         '3. Never withhold prescribed pediatric eyeglasses under the false myth that glasses "weaken" young eyes.',
       ],
       actionsSw: [
@@ -1757,4 +1761,8 @@ class EyeFacts {
     ),
 
   ];
+
+  /// The thirty facts of the Maktaba Mpya, kept in their own file.
+  static final List<EyeFact> all =
+      List<EyeFact>.unmodifiable(EyeFactsExtra.all);
 }

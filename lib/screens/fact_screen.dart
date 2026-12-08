@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../content/eye_facts.dart';
 import '../l10n.dart';
 import '../theme.dart';
+import '../widgets/ask_app_bar.dart';
 import '../widgets/fact_art.dart';
 
 class FactScreen extends StatelessWidget {
@@ -24,13 +25,7 @@ class FactScreen extends StatelessWidget {
     final whenToSee = fact.whenToSeeDoctor(lang);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(t.get('eyeInfo')),
-      ),
+      appBar: AskAppBar(title: t.get('eyeInfo')),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -390,12 +385,38 @@ class FactScreen extends StatelessWidget {
             ],
 
             const SizedBox(height: 20),
-            Text(
-              t.get('factDisclaimer'),
-              style: TextStyle(
-                fontSize: 12.5,
-                height: 1.5,
-                color: isDark ? AppColors.darkMuted : AppColors.muted,
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSoft : AppColors.soft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isDark ? AppColors.darkBorder : AppColors.border,
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: isDark ? AppColors.darkText : AppColors.ink,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      t.get('factDisclaimer'),
+                      // Readable by someone with low vision: body size and the
+                      // full ink colour, not 12.5px grey (which was 4.3:1).
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                        color: isDark ? AppColors.darkText : AppColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
