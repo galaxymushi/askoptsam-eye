@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/validators.dart';
 import '../widgets/ui.dart';
 import 'welcome_screen.dart';
 import '../widgets/ask_app_bar.dart';
@@ -16,8 +17,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late final TextEditingController _name =
-      TextEditingController(text: AppScope.read(context).user?.name ?? '');
+  late final TextEditingController _name = TextEditingController(
+    text: AppScope.read(context).user?.name ?? '',
+  );
   final TextEditingController _currentPassword = TextEditingController();
   final TextEditingController _newPassword = TextEditingController();
   bool _busy = false;
@@ -39,14 +41,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       await app.updateName(_name.text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t.get('savedToast'))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.get('savedToast'))));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t.get('errorGeneric'))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.get('errorGeneric'))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -61,7 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _pwError = t.get('errorWrongPassword'));
       return;
     }
-    if (newPw.length < 8) {
+    if (!isStrongPassword(newPw)) {
       setState(() => _pwError = t.get('errorWeakPassword'));
       return;
     }

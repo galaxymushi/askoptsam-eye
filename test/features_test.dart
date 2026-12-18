@@ -58,14 +58,19 @@ Future<AppState> _state() async {
 }
 
 Widget _app(AppState state, Widget home, {String lang = 'sw'}) {
-  return MaterialApp(
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(disableAnimations: true),
-      child: child!,
-    ),
-    home: AppScope(
-      state: state,
-      child: L10nScope(strings: Strings(lang), child: home),
+  // Mirrors main.dart: AppScope and L10nScope sit above MaterialApp so
+  // pushed routes (bottom sheets, dialogs) can read them too.
+  return AppScope(
+    state: state,
+    child: L10nScope(
+      strings: Strings(lang),
+      child: MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: home,
+      ),
     ),
   );
 }
@@ -332,6 +337,48 @@ void main() {
     expect(assistant.feedback, isNull);
   });
 
+  testWidgets('chat history drawer and AI settings sheet open from chat', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = _MemoryChatStore();
+    store.sessions.add(
+      ChatSession(
+        id: 's9',
+        title: 'Macho makavu',
+        createdAt: DateTime(2026, 11, 1),
+        updatedAt: DateTime.now(),
+        messages: const [],
+      ),
+    );
+    final state = AppState(
+      settings: SettingsController(prefs),
+      auth: LocalAuthService(),
+      store: store,
+    )..user = _user;
+
+    await tester.pumpWidget(_app(state, const ChatScreen()));
+    await _settle(tester);
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await _settle(tester);
+    expect(find.text('Historia ya mazungumzo'), findsOneWidget);
+    expect(find.text('Macho makavu'), findsOneWidget);
+    expect(find.text('Mazungumzo mapya'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.close_rounded).first);
+    await _settle(tester);
+
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Mipangilio ya AI'), findsOneWidget);
+    expect(find.text('Jinsi AI inavyojibu'), findsOneWidget);
+    expect(find.text('Fupi na sahihi'), findsOneWidget);
+    expect(find.text('Kumbukumbu ya AI'), findsOneWidget);
+    expect(find.text('Ufunguo wa Gemini API'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('privacy screen shows the full policy and terms', (tester) async {
     await tester.pumpWidget(_app(await _state(), const PrivacyScreen()));
     await _settle(tester);
@@ -348,104 +395,113 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('update service detects newer versions and creates download notices', () async {
-    expect(UpdateService.isNewerVersion('v2.3.0', '2.2.0'), isTrue);
-    expect(UpdateService.isNewerVersion('2.3.1', '2.3.0+6'), isTrue);
-    expect(UpdateService.isNewerVersion('2.3.0', '2.3.0'), isFalse);
-    expect(UpdateService.isNewerVersion('2.1.0', '2.3.0'), isFalse);
+  test(
+    'update service detects newer versions and creates download notices',
+    () async {
+      expect(UpdateService.isNewerVersion('v2.3.0', '2.2.0'), isTrue);
+      expect(UpdateService.isNewerVersion('2.3.1', '2.3.0+6'), isTrue);
+      expect(UpdateService.isNewerVersion('2.3.0', '2.3.0'), isFalse);
+      expect(UpdateService.isNewerVersion('2.1.0', '2.3.0'), isFalse);
 
-    final mockClient = MockClient((request) async {
-      return http.Response(
-        jsonEncode({
-          'tag_name': 'v2.4.0',
-          'name': 'AskOptSam 2.4.0',
-          'body': '- Arifa za toleo jipya\n- AI ya kila siku',
-          'html_url':
-              'https://github.com/galaxymushi/askoptsam-app/releases/tag/v2.4.0',
-          'assets': [
-            {
-              'name': 'app-release.apk',
-              'browser_download_url':
-                  'https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.0/app-release.apk',
-            },
-          ],
-        }),
-        200,
+      final mockClient = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'tag_name': 'v2.4.0',
+            'name': 'AskOptSam 2.4.0',
+            'body': '- Arifa za toleo jipya\n- AI ya kila siku',
+            'html_url': 'https://github.com/galaxymushi/askoptsam-app/releases/tag/v2.4.0',
+            'assets': [
+              {
+                'name': 'app-release.apk',
+                'browser_download_url': 'https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.0/app-release.apk',
+              },
+            ],
+          }),
+          200,
+        );
+      });
+
+      final release = await UpdateService.instance.syncUpdateNotice(
+        'tester',
+        language: 'sw',
+        installedVersion: '2.3.0',
+        client: mockClient,
       );
-    });
 
-    final release = await UpdateService.instance.syncUpdateNotice(
-      'tester',
-      language: 'sw',
-      installedVersion: '2.3.0',
-      client: mockClient,
-    );
+      expect(release, isNotNull);
+      expect(release!.version, '2.4.0');
+      expect(
+        release.downloadUrl,
+        'https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.0/app-release.apk',
+      );
 
-    expect(release, isNotNull);
-    expect(release!.version, '2.4.0');
-    expect(
-      release.downloadUrl,
-      'https://github.com/galaxymushi/askoptsam-app/releases/download/v2.4.0/app-release.apk',
-    );
+      final notices = await NotificationStore().load('tester');
+      final updateNotice = notices.firstWhere(
+        (n) => n.kind == NoticeKind.update,
+      );
+      expect(updateNotice.title, contains('2.4.0'));
+      expect(updateNotice.actionUrl, release.downloadUrl);
+    },
+  );
 
-    final notices = await NotificationStore().load('tester');
-    final updateNotice = notices.firstWhere((n) => n.kind == NoticeKind.update);
-    expect(updateNotice.title, contains('2.4.0'));
-    expect(updateNotice.actionUrl, release.downloadUrl);
-  });
+  test(
+    'autonomous daily intelligence generates and caches daily AI insight',
+    () async {
+      final day1 = DateTime(2026, 11, 1);
+      final day2 = DateTime(2026, 11, 2);
 
-  test('autonomous daily intelligence generates and caches daily AI insight', () async {
-    final day1 = DateTime(2026, 11, 1);
-    final day2 = DateTime(2026, 11, 2);
+      final seed1 = DailyIntelligenceService.seedForDay(day1);
+      final seed2 = DailyIntelligenceService.seedForDay(day2);
+      expect(seed1.titleSw, isNot(seed2.titleSw));
+      expect(seed1.questionsSw, isNotEmpty);
+      expect(seed1.questionsEn, isNotEmpty);
 
-    final seed1 = DailyIntelligenceService.seedForDay(day1);
-    final seed2 = DailyIntelligenceService.seedForDay(day2);
-    expect(seed1.titleSw, isNot(seed2.titleSw));
-    expect(seed1.questionsSw, isNotEmpty);
-    expect(seed1.questionsEn, isNotEmpty);
+      final aiBriefing = await DailyIntelligenceService.instance
+          .syncDailyNotice(
+            'tester',
+            language: 'sw',
+            now: day1,
+            aiCompleter: (_) async => jsonEncode({
+              'titleSw': 'Kulinda macho wakati wa joto kali',
+              'titleEn': 'Protecting eyes during intense heat',
+              'bodySw': 'Upepo mkavu na joto huongeza uvukizi wa machozi. Kunywa maji na vaa miwani.',
+              'bodyEn': 'Dry wind and heat speed up tear evaporation. Stay hydrated and wear sunglasses.',
+              'actionSw':
+                  'Kunywa glasi mbili za maji kabla ya saa sita mchana leo.',
+              'actionEn': 'Drink two glasses of water before noon today.',
+              'didYouKnowSw':
+                  'Kornea hupata oksijeni moja kwa moja kutoka hewani.',
+              'didYouKnowEn': 'The cornea gets oxygen directly from the air.',
+              'questionsSw': [
+                'Joto linaathirije macho?',
+                'Miwani gani inafaa kwenye jua?',
+              ],
+              'questionsEn': [
+                'How does heat affect the eyes?',
+                'Which sunglasses are best in strong sun?',
+              ],
+            }),
+          );
 
-    final aiBriefing = await DailyIntelligenceService.instance.syncDailyNotice(
-      'tester',
-      language: 'sw',
-      now: day1,
-      aiCompleter: (_) async => jsonEncode({
-        'titleSw': 'Kulinda macho wakati wa joto kali',
-        'titleEn': 'Protecting eyes during intense heat',
-        'bodySw':
-            'Upepo mkavu na joto huongeza uvukizi wa machozi. Kunywa maji na vaa miwani.',
-        'bodyEn':
-            'Dry wind and heat speed up tear evaporation. Stay hydrated and wear sunglasses.',
-        'actionSw': 'Kunywa glasi mbili za maji kabla ya saa sita mchana leo.',
-        'actionEn': 'Drink two glasses of water before noon today.',
-        'didYouKnowSw': 'Kornea hupata oksijeni moja kwa moja kutoka hewani.',
-        'didYouKnowEn': 'The cornea gets oxygen directly from the air.',
-        'questionsSw': [
-          'Joto linaathirije macho?',
-          'Miwani gani inafaa kwenye jua?',
-        ],
-        'questionsEn': [
-          'How does heat affect the eyes?',
-          'Which sunglasses are best in strong sun?',
-        ],
-      }),
-    );
+      expect(aiBriefing.aiGenerated, isTrue);
+      expect(aiBriefing.titleSw, 'Kulinda macho wakati wa joto kali');
 
-    expect(aiBriefing.aiGenerated, isTrue);
-    expect(aiBriefing.titleSw, 'Kulinda macho wakati wa joto kali');
+      final cached = await DailyIntelligenceService.instance.loadToday(
+        now: day1,
+      );
+      expect(cached.aiGenerated, isTrue);
+      expect(cached.titleSw, 'Kulinda macho wakati wa joto kali');
 
-    final cached = await DailyIntelligenceService.instance.loadToday(now: day1);
-    expect(cached.aiGenerated, isTrue);
-    expect(cached.titleSw, 'Kulinda macho wakati wa joto kali');
-
-    final notices = await NotificationStore().load('tester');
-    expect(
-      notices.any(
-        (n) =>
-            n.id == 'daily-ai-2026-11-01' &&
-            n.prompt != null &&
-            n.prompt!.isNotEmpty,
-      ),
-      isTrue,
-    );
-  });
+      final notices = await NotificationStore().load('tester');
+      expect(
+        notices.any(
+          (n) =>
+              n.id == 'daily-ai-2026-11-01' &&
+              n.prompt != null &&
+              n.prompt!.isNotEmpty,
+        ),
+        isTrue,
+      );
+    },
+  );
 }

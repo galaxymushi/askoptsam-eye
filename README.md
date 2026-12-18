@@ -15,8 +15,8 @@
   <a href="https://github.com/galaxymushi/askoptsam-eye/releases/latest">
     <img src="https://img.shields.io/github/v/release/galaxymushi/askoptsam-eye?style=for-the-badge&label=Latest%20Release&color=0B5FF2" alt="Latest Release" />
   </a>
-  <a href="https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.25/AskOptSam-v2.4.25.apk">
-    <img src="https://img.shields.io/badge/Download_APK-v2.4.25-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
+  <a href="https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.26/AskOptSam-v2.4.26.apk">
+    <img src="https://img.shields.io/badge/Download_APK-v2.4.26-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
   </a>
   <img src="https://img.shields.io/badge/Flutter-3.47-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Gemini_AI-2.5_Flash_%2B_TTS-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini 2.5 Flash" />
@@ -52,15 +52,15 @@
 
 | Resource | Link / Details |
 | :--- | :--- |
-| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.25.apk` (v2.4.25)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.25/AskOptSam-v2.4.25.apk) |
+| **Direct APK (Primary)** | [**Download `AskOptSam-v2.4.26.apk` (v2.4.26)**](https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.26/AskOptSam-v2.4.26.apk) |
 | **Single source** | Releases come from `askoptsam-eye` only; `askoptsam-app` is archived. |
 | **All Releases** | [GitHub Releases Page](https://github.com/galaxymushi/askoptsam-eye/releases) |
-| **Latest Version** | `2.4.25` (`versionCode 38`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| **Latest Version** | `2.4.26` (`versionCode 39`) &bull; Universal Android APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
 | **Minimum Android** | Android 7.0+ (API 24+) |
 | **Support & Clinic** | [optsamtz@gmail.com](mailto:optsamtz@gmail.com) |
 
 ### Installation Steps
-1. Tap the **Direct APK** link above on your Android phone to download `AskOptSam-v2.4.25.apk`.
+1. Tap the **Direct APK** link above on your Android phone to download `AskOptSam-v2.4.26.apk`.
 2. Open the downloaded file and allow *"Install from this source"* if prompted by Android.
 3. **Automatic Over-the-Air Updates:** Once installed, AskOptSam checks GitHub Releases automatically and notifies you both in the notification bell and via an in-app update dialog whenever a new version is published.
 
@@ -68,10 +68,10 @@
 
 ## Screenshots
 
-| Welcome & Mascot | AskOptSam Hub | Eye &middot; Msaidizi wa Maono | Live Scene Description (`Elezea`) | Neural Voice Synthesis |
+| Welcome Dashboard | AskOptSam Hub | Eye &middot; Msaidizi wa Maono | Live Scene Description (`Elezea`) | Neural Voice Synthesis |
 | :---: | :---: | :---: | :---: | :---: |
 | <img src="assets/screenshots/welcome.png" width="180" alt="Welcome Screen" /> | <img src="assets/screenshots/home_chat.png" width="180" alt="AskOptSam Home" /> | <img src="assets/screenshots/eye_home.png" width="180" alt="Eye Assistant Home" /> | <img src="assets/screenshots/eye_describe.png" width="180" alt="Eye Describe Camera" /> | <img src="assets/screenshots/eye_voice_test.png" width="180" alt="Eye Voice Settings" /> |
-| Single-eye blinking Mascot &amp; bilingual onboarding | Optometry chat &amp; 1-tap **Eye** launcher | Large high-contrast tactile controls | Real-time camera + `gemini-2.5-flash` vision | 8 neural Gemini voices (`Charon`, `Kore`, etc.) |
+| Navy login dashboard &amp; bilingual onboarding | Optometry chat &amp; 1-tap **Eye** launcher | Large high-contrast tactile controls | Real-time camera + `gemini-2.5-flash` vision | 8 neural Gemini voices (`Charon`, `Kore`, etc.) |
 
 ---
 
@@ -79,7 +79,7 @@
 
 ### 1. AskOptSam Optometry Hub
 - **Bilingual AI Eye Consultation:** Ask questions in Kiswahili or English and receive clear, structured optometry guidance with source citations automatically cleaned for readability.
-- **Interactive Single-Eye Mascot:** Vector-drawn custom mascot (`CustomPainter`) that floats, breathes, blinks naturally, hops on tap, and tracks touch movement across the screen via `GazeScope`.
+- **Login Dashboard with Live Setup Progress:** Navy brand hero, a three-step account journey card (create account, set a password, sign in), and a live account-setup checklist with percentage bar, password strength meter, and rule checklist on sign-up and password reset.
 - **28-Day Eye Fact Library (`Maktaba`):** 28 rotating evidence-based eye facts, each paired with a real Wikimedia Commons photograph, photographer attribution, and license.
 - **Autonomous Daily Briefing (`Jambo Jipya la Leo`):** Generates and caches a fresh daily eye-health insight tailored to the user's language.
 - **Pre-Login Privacy Policy & Terms:** Full bilingual **Sera ya Faragha na Masharti** accessible directly from the Sign-In and Sign-Up screens prior to account creation.

@@ -37,80 +37,87 @@ class S {
   String get chooseAction =>
       pick('Chagua unachotaka kufanya', 'Choose what you want to do');
   String get voiceOnNote => pick(
-        'Sauti imewashwa · Gusa kitufe kimoja kuanza',
-        'Voice is on · Tap one button to start',
-      );
+    'Sauti imewashwa · Gusa kitufe kimoja kuanza',
+    'Voice is on · Tap one button to start',
+  );
   String get voiceOffNote => pick(
-        'Sauti imezimwa · Gusa kitufe kimoja kuanza',
-        'Voice is off · Tap one button to start',
-      );
+    'Sauti imezimwa · Gusa kitufe kimoja kuanza',
+    'Voice is off · Tap one button to start',
+  );
   String get welcomeSpeak => pick(
-        'aEye. Msaidizi wa maono. Nakusaidia kuelewa kilicho mbele yako, '
+    'aEye. Msaidizi wa maono. Nakusaidia kuelewa kilicho mbele yako, '
         'kusoma maandishi, na kujibu maswali kwa sauti. Gusa Anza ili kuanza.',
-        'aEye. A vision assistant. I help you understand what is ahead, read '
+    'aEye. A vision assistant. I help you understand what is ahead, read '
         'text, and answer questions by voice. Tap Start to begin.',
-      );
+  );
   String get homeSpeak => pick(
-        'aEye. Chagua kimoja: Soma, Uliza, au Elezea.',
-        'aEye. Choose one: Read, Ask, or Describe.',
-      );
+    'aEye. Chagua kimoja: Soma, Uliza, au Elezea.',
+    'aEye. Choose one: Read, Ask, or Describe.',
+  );
   String get settingsSpeak => pick(
-        'Mipangilio. Sauti, ukubwa wa maandishi, na mandhari.',
-        'Settings. Voice, text size, and theme.',
-      );
+    'Mipangilio. Sauti, ukubwa wa maandishi, na mandhari.',
+    'Settings. Voice, text size, and theme.',
+  );
   String get openSettings => pick('Mipangilio', 'Settings');
-  String get settingsHint => pick(
-        'Sauti, maandishi, na mandhari',
-        'Voice, text, and theme',
-      );
+  String get settingsHint =>
+      pick('Sauti, maandishi, na mandhari', 'Voice, text, and theme');
   String get homeNote => pick(
-        'Sauti imewashwa · Gusa kitufe kimoja kuanza',
-        'Voice is on · Tap one button to start',
-      );
+    'Sauti imewashwa · Gusa kitufe kimoja kuanza',
+    'Voice is on · Tap one button to start',
+  );
 
   // Onboarding.
   String get onboardingEyebrow => pick(
-        'Msaidizi wa maono · Kiswahili kwanza',
-        'Vision assistant · Kiswahili first',
-      );
+    'Msaidizi wa maono · Kiswahili kwanza',
+    'Vision assistant · Kiswahili first',
+  );
   String get onboardingTagline => pick(
-        'Nakusaidia kuelewa kilicho mbele yako, kusoma maandishi, na kujibu '
+    'Nakusaidia kuelewa kilicho mbele yako, kusoma maandishi, na kujibu '
         'maswali kwa sauti.',
-        'I help you understand what is ahead, read text, and answer questions '
+    'I help you understand what is ahead, read text, and answer questions '
         'out loud.',
-      );
+  );
   String get start => pick('Anza', 'Start');
-  String get founder => pick('Mwanzilishi · J.M. Samwel', 'Founder · J.M. Samwel');
+  String get founder =>
+      pick('Mwanzilishi · J.M. Samwel', 'Founder · J.M. Samwel');
   String get cofounder => pick(
-        'Mwanzilishi mwenza / IT · J.M. Emanueli',
-        'Co-founder / IT · J.M. Emanueli',
-      );
+    'Mwanzilishi mwenza / IT · J.M. Emanueli',
+    'Co-founder / IT · J.M. Emanueli',
+  );
   String get languageTitle => pick('Lugha', 'Language');
   String get languageNote => pick(
-        'Kiswahili ni lugha ya kwanza. Unaweza kubadilisha wakati wowote.',
-        'Kiswahili is the default. You can switch at any time.',
-      );
+    'Kiswahili ni lugha ya kwanza. Unaweza kubadilisha wakati wowote.',
+    'Kiswahili is the default. You can switch at any time.',
+  );
   String get swahili => 'Kiswahili';
   String get english => 'English';
 
   // Home cards.
   String get readTitle => pick('Soma', 'Read');
-  String get readHint =>
-      pick('Sikiliza maandishi yaliyo mbele yako', 'Hear the text in front of you');
+  String get readHint => pick(
+    'Sikiliza maandishi yaliyo mbele yako',
+    'Hear the text in front of you',
+  );
   String get askTitle => pick('Uliza', 'Ask');
   String get askHint => pick(
-        'Uliza swali kuhusu unachokiona',
-        'Ask a question about what you see',
-      );
+    'Uliza swali kuhusu unachokiona',
+    'Ask a question about what you see',
+  );
   String get describeTitle => pick('Elezea', 'Describe');
-  String get describeHint =>
-      pick('Sikia mazingira yako yakielezwa', 'Hear your surroundings described');
+  String get describeHint => pick(
+    'Sikia mazingira yako yakielezwa',
+    'Hear your surroundings described',
+  );
   String get navigateTitle => pick('Njia', 'Navigate');
-  String get navigateHint =>
-      pick('Maelekezo ya kutembea kwa sauti', 'Walking directions spoken aloud');
+  String get navigateHint => pick(
+    'Maelekezo ya kutembea kwa sauti',
+    'Walking directions spoken aloud',
+  );
   String get colorsTitle => pick('Rangi', 'Colors');
-  String get colorsHint =>
-      pick('Tambua rangi na usomeke wa maandishi', 'Name colors and check text contrast');
+  String get colorsHint => pick(
+    'Tambua rangi na usomeke wa maandishi',
+    'Name colors and check text contrast',
+  );
 
   // Soma.
   String get readCameraHint =>
@@ -120,11 +127,11 @@ class S {
   String get reading => pick('Ninasoma…', 'Reading…');
   String get readAnother => pick('Soma kitu kingine', 'Read something else');
   String get readReadyHint => pick(
-        'Shikilia simu utulivu, weka maandishi ndani ya mraba. Tumia tochi '
+    'Shikilia simu utulivu, weka maandishi ndani ya mraba. Tumia tochi '
         'kwenye sehemu yenye giza.',
-        'Hold the phone steady and keep the text inside the frame. Use the '
+    'Hold the phone steady and keep the text inside the frame. Use the '
         'light for dark or shiny surfaces.',
-      );
+  );
   String get noTextFound => pick('Hakuna maandishi.', 'No text found.');
 
   // Elezea.
@@ -135,19 +142,19 @@ class S {
   String get describing => pick('Naeleza…', 'Describing…');
   String get describeAgain => pick('Elezea upya', 'Describe again');
   String get describeReadyHint => pick(
-        'Utasikia kuhusu vitu vilivyo mbele yako, watu, na njia.',
-        'You will hear about obstacles, people, and the path ahead.',
-      );
+    'Utasikia kuhusu vitu vilivyo mbele yako, watu, na njia.',
+    'You will hear about obstacles, people, and the path ahead.',
+  );
   String get autoOn => pick('Endelea', 'Auto on');
   String get autoOff => pick('Endelea', 'Auto');
   String get autoHint => pick(
-        'Hueleza mazingira kila sekunde sita',
-        'Describes the scene every six seconds',
-      );
+    'Hueleza mazingira kila sekunde sita',
+    'Describes the scene every six seconds',
+  );
   String get autoStarted => pick(
-        'Uelezaji unaendelea. Naeleza kila sekunde sita.',
-        'Continuous description on. Describing every six seconds.',
-      );
+    'Uelezaji unaendelea. Naeleza kila sekunde sita.',
+    'Continuous description on. Describing every six seconds.',
+  );
   String get autoStopped =>
       pick('Uelezaji wa kuendelea umezimwa.', 'Continuous description off.');
 
@@ -155,25 +162,26 @@ class S {
   String get askCameraHint =>
       pick('Kamera inaona kitu mbele yako', 'The camera sees something ahead');
   String get askReadyHint => pick(
-        'Uliza swali kuhusu unachokiona. Unaweza kuandika au kuzungumza.',
-        'Ask a question about what you see. You can type or speak.',
-      );
-  String get askPlaceholder => pick('Andika swali lako…', 'Type your question…');
+    'Uliza swali kuhusu unachokiona. Unaweza kuandika au kuzungumza.',
+    'Ask a question about what you see. You can type or speak.',
+  );
+  String get askPlaceholder =>
+      pick('Andika swali lako…', 'Type your question…');
   String get askSpeakAction => pick('Gusa uzungumze', 'Tap to speak');
   String get askListening => pick('Nasikiliza…', 'Listening…');
   String get askAction => pick('Tuma swali', 'Ask');
   String get asking => pick('Nafikiri…', 'Thinking…');
   String get askResultLabel => pick('Jibu:', 'Answer:');
   String get askMicDenied => pick(
-        'Hakuna ruhusa ya maikrofoni. Andika swali badala yake.',
-        'Microphone permission is missing. Type your question instead.',
-      );
+    'Hakuna ruhusa ya maikrofoni. Andika swali badala yake.',
+    'Microphone permission is missing. Type your question instead.',
+  );
   String get askEmptyQuestion =>
       pick('Andika swali kwanza.', 'Type a question first.');
   String get askNoSpeech => pick(
-        'Sikusikia. Jaribu tena au andika swali.',
-        'I did not hear you. Try again or type the question.',
-      );
+    'Sikusikia. Jaribu tena au andika swali.',
+    'I did not hear you. Try again or type the question.',
+  );
   String get askAnother => pick('Uliza swali lingine', 'Ask another question');
   String get askStopListening => pick('Acha kusikiliza', 'Stop listening');
   String get askQuestionLabel => pick('Swali lako:', 'Your question:');
@@ -184,24 +192,24 @@ class S {
       pick('Unataka kwenda wapi?', 'Where do you want to go?');
   String get navSearchHint => pick('Anwani au mahali', 'Address or place');
   String get navSearchExample => pick(
-        'Kwa mfano, City Hall au Mtaa wa Samora',
-        'For example, City Hall or 100 Main Street',
-      );
+    'Kwa mfano, City Hall au Mtaa wa Samora',
+    'For example, City Hall or 100 Main Street',
+  );
   String get navSearchAction => pick('Tafuta mahali', 'Search places');
   String get navReadyHint => pick(
-        'Maelekezo yanasemwa. Pia utasikia mtetemo: mara mbili kushoto, mara '
+    'Maelekezo yanasemwa. Pia utasikia mtetemo: mara mbili kushoto, mara '
         'tatu kulia. Shikilia simu mbele yako unapotembea.',
-        'Walking directions are spoken. You will also feel vibration cues: two '
+    'Walking directions are spoken. You will also feel vibration cues: two '
         'pulses for left, three for right. Hold the phone in front of you while '
         'walking.',
-      );
+  );
   String get navChoose => pick('Chagua mahali', 'Choose a destination');
   String navResultLabel(int number, String name) =>
       sw ? 'Tokeo $number. $name' : 'Result $number. $name';
   String get navOpenResult => pick(
-        'Gusa mara mbili kupata njia ya kutembea',
-        'Double tap to get a walking route',
-      );
+    'Gusa mara mbili kupata njia ya kutembea',
+    'Double tap to get a walking route',
+  );
   String get navNewSearch => pick('Tafuta tena', 'New search');
   String get navRouteReady => pick('Njia iko tayari', 'Route ready');
   String get navStart => pick('Anza uelekezaji', 'Start navigation');
@@ -210,23 +218,24 @@ class S {
   String get navRepeat => pick('Rudia maelekezo', 'Repeat instruction');
   String get navStop => pick('Simamisha uelekezaji', 'Stop navigation');
   String get navDone => pick('Sawa', 'Done');
-  String get navSomethingWrong =>
-      pick('Kuna tatizo', 'Something went wrong');
+  String get navSomethingWrong => pick('Kuna tatizo', 'Something went wrong');
   String get navOpenSettings =>
       pick('Fungua mipangilio ya mahali', 'Open location settings');
   String get navBackToSearch => pick('Rudi kwenye utafutaji', 'Back to search');
   String get navArrowHint => pick(
-        'Mshale unaelekeza kwenye zamu ijayo',
-        'The arrow points to your next turn',
-      );
+    'Mshale unaelekeza kwenye zamu ijayo',
+    'The arrow points to your next turn',
+  );
   String get navCompassUnavailable => pick(
-        'Dira haipatikani. Fuata maelekezo ya sauti.',
-        'Compass unavailable. Follow the spoken instruction.',
-      );
+    'Dira haipatikani. Fuata maelekezo ya sauti.',
+    'Compass unavailable. Follow the spoken instruction.',
+  );
   String get navContinue =>
       pick('Endelea hadi mahali unapokwenda', 'Continue to your destination');
-  String get navLeftRoute =>
-      pick('Umeondoka kwenye njia. Ninahesabu upya…', 'You have left the route. Recalculating…');
+  String get navLeftRoute => pick(
+    'Umeondoka kwenye njia. Ninahesabu upya…',
+    'You have left the route. Recalculating…',
+  );
   String get navIn => pick('baada ya', 'in');
   String get navNow => pick('sasa', 'now');
   String get navDistance => pick('Umbali', 'Distance');
@@ -242,27 +251,27 @@ class S {
   String get navArrived => pick('Umefika', 'You have arrived');
   String get navSearchAgain => pick('Tafuta tena', 'Search again');
   String get navNoPlaces => pick(
-        'Hakuna mahali palipopatikana. Jaribu anwani iliyo wazi zaidi.',
-        'No places found. Try a more specific address.',
-      );
+    'Hakuna mahali palipopatikana. Jaribu anwani iliyo wazi zaidi.',
+    'No places found. Try a more specific address.',
+  );
   String get navSearchFailed => pick(
-        'Imeshindikana kutafuta mahali. Angalia mtandao na ujaribu tena.',
-        'Could not search for places. Check your internet and try again.',
-      );
+    'Imeshindikana kutafuta mahali. Angalia mtandao na ujaribu tena.',
+    'Could not search for places. Check your internet and try again.',
+  );
   String get navNoRoute => pick(
-        'Hakuna njia ya kutembea kwa mahali hapo. Jaribu mahali pengine.',
-        'No walking route found. Try a different place.',
-      );
+    'Hakuna njia ya kutembea kwa mahali hapo. Jaribu mahali pengine.',
+    'No walking route found. Try a different place.',
+  );
   String get navPlacesFound => pick(
-        'Mahali kupatikana. Chagua tokeo la kwanza, au tafuta tena.',
-        'Places found. Choose the first result, or search again.',
-      );
+    'Mahali kupatikana. Chagua tokeo la kwanza, au tafuta tena.',
+    'Places found. Choose the first result, or search again.',
+  );
   String get navRouteReadySpeech =>
       pick('Njia ya kutembea iko tayari.', 'Walking route ready.');
-  String get navStartSpeech => pick('Uelekezaji umeanza.', 'Navigation started.');
-  String navNowSpeech(String instruction) => sw
-      ? '$instruction, sasa.'
-      : '$instruction, now.';
+  String get navStartSpeech =>
+      pick('Uelekezaji umeanza.', 'Navigation started.');
+  String navNowSpeech(String instruction) =>
+      sw ? '$instruction, sasa.' : '$instruction, now.';
   String navInSpeech(String distance, String instruction) =>
       sw ? 'Baada ya $distance, $instruction.' : 'In $distance, $instruction.';
   String navThenIn(String distance, String instruction) => sw
@@ -270,33 +279,36 @@ class S {
       : 'Then, $instruction in $distance.';
   String get navBackOnRoute => pick('Umerudi kwenye njia.', 'Back on route.');
   String get navLeftRouteSpeech => pick(
-        'Umeondoka kwenye njia. Ninahesabu upya.',
-        'You have left the route. Recalculating.',
-      );
+    'Umeondoka kwenye njia. Ninahesabu upya.',
+    'You have left the route. Recalculating.',
+  );
   String get navRecalculated =>
       pick('Njia imehesabiwa upya.', 'Route recalculated.');
-  String navArrivedSpeech(String place) => sw
-      ? 'Umefika $place.'
-      : 'You have arrived at $place.';
+  String navArrivedSpeech(String place) =>
+      sw ? 'Umefika $place.' : 'You have arrived at $place.';
   String navRemaining(String distance) =>
       sw ? '$distance zimebaki.' : '$distance remaining.';
-  String get navLocationOff =>
-      pick('Washa huduma ya mahali ili kupata njia.', 'Turn on location services to navigate.');
+  String get navLocationOff => pick(
+    'Washa huduma ya mahali ili kupata njia.',
+    'Turn on location services to navigate.',
+  );
   String get navLocationBlocked => pick(
-        'Mahali pamezuiwa. Ruhusu mahali kwa Eye kwenye mipangilio ya simu, '
+    'Mahali pamezuiwa. Ruhusu mahali kwa Eye kwenye mipangilio ya simu, '
         'kisha ujaribu tena.',
-        'Location is blocked. Allow location for Eye in system settings, then try again.',
-      );
-  String get navLocationNeeded =>
-      pick('Ruhusa ya mahali inahitajika ili kupata njia.', 'Location permission is needed to navigate.');
+    'Location is blocked. Allow location for Eye in system settings, then try again.',
+  );
+  String get navLocationNeeded => pick(
+    'Ruhusa ya mahali inahitajika ili kupata njia.',
+    'Location permission is needed to navigate.',
+  );
   String get navLocationMissing => pick(
-        'Sikuweza kupata mahali ulipo. Nenda sehemu iliyo wazi na ujaribu tena.',
-        'Could not get your location. Move to an open area and try again.',
-      );
+    'Sikuweza kupata mahali ulipo. Nenda sehemu iliyo wazi na ujaribu tena.',
+    'Could not get your location. Move to an open area and try again.',
+  );
   String get navLocationFailed => pick(
-        'Sikuweza kupata mahali ulipo. Angalia kama huduma ya mahali imewashwa.',
-        'Could not get your location. Check that location services are on.',
-      );
+    'Sikuweza kupata mahali ulipo. Angalia kama huduma ya mahali imewashwa.',
+    'Could not get your location. Check that location services are on.',
+  );
   String get navThen => pick('Kisha,', 'Then,');
   String navDistanceSpeech(double meters) {
     if (meters.isNaN || meters.isInfinite) return '';
@@ -325,9 +337,7 @@ class S {
 
   /// Localized version of the OSRM maneuver wording used by navigation.
   String navInstruction(String type, String modifier, String name) {
-    final onto = name.isEmpty
-        ? ''
-        : pick(' kwenye $name', ' onto $name');
+    final onto = name.isEmpty ? '' : pick(' kwenye $name', ' onto $name');
     final on = name.isEmpty ? '' : pick(' kwenye $name', ' on $name');
     switch (type) {
       case 'depart':
@@ -392,20 +402,20 @@ class S {
   }
 
   // Rangi (colors).
-  String get colorsCameraHint => pick(
-        'Weka mraba katikati ya rangi',
-        'Center the square on a color',
-      );
+  String get colorsCameraHint =>
+      pick('Weka mraba katikati ya rangi', 'Center the square on a color');
   String get colorsAction => pick('Tambua rangi', 'Identify color');
   String get colorsBusy => pick('Ninaangalia…', 'Checking…');
   String get colorsReadyHint => pick(
-        'Haishitaji mtandao. Itakuambia pia kama maandishi meupe au meusi '
+    'Haishitaji mtandao. Itakuambia pia kama maandishi meupe au meusi '
         'yatasomeka zaidi kwenye rangi hiyo.',
-        'Works without internet. It also tells you whether white or black text '
+    'Works without internet. It also tells you whether white or black text '
         'will be easier to read on that color.',
-      );
-  String get colorsUnavailable =>
-      pick('Imeshindikana kusoma rangi. Jaribu tena.', 'Could not read that color. Try again.');
+  );
+  String get colorsUnavailable => pick(
+    'Imeshindikana kusoma rangi. Jaribu tena.',
+    'Could not read that color. Try again.',
+  );
 
   String colorName(String name) {
     if (!sw) return name;
@@ -507,56 +517,53 @@ class S {
   // Mipangilio (settings).
   String get voiceTitle => pick('Sauti', 'Voice');
   String get speechSpeed => pick('Mwendo wa sauti', 'Speech speed');
-  String percent(int value) =>
-      sw ? '$value asilimia' : '$value percent';
+  String percent(int value) => sw ? '$value asilimia' : '$value percent';
   String get speedHelp => pick(
-        'Hubadilisha kasi ya sauti ya msaidizi.',
-        'Changes how fast the assistant speaks.',
-      );
-  String get autoSpeak => pick(
-        'Sema matokeo kiotomatiki',
-        'Speak results automatically',
-      );
+    'Hubadilisha kasi ya sauti ya msaidizi.',
+    'Changes how fast the assistant speaks.',
+  );
+  String get autoSpeak =>
+      pick('Sema matokeo kiotomatiki', 'Speak results automatically');
   String get autoSpeakHelp => pick(
-        'Zima ili kusikiliza matokeo tu unapogusa Rudia.',
-        'Turn off to hear results only when you tap Repeat.',
-      );
+    'Zima ili kusikiliza matokeo tu unapogusa Rudia.',
+    'Turn off to hear results only when you tap Repeat.',
+  );
   String get voiceSelectLabel => pick('Chagua sauti', 'Choose a voice');
   String get voiceSelectHelp => pick(
-        'Chagua sauti unayoipenda kwa msaidizi. Unaweza kuisikiliza kwanza.',
-        'Pick the voice you like for the assistant. You can hear it first.',
-      );
+    'Chagua sauti unayoipenda kwa msaidizi. Unaweza kuisikiliza kwanza.',
+    'Pick the voice you like for the assistant. You can hear it first.',
+  );
   String get testing => pick('Inajaribu…', 'Testing…');
   String get testVoice => pick('Sikiliza sauti hii', 'Hear this voice');
   String voiceOk(String voice) => sw
       ? 'Sauti ya msaidizi iko tayari: $voice.'
       : 'Assistant voice is ready: $voice.';
   String get voiceFail => pick(
-        'Sauti hii haipatikani kwa sasa. Sauti ya simu itatumika badala yake.',
-        'This voice is unavailable right now. Your phone voice will be used '
+    'Sauti hii haipatikani kwa sasa. Sauti ya simu itatumika badala yake.',
+    'This voice is unavailable right now. Your phone voice will be used '
         'instead.',
-      );
+  );
   String get voiceTestLine => pick(
-        'Hii ni sauti ya msaidizi. Naweza kusoma alama, kueleza mtaa, na '
+    'Hii ni sauti ya msaidizi. Naweza kusoma alama, kueleza mtaa, na '
         'kukuongoza.',
-        'This is the assistant voice. I can read signs, describe the street, '
+    'This is the assistant voice. I can read signs, describe the street, '
         'and guide you.',
-      );
+  );
   String get textTitle => pick('Maandishi', 'Text');
   String get textSize => pick('Ukubwa wa maandishi', 'Text size');
   String get themeTitle => pick('Mandhari', 'Theme');
   String get aboutTitle => pick('Kuhusu', 'About');
   String get aboutText => pick(
-        'Eye 0.3.3\nMsaidizi wa maono kwa Kiswahili. Kila kitufe kina jina la '
+    'Eye 0.3.3\nMsaidizi wa maono kwa Kiswahili. Kila kitufe kina jina la '
         'sauti na eneo kubwa la kugusa. Inafanya kazi na TalkBack na VoiceOver.',
-        'Eye 0.3.3\nA Kiswahili-first vision assistant. Every control has a '
+    'Eye 0.3.3\nA Kiswahili-first vision assistant. Every control has a '
         'spoken label and a large touch target. Works with TalkBack and VoiceOver.',
-      );
+  );
   String get aboutCredits => pick(
-        'Msaidizi huu umeundwa na J.M. Samwel na J.M. Emanueli kwa Optsam Eye '
+    'Msaidizi huu umeundwa na J.M. Samwel na J.M. Emanueli kwa Optsam Eye '
         'Care, Dar es Salaam.',
-        'Built by J.M. Samwel and J.M. Emanueli for Optsam Eye Care, Dar es Salaam.',
-      );
+    'Built by J.M. Samwel and J.M. Emanueli for Optsam Eye Care, Dar es Salaam.',
+  );
   String themeName(AppThemeMode mode) {
     switch (mode) {
       case AppThemeMode.daylight:
@@ -571,11 +578,20 @@ class S {
   String themeDescription(AppThemeMode mode) {
     switch (mode) {
       case AppThemeMode.daylight:
-        return pick('Bluu na nyeupe, kama kwenye picha', 'Blue and white, as designed');
+        return pick(
+          'Bluu na nyeupe, kama kwenye picha',
+          'Blue and white, as designed',
+        );
       case AppThemeMode.midnight:
-        return pick('Bluu nzito kwa mazingira yenye giza', 'Deep blue for low light');
+        return pick(
+          'Bluu nzito kwa mazingira yenye giza',
+          'Deep blue for low light',
+        );
       case AppThemeMode.amber:
-        return pick('Nyeusi na njano kwa utofautishaji mkubwa', 'Black and yellow for maximum contrast');
+        return pick(
+          'Nyeusi na njano kwa utofautishaji mkubwa',
+          'Black and yellow for maximum contrast',
+        );
     }
   }
 
@@ -584,74 +600,97 @@ class S {
     switch (code) {
       case 'no_key':
         return pick(
-          'Msaidizi hajaandaliwa vizuri kwenye simu hii. Fungua Mipangilio na '
-          'ujaribu tena.',
-          'The assistant is not set up on this phone. Open Settings and try again.',
+          'Kipengele cha kamera hakijawashwa kwenye toleo hili. Tumia '
+              'Mazungumzo au Sauti kupata msaada sasa hivi.',
+          'Camera AI is not switched on in this version. Use Chat or Voice '
+              'for help right now.',
         );
       case 'auth':
         return pick(
-            'Ufunguo wa Gemini AI hauwezi kutumika (401). Fungua Mipangilio uweke ufunguo wa bure kutoka aistudio.google.com.',
-            'Gemini API key is unauthorized (401). Open Settings to enter a free key from aistudio.google.com.');
+          'Huduma ya kamera imekataa ombi (401). Jaribu tena baadaye.',
+          'The camera service rejected the request (401). Try again later.',
+        );
       case 'model':
-        return pick('Huduma ya msaidizi haipatikani kwa sasa. Jaribu tena.',
-            'The assistant service is unavailable right now. Try again.');
+        return pick(
+          'Huduma ya msaidizi haipatikani kwa sasa. Jaribu tena.',
+          'The assistant service is unavailable right now. Try again.',
+        );
       case 'quota':
         return pick(
-            'Msaidizi amefikia kikomo kwa sasa. Subiri dakika moja na ujaribu tena.',
-            'The assistant is temporarily over its limit. Wait a minute and try again.');
+          'Msaidizi amefikia kikomo kwa sasa. Subiri dakika moja na ujaribu tena.',
+          'The assistant is temporarily over its limit. Wait a minute and try again.',
+        );
       case 'server':
-        return pick('Huduma ya msaidizi ina tatizo. Jaribu tena baada ya muda.',
-            'The assistant service had a problem. Try again in a moment.');
+        return pick(
+          'Huduma ya msaidizi ina tatizo. Jaribu tena baada ya muda.',
+          'The assistant service had a problem. Try again in a moment.',
+        );
       case 'bad_request':
-        return pick('Ombi halikufanikiwa. Jaribu tena.',
-            'The request was rejected. Try again.');
+        return pick(
+          'Ombi halikufanikiwa. Jaribu tena.',
+          'The request was rejected. Try again.',
+        );
       case 'network':
-        return pick('Hakuna mtandao. Angalia muunganisho wako na ujaribu tena.',
-            'No internet connection. Check your network and try again.');
+        return pick(
+          'Hakuna mtandao. Angalia muunganisho wako na ujaribu tena.',
+          'No internet connection. Check your network and try again.',
+        );
       case 'timeout':
-        return pick('Msaidizi amechelewa kujibu. Angalia mtandao na ujaribu tena.',
-            'The assistant took too long to answer. Check your connection and try again.');
+        return pick(
+          'Msaidizi amechelewa kujibu. Angalia mtandao na ujaribu tena.',
+          'The assistant took too long to answer. Check your connection and try again.',
+        );
       case 'blocked':
-        return pick('Msaidizi haikuweza kuchambua picha hii. Jaribu mwonekano mwingine.',
-            'The assistant could not analyse this image. Try again with a different view.');
+        return pick(
+          'Msaidizi haikuweza kuchambua picha hii. Jaribu mwonekano mwingine.',
+          'The assistant could not analyse this image. Try again with a different view.',
+        );
       case 'empty':
-        return pick('Hakuna jibu lililopatikana. Jaribu tena.',
-            'No answer came back. Try again.');
+        return pick(
+          'Hakuna jibu lililopatikana. Jaribu tena.',
+          'No answer came back. Try again.',
+        );
       default:
-        return pick('Imeshindikana kufikia msaidizi. Angalia mtandao na ujaribu tena.',
-            'Could not reach the assistant. Check your network and try again.');
+        return pick(
+          'Imeshindikana kufikia msaidizi. Angalia mtandao na ujaribu tena.',
+          'Could not reach the assistant. Check your network and try again.',
+        );
     }
   }
 
   String get cameraDenied => pick(
-        'Kamera imezuiwa. Fungua mipangilio ya simu, ruhusu kamera kwa Eye, '
+    'Kamera imezuiwa. Fungua mipangilio ya simu, ruhusu kamera kwa Eye, '
         'kisha gusa Jaribu tena.',
-        'Camera access is blocked. Open your phone settings, allow camera access '
+    'Camera access is blocked. Open your phone settings, allow camera access '
         'for Eye, then tap Try again.',
-      );
+  );
   String cameraStartFailed(String code) => pick(
-        'Kamera haikuanza ($code). Gusa Jaribu tena.',
-        'The camera could not start ($code). Tap Try again.',
-      );
+    'Kamera haikuanza ($code). Gusa Jaribu tena.',
+    'The camera could not start ($code). Tap Try again.',
+  );
   String get cameraGeneric => pick(
-        'Kamera haikuanza. Gusa Jaribu tena.',
-        'The camera could not start. Tap Try again.',
-      );
-  String get noCamera =>
-      pick('Hakuna kamera kwenye simu hii.', 'No camera was found on this device.');
+    'Kamera haikuanza. Gusa Jaribu tena.',
+    'The camera could not start. Tap Try again.',
+  );
+  String get noCamera => pick(
+    'Hakuna kamera kwenye simu hii.',
+    'No camera was found on this device.',
+  );
   String get cameraNotAvailable =>
       pick('Kamera haipatikani.', 'The camera is not available.');
   String get startingCamera => pick('Inaanzisha kamera…', 'Starting camera…');
   String get cameraPictureFailed => pick(
-        'Kamera haikuweza kupiga picha. Jaribu tena.',
-        'The camera could not take a picture. Try again.',
-      );
+    'Kamera haikuweza kupiga picha. Jaribu tena.',
+    'The camera could not take a picture. Try again.',
+  );
   String get cameraImageFailed => pick(
-        'Imeshindikana kusoma picha ya kamera. Jaribu tena.',
-        'Could not read the camera image. Try again.',
-      );
-  String get noFlash =>
-      pick('Kamera hii haina tochi.', 'This camera does not have a flashlight.');
+    'Imeshindikana kusoma picha ya kamera. Jaribu tena.',
+    'Could not read the camera image. Try again.',
+  );
+  String get noFlash => pick(
+    'Kamera hii haina tochi.',
+    'This camera does not have a flashlight.',
+  );
 }
 
 class LocaleScope extends InheritedWidget {

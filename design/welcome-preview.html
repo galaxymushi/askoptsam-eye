@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskOptSam — Welcome flow preview</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Nunito","Segoe UI",system-ui,sans-serif;background:#dcecfb;color:#111A33;padding:28px 20px 44px}
+  .doc-head{max-width:1180px;margin:0 auto 22px}
+  .doc-head h1{font-size:26px;font-weight:900;color:#0B1229}
+  .doc-head p{color:#3d5673;font-weight:700;margin-top:6px;max-width:76ch;line-height:1.5}
+  .row{display:flex;gap:28px;overflow-x:auto;padding:6px 4px 18px;max-width:1220px;margin:0 auto}
+  .shot{flex:0 0 auto;text-align:center}
+  .shot figcaption{margin-top:12px;font-weight:900;color:#0B1229;font-size:15px}
+  .shot figcaption span{display:block;font-weight:700;color:#3d5673;font-size:13px;margin-top:3px}
+  .phone{width:360px;height:780px;background:#fff;border:2px solid #cfe0f7;border-radius:44px;box-shadow:0 24px 50px -18px rgba(10,64,160,.35);overflow:hidden;display:flex;flex-direction:column;text-align:left}
+  .screen{flex:1;display:flex;flex-direction:column;padding:22px 24px 24px;overflow:hidden}
+  .toprow{display:flex;align-items:center;gap:8px}
+  .lang{display:flex;background:#EDF3FE;border-radius:999px;padding:4px}
+  .lang span{padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:#3d5673}
+  .lang span.on{background:#0A5FF2;color:#fff;box-shadow:0 2px 0 #0747C4}
+  .iconbtn{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#EDF3FE;display:grid;place-items:center;color:#0A5FF2;flex:none}
+  .iconbtn svg{width:24px;height:24px}
+  .iconbtn.stop{background:#111A33;color:#fff}
+  .logo{width:132px;height:132px;border-radius:50%;object-fit:cover;margin:26px auto 0;display:block;box-shadow:0 10px 24px -10px rgba(10,95,242,.45)}
+  .mascot{height:104px;object-fit:contain;margin:10px auto 0;display:block}
+  .bubble{background:#fff;border:2px solid #DDE8FB;border-radius:24px;padding:18px 16px;text-align:center;margin-top:14px;position:relative}
+  .bubble::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;background:#fff;border-left:2px solid #DDE8FB;border-top:2px solid #DDE8FB;transform:translateX(-50%) rotate(45deg)}
+  .bubble .hi{font-size:19px;font-weight:700;color:#3d5673}
+  .bubble .ttl{font-size:29px;font-weight:900;color:#0B1229;letter-spacing:-.4px;margin-top:3px;line-height:1.15}
+  .tagline{margin:16px auto 0;background:#111A33;color:#fff;font-weight:800;font-size:15px;padding:10px 20px;border-radius:999px;text-align:center}
+  .listen{display:flex;align-items:center;gap:10px;margin-top:16px;background:#EDF3FE;border-radius:16px;padding:12px 14px;font-weight:800;font-size:15px;color:#0747C4}
+  .listen svg{width:22px;height:22px;flex:none}
+  .listen .sq{margin-left:auto;width:20px;height:20px;border-radius:5px;background:#0B1229;flex:none}
+  .spacer{flex:1}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;height:60px;border-radius:999px;font-size:19px;font-weight:900;text-decoration:none}
+  .btn.primary{background:#0A5FF2;color:#fff;box-shadow:0 4px 0 #0747C4}
+  .btn.outline{border:2.5px solid #0A5FF2;color:#0A5FF2;background:#fff}
+  .btn.guest{background:#EDF3FE;color:#0747C4;border:2px dashed #9dc0f5}
+  .btn svg{width:22px;height:22px}
+  .btncol{display:grid;gap:12px}
+  .h-title{font-size:27px;font-weight:900;color:#0B1229;letter-spacing:-.4px;line-height:1.2}
+  .h-sub{font-size:16.5px;font-weight:700;color:#3d5673;line-height:1.5;margin-top:8px}
+  .pathcard{border:2.5px solid #DDE8FB;border-radius:24px;padding:20px;margin-top:16px;background:#fff}
+  .pathcard.on{border-color:#0A5FF2;background:#F3F7FF;box-shadow:0 4px 0 #0A5FF2}
+  .pathcard .pc-head{display:flex;align-items:center;gap:12px}
+  .pathcard .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;flex:none}
+  .pathcard .ic svg{width:27px;height:27px}
+  .pathcard h3{font-size:21px;font-weight:900;color:#0B1229;line-height:1.2}
+  .pathcard ul{list-style:none;margin-top:12px;display:grid;gap:8px}
+  .pathcard li{display:flex;gap:9px;align-items:center;font-size:16px;font-weight:700;color:#22385c}
+  .pathcard li svg{width:19px;height:19px;color:#0A5FF2;flex:none}
+  .disc{display:flex;gap:11px;background:#FFF7E8;border:2px solid #F5D48A;border-radius:18px;padding:14px;margin-top:18px}
+  .disc svg{width:24px;height:24px;color:#9a6a00;flex:none;margin-top:2px}
+  .disc p{font-size:14.5px;line-height:1.5;font-weight:700;color:#5c4300}
+  .note{font-size:13.5px;font-weight:700;color:#3d5673;text-align:center;margin-top:12px;line-height:1.5}
+  .backlink{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:#0A5FF2;font-size:16px;margin-bottom:14px}
+  .backlink svg{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div class="doc-head">
+  <h1>AskOptSam — mtiririko wa ukurasa wa karibu (preview tu)</h1>
+  <p>Design preview only — hakuna mabadiliko kwenye app. Screens: 1 Karibu (spoken, lugha), 2 Unaona vizuri kiasi gani, 3 Chagua njia, 4 Sauti na maandishi, 5 Ridhaa na ruhusa, 6 Anza (akaunti au mgeni/guest). Ukubwa wa maandishi, ukubwa wa vifungo na sauti ya TTS yamepangwa kwa watumiaji wenye uoni mdogo.</p>
+</div>
+
+<div class="row">
+
+  <!-- SCREEN 1 -->
+  <figure class="shot">
+    <div class="phone"><div class="screen">
+      <div class="toprow">
+        <div class="lang"><span class="on">Kiswahili</span><span>English</span></div>
+        <span class="iconbtn stop" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>
+      </div>
+      <img class="logo" src="../assets/branding/logo.png" alt="AskOptSam logo">
+      <img class="mascot" src="../assets/branding/mascot.png" alt="AskOptSam mascot">
+      <div class="bubble">
+        <div class="hi">Habari!</div>
+        <div class="ttl">Karibu AskOptSam</div>
+      </div>
+      <div class="tagline">Seeing Is Believing</div>
+      <div class="listen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+        Ukurasa huu unasomwa kwa sauti
+        <span class="sq" aria-hidden="true"></span>
+      </div>
+      <div class="spacer"></div>
+      <a class="btn primary" href="#">Endelea
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+    </div></div>
+    <figcaption>1 · Karibu<span>Spoken aloud, stop button, language first. Say the welcome, don't just show it.</span></figcaption>
+  </figure>
+
+  <!-- SCREEN 1B: vision level -->
+  <figure class="shot">
+    <div class="phone"><div class="screen">
+      <span class="backlink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Rudi</span>
+      <div class="h-title">Unaona vizuri kiasi gani?</div>
+      <p class="h-sub">Jibu moja linatosha. Hii itabadilisha app nzima kwa ajili yako.</p>
+
+      <div class="pathcard">
+        <div class="pc-head">
+          <span class="ic" style="background:#EDF3FE;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <h3>Ninaona vizuri</h3>
+        </div>
+        <p style="font-size:15px;font-weight:700;color:#3d5673;margin-top:8px">Kusoma kawaida kunatosha</p>
+      </div>
+
+      <div class="pathcard on">
+        <div class="pc-head">
+          <span class="ic" style="background:#E8F3FF;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/><path d="M12 5v14" stroke-dasharray="2.5 2.5"/></svg></span>
+          <h3>Ninaona kidogo</h3>
+        </div>
+        <p style="font-size:15px;font-weight:700;color:#3d5673;margin-top:8px">Maandishi makubwa yananisaidia</p>
+      </div>
+
+      <div class="pathcard">
+        <div class="pc-head">
+          <span class="ic" style="background:#111A33;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.9 6.2A9.5 9.5 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 3.6M6.1 8A16 16 0 0 0 2.5 12S6 19 12 19c1.4 0 2.6-.3 3.7-.8"/></svg></span>
+          <h3>Sioni kabisa</h3>
+        </div>
+        <p style="font-size:15px;font-weight:700;color:#3d5673;margin-top:8px">Sauti kila mahali kunanisaidia</p>
+      </div>
+
+      <div class="spacer"></div>
+      <a class="btn primary" href="#">Endelea
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+    </div></div>
+    <figcaption>2 · Unaona vizuri kiasi gani?<span>Routes everything: path, text size, auto-read.</span></figcaption>
+  </figure>
+
+  <!-- SCREEN 2 -->
+  <figure class="shot">
+    <div class="phone"><div class="screen">
+      <span class="backlink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Rudi</span>
+      <div class="h-title">Unataka kufanya nini zaidi?</div>
+      <p class="h-sub">Njia mbili, app moja. Chagua unachotaka kufanya sasa hivi.</p>
+
+      <div class="pathcard on">
+        <div class="pc-head">
+          <span class="ic" style="background:#FDECEC;color:#E5484D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.6 8.4 3.4 5 6.6 5c2 0 3.6 1.1 5.4 3.2C13.8 6.1 15.4 5 17.4 5c3.2 0 5 3.4 3.9 6.3-1.8 4.6-9.3 9.2-9.3 9.2Z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg></span>
+          <h3>Afya ya Macho</h3>
+        </div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Uliza chochote kuhusu macho yako</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Jambo Jipya la Leo, kila siku</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Maktaba ya afya ya macho</li>
+        </ul>
+      </div>
+
+      <div class="pathcard">
+        <div class="pc-head">
+          <span class="ic" style="background:#EDF3FE;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.7-2.3A1 1 0 0 1 10.5 3h3a1 1 0 0 1 .8.7L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.4"/></svg></span>
+          <h3>Eye · Msaidizi wa Maono</h3>
+        </div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Soma maandishi kwa sauti</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Uliza kuhusu kilicho mbele yako</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Elezea mazingira yako</li>
+        </ul>
+      </div>
+
+      <div class="spacer"></div>
+      <a class="btn primary" href="#">Endelea
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+    </div></div>
+    <figcaption>3 · Unataka kufanya nini zaidi?<span>Two huge cards route the user to the right half of the app.</span></figcaption>
+  </figure>
+
+  <!-- SCREEN 4: voice + text size -->
+  <figure class="shot">
+    <div class="phone"><div class="screen">
+      <span class="backlink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Rudi</span>
+      <div class="h-title">Sauti na maandishi</div>
+      <p class="h-sub">Unaweza kubadilisha baadaye kwenye Mipangilio.</p>
+
+      <div class="pathcard on">
+        <div class="pc-head">
+          <span class="ic" style="background:#EDF3FE;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></span>
+          <h3 style="flex:1">Tukusomee kila ukurasa?</h3>
+          <span style="width:56px;height:32px;border-radius:999px;background:#0A5FF2;position:relative;flex:none"><span style="position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff"></span></span>
+        </div>
+        <p style="font-size:15px;font-weight:700;color:#3d5673;margin-top:8px">Sauti inasoma maandishi yote kwa sauti</p>
+      </div>
+
+      <div class="pathcard">
+        <div class="pc-head">
+          <span class="ic" style="background:#EDF3FE;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 20h6M12 5v15"/></svg></span>
+          <h3>Ukubwa wa maandishi</h3>
+        </div>
+        <div class="lang" style="margin-top:14px;width:100%">
+          <span style="flex:1;text-align:center">Kawaida</span><span class="on" style="flex:1;text-align:center">Makubwa</span><span style="flex:1;text-align:center">Makubwa sana</span>
+        </div>
+        <p style="font-size:14px;font-weight:700;color:#3d5673;margin-top:10px">Swali hili linaonekana tu kwa wanaotumia maandishi.</p>
+      </div>
+
+      <div class="spacer"></div>
+      <a class="btn primary" href="#">Endelea
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+    </div></div>
+    <figcaption>4 · Sauti na maandishi<span>Auto-read preference + text size, shown when relevant.</span></figcaption>
+  </figure>
+
+  <!-- SCREEN 5: consent + permissions -->
+  <figure class="shot">
+    <div class="phone"><div class="screen">
+      <span class="backlink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Rudi</span>
+      <div class="h-title">Kabla ya kuanza</div>
+
+      <div class="disc" style="margin-top:14px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".7" fill="currentColor" stroke="none"/></svg>
+        <p>AskOptSam hutoa habari ya jumla ya afya ya macho. Sio mbadala wa uchunguzi wa daktari wa macho.</p>
+      </div>
+      <a class="btn primary" href="#" style="height:52px;font-size:17px;margin-top:12px">Ndiyo, naelewa</a>
+
+      <div class="pathcard">
+        <div class="pc-head">
+          <span class="ic" style="background:#EDF3FE;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.7-2.3A1 1 0 0 1 10.5 3h3a1 1 0 0 1 .8.7L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.4"/></svg></span>
+          <h3 style="flex:1">Kamera yako?</h3>
+          <div class="lang"><span class="on">Ndiyo</span><span>Baadaye</span></div>
+        </div>
+        <p style="font-size:15px;font-weight:700;color:#3d5673;margin-top:8px">Kwa kusoma na kuelezea mazingira</p>
+      </div>
+
+      <div class="pathcard">
+        <div class="pc-head">
+          <span class="ic" style="background:#EDF3FE;color:#0A5FF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
+          <h3 style="flex:1">Kipaza sauti?</h3>
+          <div class="lang"><span class="on">Ndiyo</span><span>Baadaye</span></div>
+        </div>
+        <p style="font-size:15px;font-weight:700;color:#3d5673;margin-top:8px">Kwa kuuliza maswali kwa sauti</p>
+      </div>
+
+      <div class="spacer"></div>
+      <a class="btn primary" href="#">Endelea
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+    </div></div>
+    <figcaption>5 · Ridhaa na ruhusa<span>Disclaimer confirmed, camera/mic primed with a Later path.</span></figcaption>
+  </figure>
+
+  <!-- SCREEN 3 -->
+  <figure class="shot">
+    <div class="phone"><div class="screen">
+      <span class="backlink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Rudi</span>
+      <div class="h-title">Anza kutumia</div>
+      <p class="h-sub">Ingia kwenye akaunti yako, fungua mpya, au endelea bila akaunti.</p>
+
+      <div class="spacer"></div>
+      <div class="btncol">
+        <a class="btn primary" href="#">Ingia</a>
+        <a class="btn outline" href="#">Fungua akaunti mpya</a>
+        <a class="btn guest" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Endelea bila akaunti
+        </a>
+      </div>
+      <p class="note">Kabla ya kutumia kamera au kipaza sauti, tutakuomba ruhusa yako kwanza.</p>
+    </div></div>
+    <figcaption>6 · Anza<span>Account or guest — straight into the half they chose.</span></figcaption>
+  </figure>
+
+</div>
+</body>
+</html>

@@ -95,9 +95,7 @@ class _ReadScreenState extends State<ReadScreen> {
     if (controller == null) return;
     final s = S.of(context);
     try {
-      await controller.setFlashMode(
-        _torch ? FlashMode.off : FlashMode.torch,
-      );
+      await controller.setFlashMode(_torch ? FlashMode.off : FlashMode.torch);
       if (mounted) setState(() => _torch = !_torch);
     } catch (_) {
       if (mounted) setState(() => _error = s.noFlash);
@@ -146,18 +144,15 @@ class _ReadScreenState extends State<ReadScreen> {
         if (!mounted) return;
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) => DescribeScreen(
-              autoStart: true,
-              targetObject: intent.argument,
-            ),
+            builder: (_) =>
+                DescribeScreen(autoStart: true, targetObject: intent.argument),
           ),
         );
         break;
       case EyeVoiceIntentType.ask:
         if (!mounted) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const AskScreen()),
-        );
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const AskScreen()));
         break;
       case EyeVoiceIntentType.goHome:
         if (mounted) Navigator.of(context).maybePop();

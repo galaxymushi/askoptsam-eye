@@ -53,14 +53,14 @@ class ContextualReasoningEngine extends ChangeNotifier {
   DateTime _lastUpdated = DateTime.now();
 
   SituationalModel get currentModel => SituationalModel(
-        goal: _currentGoal,
-        isLowLight: _isLowLight,
-        targetObject: _targetObject,
-        lastReportedHazard: _lastReportedHazard,
-        symptomsReported: List.unmodifiable(_symptomsReported),
-        recentSceneSummary: _recentSceneSummary,
-        lastUpdated: _lastUpdated,
-      );
+    goal: _currentGoal,
+    isLowLight: _isLowLight,
+    targetObject: _targetObject,
+    lastReportedHazard: _lastReportedHazard,
+    symptomsReported: List.unmodifiable(_symptomsReported),
+    recentSceneSummary: _recentSceneSummary,
+    lastUpdated: _lastUpdated,
+  );
 
   /// Ingests user input to deduce the user's primary goal.
   void updateFromUserInput(String input) {
@@ -126,7 +126,15 @@ class ContextualReasoningEngine extends ChangeNotifier {
   void _recordSymptom(String text) {
     final lower = text.toLowerCase();
     final symptomMap = <String, List<String>>{
-      'maumivu': ['maumivu', 'pain', 'yanauma', 'inauma', 'uma', 'hurt', 'aching'],
+      'maumivu': [
+        'maumivu',
+        'pain',
+        'yanauma',
+        'inauma',
+        'uma',
+        'hurt',
+        'aching',
+      ],
       'kuwasha': ['kuwasha', 'washa', 'itching', 'itch'],
       'kutoa machozi': ['kutoa machozi', 'machozi', 'tearing', 'watery'],
       'ukungu': ['ukungu', 'blurry', 'blur', 'haoni vizuri', 'hafifu'],
@@ -201,7 +209,9 @@ class ContextualReasoningEngine extends ChangeNotifier {
     if (_currentGoal == UserGoal.objectSearch &&
         _targetObject != null &&
         _recentSceneSummary != null &&
-        _recentSceneSummary!.toLowerCase().contains(_targetObject!.toLowerCase())) {
+        _recentSceneSummary!.toLowerCase().contains(
+          _targetObject!.toLowerCase(),
+        )) {
       return isEn
           ? 'Good news: I spotted your $_targetObject in the current camera view.'
           : 'Habari njema: Nimeiona $_targetObject yako kwenye mwelekeo wa kamera ya sasa.';
@@ -214,7 +224,9 @@ class ContextualReasoningEngine extends ChangeNotifier {
   /// in the live real-world physical context.
   String getSystemContextBlock(String lang) {
     final isEn = lang.toLowerCase().startsWith('en');
-    final motion = CameraMotionTracker.instance.currentState.describe(lang: lang);
+    final motion = CameraMotionTracker.instance.currentState.describe(
+      lang: lang,
+    );
 
     final buffer = StringBuffer();
     buffer.writeln('\n[JARVIS Real-Time Contextual Telemetry:');

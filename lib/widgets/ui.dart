@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../l10n.dart';
 import '../theme.dart';
-import 'mascot.dart';
-
-export 'mascot.dart' show Mascot;
 
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.size = 120});
@@ -128,8 +125,9 @@ class OutlinePillButton extends StatelessWidget {
             color: isDark ? const Color(0xFF2E6BFF) : AppColors.primary,
             width: 1.5,
           ),
-          backgroundColor:
-              isDark ? Colors.transparent : const Color(0xFFFFFFFF),
+          backgroundColor: isDark
+              ? Colors.transparent
+              : const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
@@ -289,7 +287,9 @@ class SettingsTile extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSoft : const Color(0xFFE9F1FE),
+                    color: isDark
+                        ? AppColors.darkSoft
+                        : const Color(0xFFE9F1FE),
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(
@@ -342,11 +342,7 @@ class SettingsTile extends StatelessWidget {
 }
 
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({
-    super.key,
-    required this.index,
-    required this.onSelect,
-  });
+  const AppBottomNav({super.key, required this.index, required this.onSelect});
 
   final int index;
   final ValueChanged<int> onSelect;
@@ -387,8 +383,8 @@ class AppBottomNav extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: selected
                           ? (isDark
-                              ? AppColors.darkSoft
-                              : const Color(0xFFE9F1FE))
+                                ? AppColors.darkSoft
+                                : const Color(0xFFE9F1FE))
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
@@ -400,20 +396,23 @@ class AppBottomNav extends StatelessWidget {
                           size: 24,
                           color: selected
                               ? const Color(0xFF2E6BFF)
-                              : (isDark ? AppColors.darkMuted : AppColors.muted),
+                              : (isDark
+                                    ? AppColors.darkMuted
+                                    : AppColors.muted),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           items[i].$2,
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: selected
                                 ? const Color(0xFF2E6BFF)
                                 : (isDark
-                                    ? AppColors.darkMuted
-                                    : AppColors.muted),
+                                      ? AppColors.darkMuted
+                                      : AppColors.muted),
                           ),
                         ),
                       ],
@@ -468,19 +467,38 @@ class ScreenHeader extends StatelessWidget {
 }
 
 class EmptyErrorView extends StatelessWidget {
-  const EmptyErrorView({super.key, required this.title, required this.body});
+  const EmptyErrorView({
+    super.key,
+    required this.title,
+    required this.body,
+    this.icon = Icons.info_outline_rounded,
+  });
 
   final String title;
   final String body;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Mascot(height: 120),
+          Container(
+            width: 78,
+            height: 78,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSoft : const Color(0xFFE9F1FE),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              size: 36,
+              color: isDark ? const Color(0xFF2E6BFF) : AppColors.primary,
+            ),
+          ),
           const SizedBox(height: 18),
           Text(
             title,

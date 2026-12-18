@@ -71,11 +71,13 @@ EyeVoiceIntent parseEyeVoiceCommand(String raw) {
     'back',
     'go back',
     'go home',
-  ].any((w) =>
-      norm == w ||
-      norm.startsWith('$w ') ||
-      norm.endsWith(' $w') ||
-      norm.contains(' $w '))) {
+  ].any(
+    (w) =>
+        norm == w ||
+        norm.startsWith('$w ') ||
+        norm.endsWith(' $w') ||
+        norm.contains(' $w '),
+  )) {
     return const EyeVoiceIntent(EyeVoiceIntentType.goHome);
   }
 
@@ -223,10 +225,7 @@ EyeVoiceIntent parseEyeVoiceCommand(String raw) {
 /// Large, accessible voice-command button for blind and low-vision users inside
 /// the aEye camera screens so they can trigger any action hands-free.
 class EyeVoiceCommandBar extends StatefulWidget {
-  const EyeVoiceCommandBar({
-    super.key,
-    required this.onIntent,
-  });
+  const EyeVoiceCommandBar({super.key, required this.onIntent});
 
   final Future<void> Function(EyeVoiceIntent intent) onIntent;
 
@@ -297,9 +296,9 @@ class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
         localeId: s.sw ? 'sw-TZ' : 'en-US',
         partialResults: true,
         cancelOnError: true,
+        listenFor: const Duration(seconds: 15),
+        pauseFor: const Duration(seconds: 3),
       ),
-      listenFor: const Duration(seconds: 15),
-      pauseFor: const Duration(seconds: 3),
       onResult: (result) {
         if (!mounted) return;
         final words = result.recognizedWords.trim();
@@ -359,8 +358,8 @@ class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
     final s = S.of(context);
     final label = _listening
         ? (_heard.isNotEmpty
-            ? '"$_heard"'
-            : s.pick('Nasikiliza amri yako...', 'Listening for command...'))
+              ? '"$_heard"'
+              : s.pick('Nasikiliza amri yako...', 'Listening for command...'))
         : s.pick(
             'Amri ya Sauti (Tochi, Elezea, Soma, Tafuta...)',
             'Voice Command (Torch, Describe, Read, Find...)',
@@ -371,11 +370,7 @@ class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
       child: FilledButton.icon(
         onPressed: _toggle,
         icon: Icon(_listening ? Icons.stop_circle : Icons.mic, size: 30),
-        label: Text(
-          label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        label: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(68),
           backgroundColor: _listening

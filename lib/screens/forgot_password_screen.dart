@@ -4,6 +4,8 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/validators.dart';
+import '../widgets/auth_dashboard.dart';
 import '../widgets/ui.dart';
 import 'welcome_screen.dart';
 
@@ -17,15 +19,31 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  late final TextEditingController _email =
-      TextEditingController(text: widget.initialEmail);
+  late final TextEditingController _email = TextEditingController(
+    text: widget.initialEmail,
+  );
   final TextEditingController _newPassword = TextEditingController();
   final TextEditingController _confirmPassword = TextEditingController();
   bool _busy = false;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _email.addListener(_refresh);
+    _newPassword.addListener(_refresh);
+    _confirmPassword.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    _email.removeListener(_refresh);
+    _newPassword.removeListener(_refresh);
+    _confirmPassword.removeListener(_refresh);
     _email.dispose();
     _newPassword.dispose();
     _confirmPassword.dispose();
@@ -36,7 +54,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final t = L10nScope.of(context);
     final isSw = t.language == 'sw';
     final email = _email.text.trim();
-    if (!email.contains('@') || email.length < 5) {
+    if (!isValidEmail(email)) {
       setState(() => _error = t.get('errorInvalidEmail'));
       return;
     }
@@ -44,7 +62,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!app.isCloud) {
       final newPass = _newPassword.text;
       final confirmPass = _confirmPassword.text;
-      if (newPass.length < 8) {
+      if (!isStrongPassword(newPass)) {
         setState(() => _error = t.get('errorWeakPassword'));
         return;
       }
@@ -69,9 +87,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
             ),
-            title: Text(
-              isSw ? 'Nenosiri limebadilishwa' : 'Password updated',
-            ),
+            title: Text(isSw ? 'Nenosiri limebadilishwa' : 'Password updated'),
             content: Text(
               isSw
                   ? 'Nenosiri la akaunti $email limewekwa upya. Sasa unaweza kuingia kwa nenosiri jipya.'
@@ -108,8 +124,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
           title: Row(
             children: [
               const Icon(
@@ -134,8 +151,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(10),
@@ -152,13 +171,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               Text(
                 isSw
                     ? '⚠️ Kama huioni kwenye Kikasha Kikuu (Inbox):\n'
-                        '• Kagua folda ya Barua Taka (Spam / Junk) au Matangazo.\n'
-                        '• Ujumbe unatumwa na: noreply@askoptsam-eye.firebaseapp.com\n'
-                        '• Bofya kiungo kilichopo kwenye barua pepe hiyo kuweka nenosiri jipya.'
+                          '• Kagua folda ya Barua Taka (Spam / Junk) au Matangazo.\n'
+                          '• Ujumbe unatumwa na: noreply@askoptsam-eye.firebaseapp.com\n'
+                          '• Bofya kiungo kilichopo kwenye barua pepe hiyo kuweka nenosiri jipya.'
                     : '⚠️ If you don\'t see it in your Inbox:\n'
-                        '• Check your Spam / Junk or Promotions folder.\n'
-                        '• Sent from: noreply@askoptsam-eye.firebaseapp.com\n'
-                        '• Tap the link in that email to choose a new password.',
+                          '• Check your Spam / Junk or Promotions folder.\n'
+                          '• Sent from: noreply@askoptsam-eye.firebaseapp.com\n'
+                          '• Tap the link in that email to choose a new password.',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
@@ -194,6 +213,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final t = L10nScope.of(context);
     final isSw = t.language == 'sw';
     final app = AppScope.of(context);
+    final emailOk = isValidEmail(_email.text);
+    final newPassOk = isStrongPassword(_newPassword.text);
+    final confirmOk =
+        _confirmPassword.text.isNotEmpty &&
+        _confirmPassword.text == _newPassword.text;
     return AuthScaffold(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -207,8 +231,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             app.isCloud
                 ? t.get('forgotSubtitle')
                 : (isSw
-                    ? 'Weka barua pepe ya akaunti yako na uchague nenosiri jipya.'
-                    : 'Enter your account email and choose a new password.'),
+                      ? 'Weka barua pepe ya akaunti yako na uchague nenosiri jipya.'
+                      : 'Enter your account email and choose a new password.'),
             style: TextStyle(
               fontSize: 17,
               height: 1.4,
@@ -217,14 +241,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   : AppColors.muted,
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
+          AccountSetupPanel(
+            steps: [
+              SetupStep(t.get('setupCheckEmail'), emailOk),
+              if (!app.isCloud) ...[
+                SetupStep(t.get('setupCheckPassword'), newPassOk),
+                SetupStep(t.get('setupCheckConfirm'), confirmOk),
+              ],
+            ],
+          ),
+          const SizedBox(height: 24),
           AppField(
             label: t.get('email'),
             hint: t.get('emailHint'),
             controller: _email,
             keyboardType: TextInputType.emailAddress,
-            textInputAction:
-                app.isCloud ? TextInputAction.done : TextInputAction.next,
+            textInputAction: app.isCloud
+                ? TextInputAction.done
+                : TextInputAction.next,
             onSubmitted: app.isCloud ? (_) => _submit() : null,
           ),
           if (app.isCloud) ...[
@@ -232,9 +267,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest
+                color: Theme.of(context).colorScheme.surfaceContainerHighest
                     .withAlpha(100),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -251,9 +284,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     child: Text(
                       isSw
                           ? 'Kidokezo: Kiungo hutumwa kutoka noreply@askoptsam-eye.firebaseapp.com. '
-                              'Ukikosa kwenye Kikasha Kikuu, angalia pia folda ya Barua Taka (Spam).'
+                                'Ukikosa kwenye Kikasha Kikuu, angalia pia folda ya Barua Taka (Spam).'
                           : 'Tip: Reset link is sent from noreply@askoptsam-eye.firebaseapp.com. '
-                              'If not in your Inbox, please check your Spam/Junk folder.',
+                                'If not in your Inbox, please check your Spam/Junk folder.',
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.35,
@@ -276,9 +309,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               obscure: true,
               textInputAction: TextInputAction.next,
             ),
+            const SizedBox(height: 12),
+            PasswordStrengthMeter(password: _newPassword.text),
             const SizedBox(height: 18),
             AppField(
-              label: isSw ? 'Thibitisha nenosiri jipya' : 'Confirm new password',
+              label: isSw
+                  ? 'Thibitisha nenosiri jipya'
+                  : 'Confirm new password',
               hint: t.get('passwordRule'),
               controller: _confirmPassword,
               obscure: true,

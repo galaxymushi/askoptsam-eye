@@ -62,8 +62,9 @@ void main() {
     );
   });
 
-  testWidgets('the slideshow moves to the next fact on its own',
-      (tester) async {
+  testWidgets('the slideshow moves to the next fact on its own', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _slideshow(reduceMotion: false, interval: const Duration(seconds: 5)),
     );
@@ -77,8 +78,9 @@ void main() {
     expect(find.text('2 / 3'), findsOneWidget);
   });
 
-  testWidgets('the slideshow stays still when motion is reduced',
-      (tester) async {
+  testWidgets('the slideshow stays still when motion is reduced', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _slideshow(reduceMotion: true, interval: const Duration(seconds: 5)),
     );

@@ -38,8 +38,9 @@ class FactScreen extends StatelessWidget {
             Text(
               fact.title(lang),
               style: const TextStyle(
+                fontFamily: AppType.display,
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.5,
                 height: 1.25,
               ),
@@ -103,8 +104,9 @@ class FactScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14.5,
                                 height: 1.45,
-                                color:
-                                    isDark ? AppColors.darkText : AppColors.ink,
+                                color: isDark
+                                    ? AppColors.darkText
+                                    : AppColors.ink,
                               ),
                             ),
                           ),
@@ -145,8 +147,9 @@ class FactScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14.5,
                                 height: 1.45,
-                                color:
-                                    isDark ? AppColors.darkText : AppColors.ink,
+                                color: isDark
+                                    ? AppColors.darkText
+                                    : AppColors.ink,
                               ),
                             ),
                           ),
@@ -264,8 +267,9 @@ class FactScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14.5,
                                 height: 1.45,
-                                color:
-                                    isDark ? AppColors.darkText : AppColors.ink,
+                                color: isDark
+                                    ? AppColors.darkText
+                                    : AppColors.ink,
                               ),
                             ),
                           ),
@@ -372,8 +376,9 @@ class FactScreen extends StatelessWidget {
                               fontSize: 14.5,
                               height: 1.45,
                               fontWeight: FontWeight.w500,
-                              color:
-                                  isDark ? AppColors.darkText : AppColors.ink,
+                              color: isDark
+                                  ? AppColors.darkText
+                                  : AppColors.ink,
                             ),
                           ),
                         ],

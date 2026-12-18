@@ -70,14 +70,10 @@ class GeminiVoice {
     final clipText = cleaned.length <= 420
         ? cleaned
         : (splitSentences(cleaned).isNotEmpty
-            ? splitSentences(cleaned).first
-            : cleaned);
+              ? splitSentences(cleaned).first
+              : cleaned);
     unawaited(
-      _getOrSynthesizeChunk(
-        settings.apiKey,
-        clipText,
-        settings.geminiVoice,
-      ),
+      _getOrSynthesizeChunk(settings.apiKey, clipText, settings.geminiVoice),
     );
   }
 
@@ -201,8 +197,11 @@ class GeminiVoice {
           : splitSentences(cleaned);
       if (chunks.isEmpty) return false;
 
-      final firstChunk =
-          await _getOrSynthesizeChunk(apiKey, chunks.first, voice);
+      final firstChunk = await _getOrSynthesizeChunk(
+        apiKey,
+        chunks.first,
+        voice,
+      );
       if (runId != _activeRunId) return false;
       if (firstChunk == null) return false;
 
@@ -290,9 +289,7 @@ class GeminiVoice {
 
   Future<void> _waitForClipEnd(int runId) async {
     try {
-      await _player.onPlayerComplete.first.timeout(
-        const Duration(seconds: 90),
-      );
+      await _player.onPlayerComplete.first.timeout(const Duration(seconds: 90));
     } catch (_) {}
   }
 
@@ -312,7 +309,9 @@ class GeminiVoice {
         }
         return true;
       } catch (fileErr) {
-        debugPrint('GeminiVoice: file playback fallback to BytesSource: $fileErr');
+        debugPrint(
+          'GeminiVoice: file playback fallback to BytesSource: $fileErr',
+        );
       }
     }
     await _player.play(BytesSource(wav));
@@ -366,10 +365,7 @@ class GeminiVoice {
     String text,
     String voice,
   ) async {
-    final keysToTry = <String>{
-      apiKey,
-      AppSettings.builtInApiKey,
-    };
+    final keysToTry = <String>{apiKey};
 
     // Up to 2 full passes across the Gemini TTS models so temporary rate
     // limits or network jitter never cause GeminiVoice to buckle or drop out.

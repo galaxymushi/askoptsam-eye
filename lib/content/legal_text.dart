@@ -323,7 +323,8 @@ class LegalText {
           'Commons under their respective open licenses.',
     ),
     LegalSection(
-      titleSw: 'Ukomo wa Uwajibikaji wa Kisheria na Fidia (Limitation of Liability)',
+      titleSw:
+          'Ukomo wa Uwajibikaji wa Kisheria na Fidia (Limitation of Liability)',
       titleEn: 'Limitation of Liability and Indemnification',
       bodySw:
           'Kwa kiwango cha juu kinachoruhusiwa na sheria, AskOptSam, Optsam '

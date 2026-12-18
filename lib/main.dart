@@ -14,7 +14,6 @@ import 'services/chat_store.dart';
 import 'services/local_notifications.dart';
 import 'services/settings_controller.dart';
 import 'theme.dart';
-import 'widgets/gaze.dart';
 import 'widgets/ui.dart';
 import 'widgets/update_gate.dart';
 
@@ -78,11 +77,8 @@ class AskOptSamApp extends StatelessWidget {
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: state.settings.themeMode,
-              builder: (context, child) => GazeScope(
-                child: UpdateGate(
-                  child: child ?? const SizedBox.shrink(),
-                ),
-              ),
+              builder: (context, child) =>
+                  UpdateGate(child: child ?? const SizedBox.shrink()),
               home: const RootGate(),
             ),
           );
@@ -116,9 +112,16 @@ class SplashScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const BrandLogo(size: 160),
-            const SizedBox(height: 14),
-            const Mascot(height: 110),
-            const SizedBox(height: 30),
+            const SizedBox(height: 18),
+            Text(
+              'AskOptSam',
+              style: AppType.heading(
+                26,
+                FontWeight.w800,
+                isDark ? AppColors.darkText : AppColors.navy,
+              ),
+            ),
+            const SizedBox(height: 26),
             SizedBox(
               width: 26,
               height: 26,

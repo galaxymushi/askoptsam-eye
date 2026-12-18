@@ -82,9 +82,7 @@ class SpeechService {
     bool force = false,
     bool urgent = false,
   }) async {
-    final cleaned = text
-        .replaceAll(RegExp(r'\*\*|__|`+|#+\s*'), '')
-        .trim();
+    final cleaned = text.replaceAll(RegExp(r'\*\*|__|`+|#+\s*'), '').trim();
     if (cleaned.isEmpty) return;
     if (!force && !AppSettings.instance.autoSpeak) return;
     if (!force && !isEyeTabActive) {
@@ -103,8 +101,7 @@ class SpeechService {
         return;
       }
       if (started) {
-        _geminiCompletion =
-            GeminiVoice.instance.onComplete.listen((_) {
+        _geminiCompletion = GeminiVoice.instance.onComplete.listen((_) {
           if (runId == _speechRunId) {
             isSpeaking.value = false;
           }
@@ -112,7 +109,9 @@ class SpeechService {
         return;
       }
       // Keep pure Gemini AI voice without falling back to robotic device TTS.
-      debugPrint('SpeechService: Gemini voice did not start; suppressing robotic device TTS fallback.');
+      debugPrint(
+        'SpeechService: Gemini voice did not start; suppressing robotic device TTS fallback.',
+      );
       if (runId == _speechRunId) {
         isSpeaking.value = false;
       }

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
@@ -202,11 +202,11 @@ class _NoticeTile extends StatelessWidget {
   final VoidCallback onTap;
 
   IconData get _icon => switch (notice.kind) {
-        NoticeKind.reply => Icons.chat_bubble_outline_rounded,
-        NoticeKind.tip => Icons.lightbulb_outline_rounded,
-        NoticeKind.welcome => Icons.auto_awesome_outlined,
-        NoticeKind.update => Icons.campaign_outlined,
-      };
+    NoticeKind.reply => Icons.chat_bubble_outline_rounded,
+    NoticeKind.tip => Icons.lightbulb_outline_rounded,
+    NoticeKind.welcome => Icons.auto_awesome_outlined,
+    NoticeKind.update => Icons.campaign_outlined,
+  };
 
   String _timeLabel(BuildContext context) {
     final t = L10nScope.of(context);
@@ -218,7 +218,8 @@ class _NoticeTile extends StatelessWidget {
       notice.createdAt.day,
     );
     final diff = today.difference(day).inDays;
-    final hm = '${notice.createdAt.hour.toString().padLeft(2, '0')}:'
+    final hm =
+        '${notice.createdAt.hour.toString().padLeft(2, '0')}:'
         '${notice.createdAt.minute.toString().padLeft(2, '0')}';
     if (diff == 0) return '${t.get('daysToday')} Â· $hm';
     if (diff == 1) return '${t.get('daysYesterday')} Â· $hm';
@@ -298,9 +299,7 @@ class _NoticeTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13.5,
                           height: 1.4,
-                          color: isDark
-                              ? AppColors.darkMuted
-                              : AppColors.muted,
+                          color: isDark ? AppColors.darkMuted : AppColors.muted,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -370,9 +369,7 @@ class _NoticeTile extends StatelessWidget {
                         _timeLabel(context),
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: isDark
-                              ? AppColors.darkMuted
-                              : AppColors.muted,
+                          color: isDark ? AppColors.darkMuted : AppColors.muted,
                         ),
                       ),
                     ],
@@ -398,7 +395,19 @@ class _EmptyFeed extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
         children: [
-          const Mascot(height: 110),
+          Container(
+            width: 82,
+            height: 82,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSoft : const Color(0xFFE9F1FE),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.notifications_none_rounded,
+              size: 38,
+              color: isDark ? const Color(0xFF2E6BFF) : AppColors.primary,
+            ),
+          ),
           const SizedBox(height: 16),
           Text(
             t.get('noNotifications'),

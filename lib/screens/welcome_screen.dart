@@ -1,12 +1,16 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../l10n.dart';
 import '../theme.dart';
+import '../widgets/ask_app_bar.dart';
+import '../widgets/auth_dashboard.dart';
 import '../widgets/ui.dart';
+import 'privacy_screen.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_screen.dart';
-import '../widgets/ask_app_bar.dart';
 
+/// Login dashboard: navy brand hero, the account journey card and the two
+/// entry actions (sign in / create account).
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -14,121 +18,174 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = L10nScope.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final panelColor = isDark ? const Color(0xFF0E1A3E) : AppColors.splash;
+    final muted = isDark ? AppColors.darkMuted : AppColors.muted;
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkPage : Colors.white,
-      body: SafeArea(
-        bottom: false,
+      body: SingleChildScrollView(
         child: Column(
           children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: panelColor,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(38),
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 26),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 96),
-                      const BrandLogo(size: 150),
-                      const SizedBox(height: 2),
-                      const Mascot(height: 112),
-                      Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.topCenter,
-                        children: [
-                          Container(
-                            width: double.infinity,
-                            margin: const EdgeInsets.fromLTRB(28, 14, 28, 0),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 20,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF12224F) : Colors.white,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  t.get('welcomeHi'),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? AppColors.darkText
-                                        : AppColors.navy,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  t.get('welcomeTitle'),
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4,
-                                    color: isDark
-                                        ? AppColors.darkText
-                                        : AppColors.navy,
-                                  ),
-                                ),
-                              ],
+            _DashboardHero(t: t),
+            Transform.translate(
+              offset: const Offset(0, -40),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const AuthJourneyCard(),
+                        const SizedBox(height: 22),
+                        PrimaryButton(
+                          label: t.get('signIn'),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const SignInScreen(),
                             ),
                           ),
-                          Positioned(
-                            top: 6,
-                            child: Transform.rotate(
-                              angle: 0.785398,
-                              child: Container(
-                                width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF12224F)
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(4),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinePillButton(
+                          label: t.get('createAccount'),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const SignUpScreen(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: InkWell(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const PrivacyScreen(),
+                              ),
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
+                              ),
+                              child: Text(
+                                t.get('privacyTerms'),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: muted,
+                                  decoration: TextDecoration.underline,
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      const PillTag('Seeing Is Believing'),
-                      const SizedBox(height: 18),
-                    ],
+                        ),
+                        const SizedBox(height: 28),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(26, 22, 26, 18),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardHero extends StatelessWidget {
+  const _DashboardHero({required this.t});
+
+  final Strings t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0B1229), Color(0xFF143A82), Color(0xFF0A5FF2)],
+          stops: [0.0, 0.72, 1.0],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(34)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 68),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PrimaryButton(
-                    label: t.get('signIn'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignInScreen()),
+                  Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const BrandLogo(size: 44),
+                      ),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AskOptSam',
+                              style: AppType.heading(
+                                22,
+                                FontWeight.w800,
+                                Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              t.get('authTagline'),
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFFB9CEF8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 30),
+                  Text(
+                    t.get('welcomeTitle'),
+                    style: AppType.heading(
+                      30,
+                      FontWeight.w800,
+                      Colors.white,
+                      height: 1.12,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  OutlinePillButton(
-                    label: t.get('createAccount'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  const SizedBox(height: 10),
+                  Text(
+                    t.get('authDashboardSub'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.45,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFFC7D8FA),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -152,7 +209,9 @@ class AuthScaffold extends StatelessWidget {
           builder: (context, constraints) => SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(26, 4, 26, 20),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 24,
+              ),
               child: IntrinsicHeight(child: child),
             ),
           ),

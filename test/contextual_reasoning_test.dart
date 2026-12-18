@@ -13,7 +13,9 @@ void main() {
     });
 
     test('Infers clinical consultation goal from symptoms', () {
-      engine.updateFromUserInput('Macho yangu yanauma na kutoa machozi tangu asubuhi');
+      engine.updateFromUserInput(
+        'Macho yangu yanauma na kutoa machozi tangu asubuhi',
+      );
       final model = engine.currentModel;
       expect(model.goal, equals(UserGoal.clinicalConsultation));
       expect(model.symptomsReported, contains('maumivu'));
@@ -26,7 +28,9 @@ void main() {
     });
 
     test('Infers document reading goal from reading intent', () {
-      engine.updateFromUserInput('Nisomee maandishi yaliyopo kwenye chupa hii ya dawa');
+      engine.updateFromUserInput(
+        'Nisomee maandishi yaliyopo kwenye chupa hii ya dawa',
+      );
       expect(engine.currentModel.goal, equals(UserGoal.documentReading));
     });
 
@@ -43,7 +47,10 @@ void main() {
       );
 
       final suggestionSw = engine.generateProactiveSuggestion(lang: 'sw');
-      expect(suggestionSw, contains('Tahadhari: Kuna kizuizi kimetambuliwa mbele yako'));
+      expect(
+        suggestionSw,
+        contains('Tahadhari: Kuna kizuizi kimetambuliwa mbele yako'),
+      );
 
       final suggestionEn = engine.generateProactiveSuggestion(lang: 'en');
       expect(suggestionEn, contains('Attention: Hazard detected nearby'));
@@ -59,15 +66,21 @@ void main() {
       expect(suggestionSw, contains('Mazingira yana giza. Nimewasha tochi'));
 
       final suggestionEn = engine.generateProactiveSuggestion(lang: 'en');
-      expect(suggestionEn, contains('The scene is quite dark. I have turned on the flashlight'));
+      expect(
+        suggestionEn,
+        contains('The scene is quite dark. I have turned on the flashlight'),
+      );
     });
 
-    test('Generates proactive suggestion when user reports pain and blurriness', () {
-      engine.updateFromUserInput('Macho yana maumivu makali na naona ukungu');
-      final suggestion = engine.generateProactiveSuggestion(lang: 'sw');
-      expect(suggestion, contains('usisugue macho yako'));
-      expect(suggestion, contains('Optsam Eye Care'));
-    });
+    test(
+      'Generates proactive suggestion when user reports pain and blurriness',
+      () {
+        engine.updateFromUserInput('Macho yana maumivu makali na naona ukungu');
+        final suggestion = engine.generateProactiveSuggestion(lang: 'sw');
+        expect(suggestion, contains('usisugue macho yako'));
+        expect(suggestion, contains('Optsam Eye Care'));
+      },
+    );
 
     test('Produces rich JARVIS system context block with telemetry', () {
       engine.updateFromUserInput('Naelekea mlangoni');

@@ -16,9 +16,7 @@ const _release = AppRelease(
 
 Widget _wrap(Widget gate) => L10nScope(
   strings: Strings('sw'),
-  child: MaterialApp(
-    home: Scaffold(body: gate),
-  ),
+  child: MaterialApp(home: Scaffold(body: gate)),
 );
 
 void main() {

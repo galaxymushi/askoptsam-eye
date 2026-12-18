@@ -3,3 +3,7 @@
 -keep class io.flutter.** { *; }
 -keep class com.google.firebase.** { *; }
 -dontwarn io.flutter.embedding.**
+
+# Generic reflection metadata used by Gson/serialization inside plugins.
+-keepattributes Signature
+-keepattributes *Annotation*

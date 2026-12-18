@@ -301,10 +301,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 class _ApiKeyCard extends StatefulWidget {
-  const _ApiKeyCard({
-    required this.apiKey,
-    required this.onSave,
-  });
+  const _ApiKeyCard({required this.apiKey, required this.onSave});
 
   final String apiKey;
   final ValueChanged<String> onSave;
@@ -389,11 +386,14 @@ class _ApiKeyCardState extends State<_ApiKeyCard> {
       _testing = false;
       _testPassed = res.isOk;
       _testStatus = res.isOk
-          ? s.pick('Ufunguo unafanya kazi kikamilifu! (OK)',
-              'API Key is active and working! (OK)')
+          ? s.pick(
+              'Ufunguo unafanya kazi kikamilifu! (OK)',
+              'API Key is active and working! (OK)',
+            )
           : s.pick(
               'Hitilafu ya ufunguo: ${res.errorCode ?? 'Haijaunganishwa'}. Weka ufunguo kutoka aistudio.google.com',
-              'Key error: ${res.errorCode ?? 'Failed'}. Check key on aistudio.google.com');
+              'Key error: ${res.errorCode ?? 'Failed'}. Check key on aistudio.google.com',
+            );
     });
   }
 

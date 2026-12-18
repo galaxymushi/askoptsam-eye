@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 import '../models.dart';
+import '../utils/validators.dart';
 
 class AuthException implements Exception {
   const AuthException(this.code);
@@ -29,6 +30,11 @@ abstract class AuthService {
   Future<void> changePassword(String currentPassword, String newPassword);
   Future<void> updateName(String name);
   Future<void> signOut();
+
+  /// Permanently deletes the signed-in account. Google Play requires this to
+  /// be reachable inside the app for any app with accounts, and the caller is
+  /// responsible for wiping the account's local data first.
+  Future<void> deleteAccount({String? password});
 }
 
 Future<AuthService> createAuthService() async {
@@ -122,6 +128,7 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<AppUser> signIn(String email, String password) async {
+    if (!isValidEmail(email)) throw const AuthException('invalid-email');
     await _ensureLoaded();
     final key = email.trim().toLowerCase();
     final record = _accounts[key];
@@ -136,6 +143,10 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<AppUser> signUp(String name, String email, String password) async {
+    if (!isValidEmail(email)) throw const AuthException('invalid-email');
+    if (!isStrongPassword(password)) {
+      throw const AuthException('weak-password');
+    }
     await _ensureLoaded();
     final key = email.trim().toLowerCase();
     if (_accounts.containsKey(key)) throw const AuthException('email-in-use');
@@ -152,6 +163,7 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<void> sendReset(String email) async {
+    if (!isValidEmail(email)) throw const AuthException('invalid-email');
     await _ensureLoaded();
     if (!_accounts.containsKey(email.trim().toLowerCase())) {
       throw const AuthException('user-not-found');
@@ -160,6 +172,9 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<void> resetLocalPassword(String email, String newPassword) async {
+    if (!isStrongPassword(newPassword)) {
+      throw const AuthException('weak-password');
+    }
     await _ensureLoaded();
     final key = email.trim().toLowerCase();
     final record = _accounts[key];
@@ -177,6 +192,9 @@ class LocalAuthService implements AuthService {
     String currentPassword,
     String newPassword,
   ) async {
+    if (!isStrongPassword(newPassword)) {
+      throw const AuthException('weak-password');
+    }
     await _ensureLoaded();
     final user = _user;
     if (user == null) throw const AuthException('user-not-found');
@@ -208,6 +226,16 @@ class LocalAuthService implements AuthService {
     _user = null;
     await _persist();
   }
+
+  @override
+  Future<void> deleteAccount({String? password}) async {
+    await _ensureLoaded();
+    final user = _user;
+    if (user == null) return;
+    _accounts.remove(user.email);
+    _user = null;
+    await _persist();
+  }
 }
 
 /// Firebase Authentication service storing only accounts, usernames
@@ -215,7 +243,7 @@ class LocalAuthService implements AuthService {
 /// instant offline access.
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService({LocalAuthService? fallback})
-      : _fallback = fallback ?? LocalAuthService();
+    : _fallback = fallback ?? LocalAuthService();
 
   final fb.FirebaseAuth _auth = fb.FirebaseAuth.instance;
   final LocalAuthService _fallback;
@@ -242,6 +270,7 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<AppUser> signIn(String email, String password) async {
+    if (!isValidEmail(email)) throw const AuthException('invalid-email');
     try {
       final cred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
@@ -272,6 +301,10 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<AppUser> signUp(String name, String email, String password) async {
+    if (!isValidEmail(email)) throw const AuthException('invalid-email');
+    if (!isStrongPassword(password)) {
+      throw const AuthException('weak-password');
+    }
     try {
       final cred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
@@ -300,6 +333,7 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<void> sendReset(String email) async {
+    if (!isValidEmail(email)) throw const AuthException('invalid-email');
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
     } on fb.FirebaseAuthException catch (e) {
@@ -316,6 +350,9 @@ class FirebaseAuthService implements AuthService {
     String currentPassword,
     String newPassword,
   ) async {
+    if (!isStrongPassword(newPassword)) {
+      throw const AuthException('weak-password');
+    }
     final user = _auth.currentUser;
     if (user == null || user.email == null) {
       await _fallback.changePassword(currentPassword, newPassword);
@@ -354,10 +391,10 @@ class FirebaseAuthService implements AuthService {
 
   Future<void> _saveProfile(String uid, String name) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(uid).set(
-        {'name': name, 'updatedAt': DateTime.now().toIso8601String()},
-        SetOptions(merge: true),
-      );
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'name': name,
+        'updatedAt': DateTime.now().toIso8601String(),
+      }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('Profile cloud sync skipped: $e');
     }
@@ -370,5 +407,46 @@ class FirebaseAuthService implements AuthService {
     try {
       await _auth.signOut();
     } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccount({String? password}) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      await _fallback.deleteAccount();
+      _user = null;
+      return;
+    }
+    try {
+      // Firebase requires a fresh sign-in before deletion; ask for the
+      // password rather than silently failing on older sessions.
+      if (password != null && password.isNotEmpty) {
+        final cred = fb.EmailAuthProvider.credential(
+          email: email,
+          password: password,
+        );
+        await user.reauthenticateWithCredential(cred);
+      }
+      try {
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .delete();
+      } catch (error) {
+        debugPrint('Cloud profile delete skipped: $error');
+      }
+      await user.delete();
+      await _fallback.deleteAccount();
+      _user = null;
+    } on fb.FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        throw const AuthException('requires-recent-login');
+      }
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        throw const AuthException('wrong-password');
+      }
+      throw AuthException(e.code);
+    }
   }
 }

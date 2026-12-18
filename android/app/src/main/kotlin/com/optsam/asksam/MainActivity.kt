@@ -8,7 +8,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -73,10 +72,6 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     openIgnoreBatteryOptimizations()
                     result.success(true)
                 }
-                "requestOverlayPermission" -> {
-                    openOverlayPermissionSettings()
-                    result.success(true)
-                }
                 "openVoiceAssistantSettings" -> {
                     openAssistantSettings()
                     result.success(true)
@@ -101,11 +96,6 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun hasOverlayPermission(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
-        return Settings.canDrawOverlays(this)
-    }
-
     private fun isIgnoringBatteryOptimizations(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
         val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
@@ -116,7 +106,6 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         return mapOf(
             "mic" to hasMicPermission(),
             "notifications" to hasNotificationPermission(),
-            "overlay" to hasOverlayPermission(),
             "battery" to isIgnoringBatteryOptimizations(),
             "serviceRunning" to HandsFreeWakeService.isRunning
         )
@@ -149,33 +138,15 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         }
     }
 
+    /// Opens the system battery-optimisation list. We intentionally do NOT use
+    /// ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: that needs the restricted
+    /// REQUEST_IGNORE_BATTERY_OPTIMIZATIONS permission, which Play only allows
+    /// for a very narrow set of core use cases. The settings list lets the user
+    /// exempt AskOptSam themselves, with no special permission declared.
     private fun openIgnoreBatteryOptimizations() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
-                if (!isIgnoringBatteryOptimizations()) {
-                    val intent = Intent(
-                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Uri.parse("package:$packageName")
-                    )
-                    startActivity(intent)
-                }
-            } catch (_: Throwable) {
-                try {
-                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                } catch (_: Throwable) {
-                }
-            }
-        }
-    }
-
-    private fun openOverlayPermissionSettings() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
-                )
-                startActivity(intent)
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             } catch (_: Throwable) {
             }
         }

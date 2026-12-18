@@ -66,33 +66,48 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('detects Eye / aEye / AskOptSam wake phrases and rejects false triggers', () {
-    expect(VoiceConciergeService.isWakePhrase('Eye'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('aEye'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('Hey Eye'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('Hey aEye'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('AskOptSam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('Hey AskOptSam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('hey ask optsam nisaidie'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('ask of sam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('ask option'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('asko sam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('hey sam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('Habari AskOptSam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('habari yako askoptsam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('askop sam'), isTrue);
-    expect(VoiceConciergeService.isWakePhrase('ayi'), isTrue);
-    // Must NEVER false-trigger on normal Swahili words or background talk
-    expect(VoiceConciergeService.isWakePhrase('habari za asubuhi'), isFalse);
-    expect(VoiceConciergeService.isWakePhrase('habari samahani kaka'), isFalse);
-    expect(VoiceConciergeService.isWakePhrase('samaki ni watamu sana'), isFalse);
-    expect(
-      VoiceConciergeService.isWakePhrase(
-        'jana nilienda sokoni kununua matunda mengi sana na kurudi nyumbani',
-      ),
-      isFalse,
-    );
-  });
+  test(
+    'detects Eye / aEye / AskOptSam wake phrases and rejects false triggers',
+    () {
+      expect(VoiceConciergeService.isWakePhrase('Eye'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('aEye'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('Hey Eye'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('Hey aEye'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('AskOptSam'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('Hey AskOptSam'), isTrue);
+      expect(
+        VoiceConciergeService.isWakePhrase('hey ask optsam nisaidie'),
+        isTrue,
+      );
+      expect(VoiceConciergeService.isWakePhrase('ask of sam'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('ask option'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('asko sam'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('hey sam'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('Habari AskOptSam'), isTrue);
+      expect(
+        VoiceConciergeService.isWakePhrase('habari yako askoptsam'),
+        isTrue,
+      );
+      expect(VoiceConciergeService.isWakePhrase('askop sam'), isTrue);
+      expect(VoiceConciergeService.isWakePhrase('ayi'), isTrue);
+      // Must NEVER false-trigger on normal Swahili words or background talk
+      expect(VoiceConciergeService.isWakePhrase('habari za asubuhi'), isFalse);
+      expect(
+        VoiceConciergeService.isWakePhrase('habari samahani kaka'),
+        isFalse,
+      );
+      expect(
+        VoiceConciergeService.isWakePhrase('samaki ni watamu sana'),
+        isFalse,
+      );
+      expect(
+        VoiceConciergeService.isWakePhrase(
+          'jana nilienda sokoni kununua matunda mengi sana na kurudi nyumbani',
+        ),
+        isFalse,
+      );
+    },
+  );
 
   test('strips wake prefix when command is spoken in one sentence', () {
     expect(
@@ -182,31 +197,46 @@ void main() {
     );
   });
 
-  test('VoiceConciergeService routes spoken commands to ConciergeNavigator', () async {
-    final nav = _FakeNavigator();
-    final service = VoiceConciergeService.instance;
-    await service.init(nav);
+  test(
+    'VoiceConciergeService routes spoken commands to ConciergeNavigator',
+    () async {
+      final nav = _FakeNavigator();
+      final service = VoiceConciergeService.instance;
+      await service.init(nav);
 
-    await service.handleSpokenCommand('aEye');
-    expect(nav.eyeNavigateCalls, 1);
-    expect(nav.lastTargetObject, isNull);
+      await service.handleSpokenCommand('aEye');
+      expect(nav.eyeNavigateCalls, 1);
+      expect(nav.lastTargetObject, isNull);
 
-    await service.handleSpokenCommand('Tafuta mlango');
-    expect(nav.eyeNavigateCalls, 2);
-    expect(nav.lastTargetObject, 'mlango');
+      await service.handleSpokenCommand('Tafuta mlango');
+      expect(nav.eyeNavigateCalls, 2);
+      expect(nav.lastTargetObject, 'mlango');
 
-    await service.handleSpokenCommand('Soma maandishi');
-    expect(nav.eyeReadCalls, 1);
+      await service.handleSpokenCommand('Soma maandishi');
+      expect(nav.eyeReadCalls, 1);
 
-    await service.handleSpokenCommand('Dalili za mtoto wa jicho ni zipi?');
-    expect(nav.askedQuestions, ['Dalili za mtoto wa jicho ni zipi?']);
-  });
+      await service.handleSpokenCommand('Dalili za mtoto wa jicho ni zipi?');
+      expect(nav.askedQuestions, ['Dalili za mtoto wa jicho ni zipi?']);
+    },
+  );
 
-  test('GeminiService.indicatesLowLight detects darkness in Swahili and English', () {
-    expect(GeminiService.indicatesLowLight('Kuna giza sana chumbani.'), isTrue);
-    expect(GeminiService.indicatesLowLight('The room is too dark to see.'), isTrue);
-    expect(GeminiService.indicatesLowLight('Njia mbele yako iko wazi.'), isFalse);
-  });
+  test(
+    'GeminiService.indicatesLowLight detects darkness in Swahili and English',
+    () {
+      expect(
+        GeminiService.indicatesLowLight('Kuna giza sana chumbani.'),
+        isTrue,
+      );
+      expect(
+        GeminiService.indicatesLowLight('The room is too dark to see.'),
+        isTrue,
+      );
+      expect(
+        GeminiService.indicatesLowLight('Njia mbele yako iko wazi.'),
+        isFalse,
+      );
+    },
+  );
 
   test('extractActionFromReply parses and strips [ACTION:...] tags', () {
     final nav = VoiceConciergeService.extractActionFromReply(
@@ -229,13 +259,28 @@ void main() {
   });
 
   test('parseEyeVoiceCommand handles hands-free blind commands', () {
-    expect(parseEyeVoiceCommand('washa tochi').type, EyeVoiceIntentType.torchOn);
-    expect(parseEyeVoiceCommand('zima tochi').type, EyeVoiceIntentType.torchOff);
+    expect(
+      parseEyeVoiceCommand('washa tochi').type,
+      EyeVoiceIntentType.torchOn,
+    );
+    expect(
+      parseEyeVoiceCommand('zima tochi').type,
+      EyeVoiceIntentType.torchOff,
+    );
     expect(parseEyeVoiceCommand('ongeza kasi').type, EyeVoiceIntentType.faster);
-    expect(parseEyeVoiceCommand('punguza kasi').type, EyeVoiceIntentType.slower);
-    expect(parseEyeVoiceCommand('elezea tena').type, EyeVoiceIntentType.describe);
+    expect(
+      parseEyeVoiceCommand('punguza kasi').type,
+      EyeVoiceIntentType.slower,
+    );
+    expect(
+      parseEyeVoiceCommand('elezea tena').type,
+      EyeVoiceIntentType.describe,
+    );
     expect(parseEyeVoiceCommand('rudia').type, EyeVoiceIntentType.repeat);
-    expect(parseEyeVoiceCommand('rudi nyumbani').type, EyeVoiceIntentType.goHome);
+    expect(
+      parseEyeVoiceCommand('rudi nyumbani').type,
+      EyeVoiceIntentType.goHome,
+    );
     final find = parseEyeVoiceCommand('tafuta ufunguo');
     expect(find.type, EyeVoiceIntentType.findObject);
     expect(find.argument, 'ufunguo');

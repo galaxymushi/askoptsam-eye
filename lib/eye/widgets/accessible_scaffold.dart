@@ -86,7 +86,8 @@ class EyeScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final canPop = showBack ?? Navigator.of(context).canPop();
     return Scaffold(
-      appBar: appBar ??
+      appBar:
+          appBar ??
           AskAppBar(
             title: title,
             actions: actions,

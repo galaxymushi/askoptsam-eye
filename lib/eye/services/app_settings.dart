@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,19 +10,11 @@ class AppSettings extends ChangeNotifier {
 
   static final AppSettings instance = AppSettings._();
 
-  static const String _envApiKey = String.fromEnvironment('GEMINI_API_KEY');
-  // Active Gemini key (supports gemini-3.5-flash-lite, gemini-3.8-flash & gemini-3.8-flash-lite-tts)
-  static const String _encodedOriginalKey =
-      'QVEuQWI4Uk42SjkyQWI5ekxkZEtIWEdfYVlzaENLR0xrX3FaSjd3NVRoUGlpVmJTWUpxV1E=';
-  static const String _encodedSecondaryKey =
-      'QVEuQWI4Uk42SjkyQWI5ekxkZEtIWEdfYVlzaENLR0xrX3FaSjd3NVRoUGlpVmJTWUpxV1E=';
-
-  static String get builtInApiKey => _envApiKey.isNotEmpty
-      ? _envApiKey
-      : utf8.decode(base64Decode(_encodedOriginalKey));
-
-  static String get secondaryApiKey =>
-      utf8.decode(base64Decode(_encodedSecondaryKey));
+  // The app ships no AI key and reads none from the build: every AI call goes
+  // to the hosted AskOptSam brain (lib/services/hosted_brain.dart), whose key
+  // lives in the website's server environment. A user may still paste their
+  // own Gemini key in Settings; it is kept in the device keystore, never in
+  // the app.
 
   static const String firebaseApiKey =
       'AIzaSyAqo0EzZdzY4loA3-HTyer7XFcXUfRbXQk';
@@ -38,11 +28,22 @@ class AppSettings extends ChangeNotifier {
   static const _onboardedKey = 'onboarded';
   static const _autoSpeakKey = 'auto_speak';
   static const _geminiVoiceKey = 'gemini_voice';
+  static const _temperatureKey = 'ai_temperature';
+  static const _memoryEnabledKey = 'ai_memory_enabled';
+  static const _responseStyleKey = 'ai_response_style';
+
+  /// Personalization presets: how the chat AI should answer. Each preset
+  /// also sets the generation temperature.
+  static const responseStyles = <String, double>{
+    'brief': 0.3,
+    'balanced': 0.4,
+    'detailed': 0.65,
+  };
 
   final FlutterSecureStorage _secure = const FlutterSecureStorage();
   SharedPreferences? _prefs;
 
-  String _apiKey = builtInApiKey;
+  String _apiKey = '';
   String _model = 'gemini-3.5-flash-lite';
   double _speechRate = 0.5;
   double _textScale = 1.0;
@@ -51,17 +52,16 @@ class AppSettings extends ChangeNotifier {
   bool _hasOnboarded = false;
   bool _autoSpeak = true;
   String _geminiVoice = 'Charon';
+  double _temperature = 0.4;
+  String _responseStyle = 'balanced';
+  bool _memoryEnabled = true;
 
   static bool _isKnownDeadKey(String key) {
     final k = key.trim();
-    return k.isEmpty ||
-        k.startsWith('AQ.Ab8RN6Kkg') ||
-        k.startsWith('AQ.Ab8RN6I3') ||
-        k == firebaseApiKey;
+    return k.isEmpty || k == firebaseApiKey;
   }
 
-  String get apiKey =>
-      !_isKnownDeadKey(_apiKey) ? _apiKey.trim() : builtInApiKey;
+  String get apiKey => _isKnownDeadKey(_apiKey) ? '' : _apiKey.trim();
   String get model => _model;
   double get speechRate => _speechRate;
   double get textScale => _textScale;
@@ -71,9 +71,19 @@ class AppSettings extends ChangeNotifier {
   bool get hasOnboarded => _hasOnboarded;
   bool get autoSpeak => _autoSpeak;
   String get geminiVoice => _geminiVoice;
+
+  /// Chat AI response style: low = precise, high = creative.
+  double get temperature => _temperature;
+
+  /// Personalization preset chosen by the user in the chat AI settings:
+  /// 'brief' | 'balanced' | 'detailed'. Drives both the temperature and
+  /// the reply-style instruction sent to the model.
+  String get responseStyle => _responseStyle;
+
+  /// Whether the AI may remember facts from past chats and reuse them in
+  /// new conversations. User-controlled from the chat AI settings.
+  bool get memoryEnabled => _memoryEnabled;
   bool get isConfigured => apiKey.isNotEmpty;
-  bool get usingBuiltInKey =>
-      apiKey == builtInApiKey && builtInApiKey.isNotEmpty;
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -81,12 +91,13 @@ class AppSettings extends ChangeNotifier {
       final stored = await _secure.read(key: _apiKeyStore);
       _apiKey = (stored != null && !_isKnownDeadKey(stored))
           ? stored.trim()
-          : builtInApiKey;
+          : '';
     } catch (_) {
-      _apiKey = builtInApiKey;
+      _apiKey = '';
     }
     final savedModel = _prefs!.getString(_modelKey);
-    _model = (savedModel == null ||
+    _model =
+        (savedModel == null ||
             savedModel == 'gemini-2.5-flash' ||
             savedModel == 'gemini-3.8-flash')
         ? 'gemini-3.5-flash-lite'
@@ -106,12 +117,30 @@ class AppSettings extends ChangeNotifier {
     _hasOnboarded = _prefs!.getBool(_onboardedKey) ?? false;
     _autoSpeak = _prefs!.getBool(_autoSpeakKey) ?? true;
     _geminiVoice = _prefs!.getString(_geminiVoiceKey) ?? _geminiVoice;
+    _temperature = (_prefs!.getDouble(_temperatureKey) ?? _temperature).clamp(
+      0.0,
+      1.0,
+    );
+    final savedStyle = _prefs!.getString(_responseStyleKey);
+    if (savedStyle != null && responseStyles.containsKey(savedStyle)) {
+      _responseStyle = savedStyle;
+      _temperature = responseStyles[savedStyle]!;
+    } else if (savedStyle == null && _prefs!.containsKey(_temperatureKey)) {
+      // Migrate the old Precise/Balanced/Creative slider position.
+      _responseStyle = _temperature <= 0.3
+          ? 'brief'
+          : _temperature >= 0.6
+          ? 'detailed'
+          : 'balanced';
+      _temperature = responseStyles[_responseStyle]!;
+    }
+    _memoryEnabled = _prefs!.getBool(_memoryEnabledKey) ?? true;
     notifyListeners();
   }
 
   Future<void> setApiKey(String value) async {
     final trimmed = value.trim();
-    _apiKey = trimmed.isNotEmpty ? trimmed : builtInApiKey;
+    _apiKey = trimmed;
     try {
       await _secure.write(key: _apiKeyStore, value: _apiKey);
     } catch (_) {
@@ -159,6 +188,27 @@ class AppSettings extends ChangeNotifier {
   Future<void> setGeminiVoice(String value) async {
     _geminiVoice = value;
     await _prefs?.setString(_geminiVoiceKey, value);
+    notifyListeners();
+  }
+
+  Future<void> setTemperature(double value) async {
+    _temperature = value.clamp(0.0, 1.0);
+    await _prefs?.setDouble(_temperatureKey, _temperature);
+    notifyListeners();
+  }
+
+  Future<void> setResponseStyle(String value) async {
+    if (!responseStyles.containsKey(value)) return;
+    _responseStyle = value;
+    _temperature = responseStyles[value]!;
+    await _prefs?.setString(_responseStyleKey, value);
+    await _prefs?.setDouble(_temperatureKey, _temperature);
+    notifyListeners();
+  }
+
+  Future<void> setMemoryEnabled(bool value) async {
+    _memoryEnabled = value;
+    await _prefs?.setBool(_memoryEnabledKey, value);
     notifyListeners();
   }
 

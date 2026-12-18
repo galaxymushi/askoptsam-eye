@@ -32,8 +32,9 @@ void main() {
     await AppSettings.instance.load();
   });
 
-  testWidgets('the stop-speaking bar never covers the last list item',
-      (tester) async {
+  testWidgets('the stop-speaking bar never covers the last list item', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 760);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -63,8 +64,9 @@ void main() {
     );
   });
 
-  testWidgets('the stop-speaking bar is visually separated from the content',
-      (tester) async {
+  testWidgets('the stop-speaking bar is visually separated from the content', (
+    tester,
+  ) async {
     await tester.pumpWidget(_withBar(textScale: 1.0));
     await tester.pump();
 
@@ -79,8 +81,9 @@ void main() {
     expect(decoration.boxShadow, isNotEmpty);
   });
 
-  testWidgets('the stop-speaking bar grows with the 3.0x text scale',
-      (tester) async {
+  testWidgets('the stop-speaking bar grows with the 3.0x text scale', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 760);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -91,9 +94,6 @@ void main() {
     // No overflow, and the button itself gets taller than its 60px floor so
     // the wrapped label stays readable instead of being clipped.
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getRect(find.byType(OutlinedButton)).height,
-      greaterThan(60),
-    );
+    expect(tester.getRect(find.byType(OutlinedButton)).height, greaterThan(60));
   });
 }

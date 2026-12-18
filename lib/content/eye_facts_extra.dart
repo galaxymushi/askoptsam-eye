@@ -1,4 +1,4 @@
-﻿// The Maktaba Mpya: thirty more eye-health facts, written to be understood
+// The Maktaba Mpya: thirty more eye-health facts, written to be understood
 // without a doctor. Each one names what the condition is, what the reader must
 // do, and when to stop reading and go to a clinic. Every fact has a real,
 // freely licensed photograph in fact_photos.dart.
@@ -51,7 +51,8 @@ class EyeFactsExtra {
       whenToSeeDoctorSw: 'Nenda kwa daktari wa macho kama mtoto anasogeza kitu karibu na uso, anafumba jicho moja, au mmoja wa wazazi alikuwa na amblyopia.',
       whenToSeeDoctorEn: 'See an eye doctor if a child holds things very close, closes one eye, or a parent had amblyopia.',
       tipSw: 'Kiraka hufanya kazi bora kabla ya miaka 7; usisubiri mtoto achelewe shule.',
-      tipEn: 'Patching works best before age 7; do not wait until school starts.',
+      tipEn:
+          'Patching works best before age 7; do not wait until school starts.',
     ),
     EyeFact(
       id: 'strabismus',
@@ -161,7 +162,8 @@ class EyeFactsExtra {
       whenToSeeDoctorSw: 'Nenda mara moja kama mistari imepinda, kuna doa jeusi la kati, au maono yamepungua ghafla, kwa sababu aina nyevu ina tiba ya haraka.',
       whenToSeeDoctorEn: 'Go immediately if lines bend, a dark central spot appears, or vision drops suddenly, because wet degeneration has urgent treatment.',
       tipSw: 'Kipimo cha grid ya Amsler dakika moja kwa wiki kinaweza kuokoa maono yako ya kati.',
-      tipEn: 'One minute a week with an Amsler grid can save your central vision.',
+      tipEn:
+          'One minute a week with an Amsler grid can save your central vision.',
     ),
     EyeFact(
       id: 'retinitis-pigmentosa',
@@ -292,7 +294,8 @@ class EyeFactsExtra {
       ],
       whenToSeeDoctorSw: 'Nenda kwa daktari kama donge halipungui baada ya wiki, kope lote linavimba, jicho linakosa kufunguka, au una homa.',
       whenToSeeDoctorEn: 'See a doctor if the lump does not shrink after a week, the whole lid swells, the eye will not open, or you have fever.',
-      tipSw: 'Kamwe usikandamize kipuko cha kope; compress tu na usafi ni salama.',
+      tipSw:
+          'Kamwe usikandamize kipuko cha kope; compress tu na usafi ni salama.',
       tipEn: 'Never squeeze a stye; warmth and cleanliness are the safe route.',
     ),
     EyeFact(

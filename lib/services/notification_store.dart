@@ -33,30 +33,30 @@ class AppNotice {
   final String? prompt;
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'kind': kind.name,
-        'title': title,
-        'body': body,
-        'createdAt': createdAt.toIso8601String(),
-        'read': read,
-        if (actionUrl != null && actionUrl!.isNotEmpty) 'actionUrl': actionUrl,
-        if (prompt != null && prompt!.isNotEmpty) 'prompt': prompt,
-      };
+    'id': id,
+    'kind': kind.name,
+    'title': title,
+    'body': body,
+    'createdAt': createdAt.toIso8601String(),
+    'read': read,
+    if (actionUrl != null && actionUrl!.isNotEmpty) 'actionUrl': actionUrl,
+    if (prompt != null && prompt!.isNotEmpty) 'prompt': prompt,
+  };
 
   static AppNotice fromMap(Map<String, dynamic> map) => AppNotice(
-        id: map['id'] as String,
-        kind: NoticeKind.values.firstWhere(
-          (k) => k.name == map['kind'],
-          orElse: () => NoticeKind.update,
-        ),
-        title: map['title'] as String? ?? '',
-        body: map['body'] as String? ?? '',
-        createdAt: DateTime.tryParse(map['createdAt'] as String? ?? '') ??
-            DateTime.now(),
-        read: map['read'] as bool? ?? false,
-        actionUrl: map['actionUrl'] as String?,
-        prompt: map['prompt'] as String?,
-      );
+    id: map['id'] as String,
+    kind: NoticeKind.values.firstWhere(
+      (k) => k.name == map['kind'],
+      orElse: () => NoticeKind.update,
+    ),
+    title: map['title'] as String? ?? '',
+    body: map['body'] as String? ?? '',
+    createdAt:
+        DateTime.tryParse(map['createdAt'] as String? ?? '') ?? DateTime.now(),
+    read: map['read'] as bool? ?? false,
+    actionUrl: map['actionUrl'] as String?,
+    prompt: map['prompt'] as String?,
+  );
 }
 
 /// The in-app notification feed. It lives next to the chats on the device so

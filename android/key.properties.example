@@ -1,0 +1,15 @@
+# Copy this file to android/key.properties and fill in your upload keystore.
+#
+#   keytool -genkeypair -v -keystore android/upload-keystore.jks \
+#     -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# key.properties and every *.jks are git-ignored (see android/.gitignore).
+# Back the keystore and this password up somewhere safe: without them you
+# cannot sign an update (with Play App Signing the upload key can be reset,
+# but it is a support ticket, not a click).
+#
+# storeFile is resolved relative to android/app/, so ../ points at android/.
+storeFile=../upload-keystore.jks
+storePassword=CHANGE_ME
+keyAlias=upload
+keyPassword=CHANGE_ME

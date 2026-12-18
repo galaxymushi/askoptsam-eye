@@ -38,15 +38,15 @@ class AskAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: !canPop
           ? null
           : customLeading
-              ? Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 0, 8),
-                  child: leading,
-                )
-              : IconButton(
-                  tooltip: backTooltip,
-                  icon: const Icon(Icons.chevron_left_rounded, size: 30),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 0, 8),
+              child: leading,
+            )
+          : IconButton(
+              tooltip: backTooltip,
+              icon: const Icon(Icons.chevron_left_rounded, size: 30),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
       title: title == null ? null : Text(title!),
       actions: actions,
     );

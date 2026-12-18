@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../config.dart';
 import '../l10n.dart';
 import '../services/update_service.dart';
 import '../theme.dart';
@@ -96,8 +97,9 @@ class _AboutScreenState extends State<AboutScreen> {
                 'AskOptSam',
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: AppType.display,
                   fontSize: 32,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
                 ),
               ),
@@ -131,32 +133,33 @@ class _AboutScreenState extends State<AboutScreen> {
                 imageAsset: 'assets/images/founders/jm_emanueli.jpg',
               ),
               const SizedBox(height: 24),
-              if (_update != null) ...[
-                if (_downloaded)
+              if (AppConfig.selfUpdateEnabled) ...[
+                if (_update != null) ...[
+                  if (_downloaded)
+                    OutlinePillButton(
+                      label: t.get('updateDownloadedShort'),
+                      height: 48,
+                      icon: Icons.check_circle_outline_rounded,
+                      onPressed: null,
+                    )
+                  else
+                    PrimaryButton(
+                      label: '${t.get('downloadUpdate')} (${_update!.version})',
+                      height: 50,
+                      onPressed: _downloadUpdate,
+                    ),
+                  const SizedBox(height: 12),
+                ] else ...[
                   OutlinePillButton(
-                    label: t.get('updateDownloadedShort'),
+                    label: _checking
+                        ? t.get('checkingUpdates')
+                        : t.get('checkForUpdates'),
                     height: 48,
-                    icon: Icons.check_circle_outline_rounded,
-                    onPressed: null,
-                  )
-                else
-                  PrimaryButton(
-                    label:
-                        '${t.get('downloadUpdate')} (${_update!.version})',
-                    height: 50,
-                    onPressed: _downloadUpdate,
+                    icon: Icons.system_update_alt_rounded,
+                    onPressed: _checking ? null : _checkUpdates,
                   ),
-                const SizedBox(height: 12),
-              ] else ...[
-                OutlinePillButton(
-                  label: _checking
-                      ? t.get('checkingUpdates')
-                      : t.get('checkForUpdates'),
-                  height: 48,
-                  icon: Icons.system_update_alt_rounded,
-                  onPressed: _checking ? null : _checkUpdates,
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
+                ],
               ],
               Text(
                 '${t.get('version')} $_version',
@@ -206,8 +209,10 @@ class _PersonCard extends StatelessWidget {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 32,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -234,7 +239,7 @@ class _PersonCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         width: double.infinity,
                         height: 320,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           height: 200,
                           color: AppColors.primary,
                           alignment: Alignment.center,
@@ -332,7 +337,7 @@ class _PersonCard extends StatelessWidget {
                           width: 56,
                           height: 56,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
+                          errorBuilder: (_, _, _) => Container(
                             color: AppColors.primary,
                             alignment: Alignment.center,
                             child: Text(

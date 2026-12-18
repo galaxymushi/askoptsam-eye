@@ -11,9 +11,9 @@ Future<void> _pushSecondPage(WidgetTester tester, Widget child) async {
         builder: (context) => Scaffold(
           body: Center(
             child: ElevatedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => child),
-              ),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => child)),
               child: const Text('open'),
             ),
           ),
@@ -26,11 +26,15 @@ Future<void> _pushSecondPage(WidgetTester tester, Widget child) async {
 }
 
 void main() {
-  testWidgets('AskAppBar shows the shared back chevron and the title',
-      (tester) async {
+  testWidgets('AskAppBar shows the shared back chevron and the title', (
+    tester,
+  ) async {
     await _pushSecondPage(
       tester,
-      const Scaffold(appBar: AskAppBar(title: 'Maktaba'), body: SizedBox()),
+      const Scaffold(
+        appBar: AskAppBar(title: 'Maktaba'),
+        body: SizedBox(),
+      ),
     );
 
     expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
@@ -41,11 +45,15 @@ void main() {
     );
   });
 
-  testWidgets('AskAppBar draws no back button when it cannot pop',
-      (tester) async {
+  testWidgets('AskAppBar draws no back button when it cannot pop', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(appBar: AskAppBar(title: 'Nyumbani'), body: SizedBox()),
+        home: Scaffold(
+          appBar: AskAppBar(title: 'Nyumbani'),
+          body: SizedBox(),
+        ),
       ),
     );
 

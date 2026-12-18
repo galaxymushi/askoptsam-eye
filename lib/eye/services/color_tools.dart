@@ -21,15 +21,11 @@ class ColorReading {
 
   bool get isDark => ColorTools.luminance(r, g, b) < 0.18;
 
-  double get contrastWithWhite => ColorTools.contrastRatio(
-        ColorTools.luminance(r, g, b),
-        1.0,
-      );
+  double get contrastWithWhite =>
+      ColorTools.contrastRatio(ColorTools.luminance(r, g, b), 1.0);
 
-  double get contrastWithBlack => ColorTools.contrastRatio(
-        ColorTools.luminance(r, g, b),
-        0.0,
-      );
+  double get contrastWithBlack =>
+      ColorTools.contrastRatio(ColorTools.luminance(r, g, b), 0.0);
 
   bool get prefersWhiteText => contrastWithWhite >= contrastWithBlack;
 

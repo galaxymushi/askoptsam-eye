@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/strings.dart';
+import '../../services/hosted_vision.dart';
 import 'app_settings.dart';
 import 'camera_motion_tracker.dart';
 import 'gemini_http.dart';
@@ -95,16 +97,18 @@ class GeminiService {
     final memoryBlock = previousDescriptions.isEmpty
         ? ''
         : '\n\nPrevious snapshots (oldest to newest — compare progress, do not '
-            'repeat unchanged background, tell the user how far they moved or '
-            'how much closer obstacles are now):\n'
-            '${previousDescriptions.asMap().entries.map((e) => 'Frame ${e.key + 1}: ${e.value}').join('\n')}';
+              'repeat unchanged background, tell the user how far they moved or '
+              'how much closer obstacles are now):\n'
+              '${previousDescriptions.asMap().entries.map((e) => 'Frame ${e.key + 1}: ${e.value}').join('\n')}';
     final targetBlock = (targetObject == null || targetObject.trim().isEmpty)
         ? ''
         : '\n\nThe user is specifically looking for: "${targetObject.trim()}". '
-            'Prioritize locating it with clock direction and step distance.';
+              'Prioritize locating it with clock direction and step distance.';
 
     final motionState = CameraMotionTracker.instance.currentState;
-    final langStr = AppSettings.instance.language == AppLanguage.en ? 'en' : 'sw';
+    final langStr = AppSettings.instance.language == AppLanguage.en
+        ? 'en'
+        : 'sw';
     final motionBlock = motionState.isMoving
         ? '\n\n[Real-time Camera Sensor Telemetry: ${motionState.describe(lang: langStr)} | Direction: ${motionState.direction.name} | MotionSource: ${motionState.source.name}]'
         : '';
@@ -131,13 +135,12 @@ class GeminiService {
   static Future<AiResult> readText(
     Uint8List jpegBytes, {
     ValueChanged<String>? onPartialText,
-  }) =>
-      _vision(
-        readPrompt,
-        jpegBytes,
-        maxTokens: 1024,
-        onPartialText: onPartialText,
-      );
+  }) => _vision(
+    readPrompt,
+    jpegBytes,
+    maxTokens: 1024,
+    onPartialText: onPartialText,
+  );
 
   static Future<AiResult> askAboutImage(
     Uint8List jpegBytes,
@@ -145,7 +148,9 @@ class GeminiService {
     ValueChanged<String>? onPartialText,
   }) {
     final motionState = CameraMotionTracker.instance.currentState;
-    final langStr = AppSettings.instance.language == AppLanguage.en ? 'en' : 'sw';
+    final langStr = AppSettings.instance.language == AppLanguage.en
+        ? 'en'
+        : 'sw';
     final isCamQuery = isCameraMovementQuery(question);
 
     final motionTelemetry =
@@ -159,15 +164,15 @@ class GeminiService {
 
     final cameraInstruction = isCamQuery
         ? (langStr == 'en'
-            ? '\n\nNOTE: The user is specifically asking what happened with the camera. '
-                'State the directional camera change (e.g., "The camera has moved towards the left", '
-                '"The camera has moved towards the right", "The camera has tilted upward", or '
-                '"The camera has tilted downward") and whether movement within the field of view is detected, '
-                'supported strictly by the visual information and sensor telemetry.'
-            : '\n\nANGALIZO: Mtumiaji anauliza kile kinachotokea kwenye kamera au mwelekeo wake. '
-                'Eleza waziwazi mwelekeo wa kamera (kama vile "Kamera imegeukia upande wa kushoto", '
-                '"Kamera imegeukia upande wa kulia", "Kamera imeinuliwa juu", au '
-                '"Kamera imeelekezwa chini") na iwapo kuna mwendo unaoonekana ndani ya uwanja wa maono.')
+              ? '\n\nNOTE: The user is specifically asking what happened with the camera. '
+                    'State the directional camera change (e.g., "The camera has moved towards the left", '
+                    '"The camera has moved towards the right", "The camera has tilted upward", or '
+                    '"The camera has tilted downward") and whether movement within the field of view is detected, '
+                    'supported strictly by the visual information and sensor telemetry.'
+              : '\n\nANGALIZO: Mtumiaji anauliza kile kinachotokea kwenye kamera au mwelekeo wake. '
+                    'Eleza waziwazi mwelekeo wa kamera (kama vile "Kamera imegeukia upande wa kushoto", '
+                    '"Kamera imegeukia upande wa kulia", "Kamera imeinuliwa juu", au '
+                    '"Kamera imeelekezwa chini") na iwapo kuna mwendo unaoonekana ndani ya uwanja wa maono.')
         : '';
 
     return _vision(
@@ -186,7 +191,14 @@ class GeminiService {
   }) async {
     final settings = AppSettings.instance;
     if (!settings.isConfigured) {
-      return const AiResult.fail('no_key');
+      // No key on the phone: try the hosted image endpoint (if the website
+      // has one). When it does not, keep the honest "not switched on" message.
+      final hosted = await _hostedVision(
+        prompt,
+        jpegBytes,
+        onPartialText: onPartialText,
+      );
+      return hosted ?? const AiResult.fail('no_key');
     }
     return _generate(
       settings.apiKey,
@@ -203,6 +215,31 @@ class GeminiService {
       maxTokens: maxTokens,
       onPartialText: onPartialText,
     );
+  }
+
+  static Future<AiResult?> _hostedVision(
+    String prompt,
+    Uint8List jpegBytes, {
+    ValueChanged<String>? onPartialText,
+  }) async {
+    try {
+      final text = await HostedVision.instance.describe(
+        jpegBytes: jpegBytes,
+        question: prompt,
+        lang: AppSettings.instance.language == AppLanguage.en ? 'en' : 'sw',
+      );
+      onPartialText?.call(text);
+      return AiResult.ok(text);
+    } on HostedVisionException catch (error) {
+      return switch (error.kind) {
+        'auth' => const AiResult.fail('auth'),
+        'rate' => const AiResult.fail('quota'),
+        'offline' => const AiResult.fail('network'),
+        'server' => const AiResult.fail('server'),
+        // No image pipeline on the server: keep the clear no-key message.
+        _ => null,
+      };
+    }
   }
 
   static Future<AiResult> testKey(String apiKey, String model) async {
@@ -233,10 +270,7 @@ class GeminiService {
 
     // Fallback to built-in key / fallback models if needed
     for (final fallbackModel in models) {
-      for (final candidateKey in <String>{
-        apiKey,
-        AppSettings.builtInApiKey,
-      }) {
+      for (final candidateKey in <String>{apiKey}) {
         if (candidateKey.trim().isEmpty) continue;
         if (candidateKey == apiKey && fallbackModel == model) continue;
         final res = await _generateSingle(
@@ -268,10 +302,7 @@ class GeminiService {
   }) async {
     final body = <String, dynamic>{
       'contents': [
-        {
-          'role': 'user',
-          'parts': parts,
-        },
+        {'role': 'user', 'parts': parts},
       ],
       'generationConfig': {
         'temperature': 0.2,
@@ -301,8 +332,9 @@ class GeminiService {
       var response = await _post(apiKey, model, body);
       if (response.statusCode == 400) {
         // Retry without thinkingConfig if the model rejects it.
-        (body['generationConfig'] as Map<String, dynamic>)
-            .remove('thinkingConfig');
+        (body['generationConfig'] as Map<String, dynamic>).remove(
+          'thinkingConfig',
+        );
         response = await _post(apiKey, model, body);
       }
       sw.stop();
@@ -318,8 +350,8 @@ class GeminiService {
           jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
       final text = _extractText(data);
       if (text == null || text.trim().isEmpty) {
-        final blockReason =
-            (data['promptFeedback'] as Map?)?['blockReason']?.toString();
+        final blockReason = (data['promptFeedback'] as Map?)?['blockReason']
+            ?.toString();
         if (blockReason != null) {
           return const AiResult.fail('blocked');
         }
@@ -383,8 +415,7 @@ class GeminiService {
           onPartialText(current);
           if (!prefetched &&
               current.length >= 22 &&
-               (RegExp(r'[.!?]\s').hasMatch(current) ||
-                current.length >= 40)) {
+              (RegExp(r'[.!?]\s').hasMatch(current) || current.length >= 40)) {
             prefetched = true;
             GeminiVoice.instance.prefetchFirstSentence(current);
           }

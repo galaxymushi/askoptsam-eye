@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/validators.dart';
 import '../widgets/ui.dart';
 import 'forgot_password_screen.dart';
 import 'privacy_screen.dart';
@@ -34,7 +35,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final t = L10nScope.of(context);
     final email = _email.text.trim();
     final password = _password.text;
-    if (!email.contains('@') || email.length < 5) {
+    if (!isValidEmail(email)) {
       setState(() => _error = t.get('errorInvalidEmail'));
       return;
     }
@@ -121,7 +122,8 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => ForgotPasswordScreen(initialEmail: _email.text),
+                  builder: (_) =>
+                      ForgotPasswordScreen(initialEmail: _email.text),
                 ),
               ),
               child: Text(
@@ -171,9 +173,9 @@ class _SignInScreenState extends State<SignInScreen> {
           const SizedBox(height: 12),
           Center(
             child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrivacyScreen()),
-              ),
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const PrivacyScreen())),
               child: Text(
                 t.language == 'sw'
                     ? 'Sera ya Faragha na Masharti ya Matumizi'

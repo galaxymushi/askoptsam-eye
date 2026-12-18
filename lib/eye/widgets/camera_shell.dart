@@ -10,7 +10,7 @@ class CameraShell extends StatefulWidget {
   const CameraShell({super.key, required this.builder});
 
   final Widget Function(BuildContext context, CameraController controller)
-      builder;
+  builder;
 
   @override
   State<CameraShell> createState() => _CameraShellState();
@@ -70,7 +70,8 @@ class _CameraShellState extends State<CameraShell> with WidgetsBindingObserver {
       });
     } on CameraException catch (error) {
       await controller?.dispose();
-      final denied = error.code.contains('AccessDenied') ||
+      final denied =
+          error.code.contains('AccessDenied') ||
           error.code == 'CameraAccessRestricted';
       if (!mounted) return;
       setState(() {

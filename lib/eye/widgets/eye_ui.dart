@@ -13,10 +13,12 @@ class RudiPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final theme = Theme.of(context);
-    final surface = theme.extension<EyeSurface>() ??
+    final surface =
+        theme.extension<EyeSurface>() ??
         const EyeSurface(onBlue: EyeColors.white, mutedOnBlue: EyeColors.ice);
     final background = surface.onBlue;
-    final foreground = theme.appBarTheme.backgroundColor ?? theme.colorScheme.primary;
+    final foreground =
+        theme.appBarTheme.backgroundColor ?? theme.colorScheme.primary;
     return Semantics(
       button: true,
       label: s.back,
@@ -172,7 +174,12 @@ class CameraHint extends StatelessWidget {
 
 /// White card with the thick blue border used for results.
 class ResultCard extends StatelessWidget {
-  const ResultCard({super.key, this.label, required this.child, this.live = false});
+  const ResultCard({
+    super.key,
+    this.label,
+    required this.child,
+    this.live = false,
+  });
 
   final String? label;
   final Widget child;
@@ -281,9 +288,7 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 28,
-              ),
+              style: theme.textTheme.headlineMedium?.copyWith(fontSize: 28),
             ),
           ),
         ],

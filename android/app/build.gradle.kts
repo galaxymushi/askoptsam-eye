@@ -50,8 +50,16 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 shrinks and obfuscates Java/Kotlin, including plugin code.
+            // For Play uploads, pair this with `flutter build appbundle
+            // --obfuscate --split-debug-info=build/symbols/play` so Dart is
+            // obfuscated too (see tool/build_play.ps1).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }

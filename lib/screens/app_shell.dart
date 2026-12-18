@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config.dart';
 import '../eye/services/speech_service.dart';
 import '../l10n.dart';
 import '../services/update_service.dart';
@@ -50,10 +51,7 @@ class AppShellState extends State<AppShell>
     if (!mounted) return;
     setTab(1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _eyeKey.currentState?.openCamera(
-        EyeCameraAction.soma,
-        autoStart: true,
-      );
+      _eyeKey.currentState?.openCamera(EyeCameraAction.soma, autoStart: true);
     });
   }
 
@@ -62,10 +60,7 @@ class AppShellState extends State<AppShell>
     if (!mounted) return;
     setTab(1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _eyeKey.currentState?.openCamera(
-        EyeCameraAction.uliza,
-        autoStart: true,
-      );
+      _eyeKey.currentState?.openCamera(EyeCameraAction.uliza, autoStart: true);
     });
   }
 
@@ -115,7 +110,9 @@ class AppShellState extends State<AppShell>
     SpeechService.instance.stop();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateService.instance.checkForUpdate();
+      if (AppConfig.selfUpdateEnabled) {
+        UpdateService.instance.checkForUpdate();
+      }
       VoiceConciergeService.instance.init(this);
     });
   }
@@ -176,10 +173,7 @@ class AppShellState extends State<AppShell>
                 onOpenEye: () => setTab(1),
               ),
               EyeAssistantScreen(key: _eyeKey),
-              LibraryScreen(
-                key: _libraryKey,
-                onStartChat: () => setTab(0),
-              ),
+              LibraryScreen(key: _libraryKey),
               const SettingsScreen(),
             ],
           ),
@@ -203,16 +197,12 @@ class AppShellState extends State<AppShell>
               if (release == null) return const SizedBox.shrink();
               return _PersistentUpdateBottomBar(
                 release: release,
-                onDownload: () =>
-                    UpdateService.instance.openDownload(release),
+                onDownload: () => UpdateService.instance.openDownload(release),
                 onDismiss: () => UpdateService.instance.dismissUpdate(),
               );
             },
           ),
-          AppBottomNav(
-            index: _index,
-            onSelect: setTab,
-          ),
+          AppBottomNav(index: _index, onSelect: setTab),
         ],
       ),
       backgroundColor: AppColors.page,
@@ -339,8 +329,10 @@ class _PersistentUpdateBottomBar extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF00C853),
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -500,21 +492,29 @@ class _VoiceConciergeOverlayState extends State<_VoiceConciergeOverlay>
                                 children: List.generate(15, (index) {
                                   final offset = (index - 7).abs() / 7.0;
                                   final activeHeight = isListening
-                                      ? (20 + (1.0 - offset) * 55 * (0.6 + 0.4 * pulse))
+                                      ? (20 +
+                                            (1.0 - offset) *
+                                                55 *
+                                                (0.6 + 0.4 * pulse))
                                       : (isSpeaking
-                                          ? (16 + (1.0 - offset) * 40 * (0.5 + 0.5 * (1 - pulse)))
-                                          : 12.0);
+                                            ? (16 +
+                                                  (1.0 - offset) *
+                                                      40 *
+                                                      (0.5 + 0.5 * (1 - pulse)))
+                                            : 12.0);
                                   return AnimatedContainer(
                                     duration: const Duration(milliseconds: 180),
-                                    margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 2.5,
+                                    ),
                                     width: 4.5,
                                     height: activeHeight,
                                     decoration: BoxDecoration(
                                       color: isListening
                                           ? const Color(0xFF69F0AE)
                                           : (isSpeaking
-                                              ? const Color(0xFF90CAF9)
-                                              : Colors.white38),
+                                                ? const Color(0xFF90CAF9)
+                                                : Colors.white38),
                                       borderRadius: BorderRadius.circular(999),
                                       boxShadow: isListening
                                           ? [
@@ -536,11 +536,11 @@ class _VoiceConciergeOverlayState extends State<_VoiceConciergeOverlay>
                         Text(
                           isSpeaking
                               ? (isSw
-                                  ? 'Gusa popote kukatisha na kuongea'
-                                  : 'Tap anywhere to interrupt and speak')
+                                    ? 'Gusa popote kukatisha na kuongea'
+                                    : 'Tap anywhere to interrupt and speak')
                               : (isSw
-                                  ? 'Inasikiliza sauti yako...'
-                                  : 'Listening to your voice...'),
+                                    ? 'Inasikiliza sauti yako...'
+                                    : 'Listening to your voice...'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white70,
@@ -562,8 +562,9 @@ class _VoiceConciergeOverlayState extends State<_VoiceConciergeOverlay>
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
+                    fontFamily: AppType.display,
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.35,
                   ),
                 ),
@@ -636,9 +637,7 @@ class _VoiceConciergeOverlayState extends State<_VoiceConciergeOverlay>
                   ),
                   icon: const Icon(Icons.question_answer_rounded, size: 26),
                   label: Text(
-                    isSw
-                        ? 'Uliza AskOptSam Swali'
-                        : 'Ask AskOptSam a Question',
+                    isSw ? 'Uliza AskOptSam Swali' : 'Ask AskOptSam a Question',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,

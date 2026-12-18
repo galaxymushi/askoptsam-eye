@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AskOptSam – Onboarding &amp; Notifications · spec v2 (fixed)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #111A33;
+    background: #EEF2F9;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* ---------- sheet ---------- */
+  .sheet {
+    width: 794px; height: 1123px;
+    padding: 34px 40px 30px;
+    background: #fff;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .sheet:last-child { page-break-after: auto; }
+  .sheet-hd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sheet-hd h2 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 0; color: #0B1229; }
+  .badge {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+    padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge.p0 { background: #FDE7E8; color: #A11F24; }
+  .badge.p1 { background: #FFF1D0; color: #6B4400; }
+  .badge.new { background: #E4EEFF; color: #0747C4; }
+  .badge.keep { background: #EDEFF4; color: #44506B; }
+  .sheet-sub { font-size: 12.5px; line-height: 1.5; color: #5A6680; margin: 7px 0 0; max-width: 620px; font-weight: 500; }
+
+  .cols { display: flex; gap: 24px; margin-top: 20px; align-items: flex-start; }
+  .phone-wrap {
+    width: 370.5px; height: 802px;
+    flex: none; position: relative;
+  }
+  .phone {
+    width: 390px; height: 844px;
+    transform: scale(.95); transform-origin: top left;
+    background: #fff;
+    border: 1px solid #DDE8FB;
+    border-radius: 40px;
+    overflow: hidden;
+    position: absolute; top: 0; left: 0;
+    box-shadow: 0 18px 36px rgba(11,18,41,.10), 0 2px 0 rgba(11,18,41,.02);
+  }
+  .notes { flex: 1; min-width: 0; }
+  .notes h3 {
+    font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    color: #7C88A0; margin: 0 0 8px;
+  }
+  .notes h3 + ul { margin-bottom: 16px; }
+  .notes ul { margin: 0 0 14px; padding: 0; list-style: none; }
+  .notes li {
+    font-size: 12px; line-height: 1.55; color: #3A4763; font-weight: 500;
+    padding-left: 14px; position: relative; margin-bottom: 7px;
+  }
+  .notes li:before {
+    content: ""; position: absolute; left: 2px; top: 7px;
+    width: 5px; height: 5px; border-radius: 50%; background: #C7DAFB;
+  }
+  .notes li.fix:before { background: #E5484D; }
+  .notes li.good:before { background: #1F8A54; }
+  .notes li b { font-weight: 700; color: #0B1229; }
+  .notes .rule {
+    border-top: 1px solid #E9EEF9; margin: 14px 0; padding-top: 12px;
+    font-size: 11.5px; line-height: 1.5; color: #5A6680; font-weight: 500;
+  }
+  .notes code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; background: #F3F6FD; color: #0747C4;
+    padding: 1px 4px; border-radius: 4px;
+  }
+
+  /* ---------- in-screen tokens ---------- */
+  .scr { height: 100%; display: flex; flex-direction: column; background: #fff; }
+  .scr.soft { background: #F7F9FE; }
+  .pad { padding: 0 22px; }
+  .grow { flex: 1; min-height: 0; }
+  .row { display: flex; align-items: center; }
+  .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+  .ic.sm { width: 20px; height: 20px; }
+  .ic.xs { width: 17px; height: 17px; stroke-width: 1.9; }
+
+  h1, h2, h3, p { margin: 0; }
+  .h1 { font-size: 27px; font-weight: 800; letter-spacing: -.7px; line-height: 1.15; color: #0B1229; }
+  .h2 { font-size: 23px; font-weight: 800; letter-spacing: -.5px; line-height: 1.22; color: #0B1229; }
+  .lede { font-size: 15.5px; line-height: 1.5; color: #5A6680; font-weight: 500; }
+  .body { font-size: 16px; line-height: 1.45; color: #111A33; }
+  .meta { font-size: 13px; font-weight: 600; color: #5A6680; }
+  .tiny { font-size: 12px; font-weight: 600; color: #6E7B93; }
+
+  .btn {
+    height: 52px; border-radius: 999px; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; border: 0;
+  }
+  .btn.primary { background: #0A5FF2; color: #fff; box-shadow: 0 8px 18px rgba(10,95,242,.22); }
+  .btn.ghost { background: #fff; color: #0747C4; border: 1.5px solid #C7DAFB; }
+  .btn.danger { background: #C4262B; color: #fff; }
+  .btn.line { background: #fff; color: #0B1229; border: 1.5px solid #C7DAFB; }
+  .btn.sm { height: 46px; font-size: 15px; }
+  .link { font-size: 15px; font-weight: 700; color: #0A5FF2; text-align: center; }
+  .link.sm { font-size: 13.5px; }
+  .disclaim { font-size: 12px; line-height: 1.5; color: #5A6680; text-align: center; font-weight: 500; }
+
+  .field {
+    height: 54px; border: 1.4px solid #DDE8FB; border-radius: 16px; background: #fff;
+    display: flex; align-items: center; gap: 10px; padding: 0 15px;
+    font-size: 16px; font-weight: 500; color: #8A96AD;
+  }
+  .field.filled { color: #111A33; font-weight: 600; border-color: #C7DAFB; }
+  .field.focus { border-color: #0A5FF2; border-width: 1.8px; box-shadow: 0 0 0 4px rgba(10,95,242,.10); color: #111A33; font-weight: 600; }
+  .field.err { border-color: #C4262B; border-width: 1.8px; }
+  .flabel { font-size: 12.5px; font-weight: 700; color: #3A4763; margin-bottom: 7px; }
+  .ferr { font-size: 12px; font-weight: 600; color: #A11F24; margin-top: 6px; display: flex; gap: 5px; align-items: center; }
+
+  .card { background: #fff; border: 1px solid #DDE8FB; border-radius: 18px; }
+  .card.flat { box-shadow: 0 1px 2px rgba(11,18,41,.04); }
+
+  .chip {
+    height: 38px; padding: 0 13px; border-radius: 999px; background: #fff;
+    border: 1.4px solid #DDE8FB; font-size: 13.5px; font-weight: 600; color: #3A4763;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .chip.on { background: #0A5FF2; border-color: #0A5FF2; color: #fff; }
+  .chip .ic { width: 14px; height: 14px; stroke-width: 2.4; }
+
+  /* mascot + bubbles */
+  .mascot { display: block; }
+  .bub {
+    background: #fff; border-radius: 20px; padding: 12px 16px;
+    font-size: 15px; font-weight: 700; color: #0B1229; line-height: 1.35;
+    box-shadow: 0 8px 20px rgba(10,95,242,.10);
+  }
+  .bub.in { background: #EDF3FE; color: #0B1229; border-radius: 4px 20px 20px 20px; box-shadow: none; }
+
+  /* tab bar */
+  .tabbar { display: flex; border-top: 1px solid #E9EEF9; background: #fff; padding: 9px 8px 14px; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #7C88A0; letter-spacing: .01em; }
+  .tab.on { color: #0A5FF2; }
+  .tab.on .dot { background: #0A5FF2; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+
+  /* app bar */
+  .appbar { height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+  .appbar .ttl { font-size: 17px; font-weight: 800; letter-spacing: -.3px; color: #0B1229; flex: 1; }
+
+  /* list rows */
+  .nrow { display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: #fff; border: 1px solid #DDE8FB; }
+  .nrow .tile { width: 42px; height: 42px; border-radius: 13px; background: #EDF3FE; color: #0A5FF2; display: grid; place-items: center; flex: none; }
+  .nrow .tt { font-size: 15px; font-weight: 700; color: #0B1229; letter-spacing: -.15px; }
+  .nrow .bd { font-size: 14px; line-height: 1.42; color: #5A6680; font-weight: 500; margin-top: 2px; }
+  .nrow .tm { font-size: 12px; font-weight: 700; color: #6E7B93; }
+  .nrow.read { background: #F7F9FE; border-color: #E9EEF9; }
+  .unread { width: 8px; height: 8px; border-radius: 50%; background: #0A5FF2; flex: none; }
+
+  /* chat */
+  .chat-bg { background: #F7F9FE; }
+  .bubble { border-radius: 20px; padding: 13px 16px; font-size: 15.5px; line-height: 1.45; font-weight: 500; }
+  .bubble.me { background: #0A5FF2; color: #fff; border-radius: 20px 20px 6px 20px; align-self: flex-end; max-width: 84%; font-weight: 600; }
+  .bubble.ai { background: #fff; color: #111A33; border: 1px solid #DDE8FB; border-radius: 6px 20px 20px 20px; max-width: 88%; }
+  .composer {
+    margin: 0 14px 14px; height: 56px; border-radius: 999px; background: #fff;
+    border: 1.4px solid #DDE8FB; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px;
+    box-shadow: 0 6px 18px rgba(11,18,41,.06);
+  }
+  .composer .ph { flex: 1; font-size: 15.5px; font-weight: 500; color: #8A96AD; }
+  .send { width: 40px; height: 40px; border-radius: 50%; background: #0A5FF2; display: grid; place-items: center; color: #fff; flex: none; }
+
+  /* warn */
+  .warn { background: #FFF8E6; border: 1.4px solid #EFC46B; border-radius: 18px; padding: 16px; }
+  .warn .wt { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #A11F24; letter-spacing: -.2px; }
+  .warn .wb { font-size: 14.5px; line-height: 1.5; color: #4A3410; font-weight: 500; margin-top: 8px; }
+
+  /* toggle */
+  .tg { width: 48px; height: 28px; border-radius: 999px; background: #0A5FF2; position: relative; flex: none; }
+  .tg:after { content: ""; position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+  .tg.off { background: #C6D2E6; }
+  .tg.off:after { right: auto; left: 3px; }
+  .tg.locked { opacity: .45; }
+  .tg.locked:after { box-shadow: 0 1px 2px rgba(11,18,41,.25); }
+
+  .sect { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #7C88A0; }
+  .srow { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border-bottom: 1px solid #EDF1F9; }
+  .srow:last-child { border-bottom: 0; }
+  .srow .lb { flex: 1; display: flex; flex-direction: column; font-size: 15.5px; font-weight: 600; color: #111A33; }
+  .srow .vl { font-size: 14px; font-weight: 600; color: #5A6680; }
+  .srow .sub2 { font-size: 12px; font-weight: 500; color: #6E7B93; margin-top: 2px; line-height: 1.35; }
+
+  /* cover */
+  .sheet.coverpg { padding: 0; }
+  .cover { display: flex; flex-direction: column; height: 100%; }
+  .cover-top { background: #E8F0FF; padding: 46px 40px 34px; }
+  .cover-body { padding: 26px 40px 0; display: flex; gap: 38px; flex: 1; min-height: 0; }
+  .toc-row { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid #F0F3FA; }
+  .toc-row .n { font-size: 10px; font-weight: 800; color: #0A5FF2; width: 16px; flex: none; }
+  .toc-row .t { font-size: 12.5px; font-weight: 700; color: #0B1229; }
+  .toc-row .d { font-size: 10.5px; font-weight: 500; color: #6E7B93; margin-left: auto; text-align: right; }
+  .cover h1 { font-size: 34px; font-weight: 800; letter-spacing: -1px; color: #0B1229; }
+  .cover .kicker { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #0747C4; }
+  .tocard { display: flex; align-items: baseline; gap: 8px; border: 0; border-bottom: 1px solid #F0F3FA; border-radius: 0; padding: 6px 0; margin: 0; }
+  .tocard .n { font-size: 10px; font-weight: 800; color: #0A5FF2; width: 16px; flex: none; }
+  .tocard .t { font-size: 12px; font-weight: 700; color: #0B1229; }
+  .tocard .d { margin-left: auto; font-size: 10px; font-weight: 500; color: #6E7B93; text-align: right; }
+  .swatches { display: flex; gap: 8px; margin-top: 10px; }
+  .sw { width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(11,18,41,.08); }
+
+  /* gaps page */
+  .gap-tbl { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .gap-tbl th { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #7C88A0; text-align: left; padding: 0 10px 8px 0; border-bottom: 1px solid #DDE8FB; }
+  .gap-tbl td { font-size: 12px; line-height: 1.45; color: #3A4763; font-weight: 500; padding: 10px 10px 10px 0; border-bottom: 1px solid #EDF1F9; vertical-align: top; }
+  .gap-tbl td:first-child { font-weight: 700; color: #0B1229; width: 33%; }
+  .pill { display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; }
+  .pill.must { background: #FDE7E8; color: #A11F24; }
+  .pill.next { background: #FFF1D0; color: #6B4400; }
+  .pill.later { background: #EDEFF4; color: #44506B; }
+</style>
+</head>
+<body>
+
+<!-- ================= icon sprite ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="mBody" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#2CA9F2"/><stop offset="1" stop-color="#0A5FF2"/>
+    </linearGradient>
+    <radialGradient id="mIris" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#7FD4FF"/><stop offset="0.55" stop-color="#2CA9F2"/><stop offset="1" stop-color="#0A5FF2"/>
+    </radialGradient>
+    <symbol id="mascot" viewBox="0 0 400 400">
+      <ellipse cx="200" cy="368" rx="104" ry="13" fill="#0B1229" opacity="0.08"/>
+      <path d="M200 36c92 0 158 66 158 158s-66 158-158 158S42 286 42 194 108 36 200 36Z" fill="url(#mBody)"/>
+      <circle cx="200" cy="188" r="88" fill="#FFFFFF"/>
+      <circle cx="214" cy="198" r="55" fill="url(#mIris)"/>
+      <circle cx="214" cy="198" r="26" fill="#0B1229"/>
+      <circle cx="226" cy="182" r="9" fill="#FFFFFF"/>
+      <circle cx="203" cy="212" r="4" fill="#FFFFFF" opacity="0.85"/>
+      <path d="M136 206c22 26 50 38 86 37" fill="none" stroke="#B9D3FF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+      <path d="M318 108l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#C9DBFF"/>
+      <path d="M86 128l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#C9DBFF" opacity="0.8"/>
+    </symbol>
+    <symbol id="mascot-s" viewBox="0 0 400 400">
+      <path d="M200 36c92 0 158 66 158 158s-66 158-158 158S42 286 42 194 108 36 200 36Z" fill="url(#mBody)"/>
+      <circle cx="200" cy="188" r="88" fill="#FFFFFF"/>
+      <circle cx="214" cy="198" r="55" fill="url(#mIris)"/>
+      <circle cx="214" cy="198" r="26" fill="#0B1229"/>
+      <circle cx="226" cy="182" r="9" fill="#FFFFFF"/>
+      <path d="M136 206c22 26 50 38 86 37" fill="none" stroke="#B9D3FF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M9 20.5h6M12 17v3.5"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v18H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H12v18h6.5A2.5 2.5 0 0 0 21 18.5Z"/></symbol>
+    <symbol id="i-article" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H17l3 3v13.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 19.5Z"/><path d="M17 3v4h4M8.5 12h7M8.5 16h4.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.4 12S5.8 5.5 12 5.5 21.6 12 21.6 12 18.2 18.5 12 18.5 2.4 12 2.4 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a7.9 7.9 0 0 1-8.5 7.9 9 9 0 0 1-3.4-.9L3.5 20l1.4-4.5A8 8 0 0 1 12 3.6a7.9 7.9 0 0 1 8.5 7.9Z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V21"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+    <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M2 3l20 18"/><path d="M8.6 15.6a4.8 4.8 0 0 1 6.9 0"/><path d="M5.2 12.2a9.6 9.6 0 0 1 3.2-1.9M14.6 10a9.6 9.6 0 0 1 4.2 2.2"/><path d="M2.2 8.8a15 15 0 0 1 4-2.2M12 5.6a15 15 0 0 1 9.8 3.2"/><path d="M12 19.5h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2l9 15.3H3l9-15.3Z"/><path d="M12 9.5v4.2M12 16.8h.01"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M15.6 20.5a14 14 0 0 1-12-12 2 2 0 0 1 2-2.2h2.5a1.6 1.6 0 0 1 1.6 1.4c.1 1 .3 2 .7 2.9a1.6 1.6 0 0 1-.4 1.7l-1 1a12 12 0 0 0 5.4 5.4l1-1a1.6 1.6 0 0 1 1.7-.4c.9.4 1.9.6 2.9.7a1.6 1.6 0 0 1 1.4 1.6v2.5a2 2 0 0 1-2.2 2Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4.5 12h12.5M12 6l6.5 6-6.5 6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.4"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z"/><path d="M13 3.5v5h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4L18 7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= COVER ================= -->
+<section class="sheet coverpg">
+  <div class="cover">
+    <div class="cover-top">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="kicker">Design spec · v2 fixed</div>
+          <h1 style="margin-top:8px">AskOptSam</h1>
+          <div style="font-size:15px;font-weight:600;color:#3A4763;margin-top:6px">Onboarding &amp; Notifications</div>
+        </div>
+        <svg class="mascot" width="92" height="92" style="filter:drop-shadow(0 10px 18px rgba(10,95,242,.25))"><use href="#mascot-s"/></svg>
+      </div>
+      <div class="row" style="gap:14px;margin-top:22px">
+        <div style="font-size:12px;font-weight:700;color:#0747C4;background:#fff;border-radius:999px;padding:7px 13px">390 × 844 · iOS/Android parity</div>
+        <div style="font-size:12px;font-weight:700;color:#0747C4;background:#fff;border-radius:999px;padding:7px 13px">EN + SW, one language per screen</div>
+      </div>
+    </div>
+
+    <div class="cover-body">
+      <div style="width:296px;flex:none">
+        <h3 style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7C88A0;margin:0 0 6px">Contents</h3>
+        <div class="tocard"><div class="n">01</div><div class="t">Welcome</div><div class="d">Guest-first first run</div></div>
+        <div class="tocard"><div class="n">02</div><div class="t">Onboarding — intent</div><div class="d">Step 1 of 2, single tap to advance</div></div>
+        <div class="tocard"><div class="n">03</div><div class="t">Onboarding — level</div><div class="d">Step 2 of 2, explicit Continue</div></div>
+        <div class="tocard"><div class="n">04</div><div class="t">Sign in</div><div class="d">Including the error state</div></div>
+        <div class="tocard"><div class="n">05</div><div class="t">Create account</div><div class="d">Password rule + data promise</div></div>
+        <div class="tocard"><div class="n">06</div><div class="t">Home</div><div class="d">New: what the app opens on</div></div>
+        <div class="tocard"><div class="n">07</div><div class="t">Notifications</div><div class="d">Test note · english</div></div>
+        <div class="tocard"><div class="n">08</div><div class="t">Notifications</div><div class="d">Test note · kiswahili</div></div>
+        <div class="tocard"><div class="n">09</div><div class="t">Answering</div><div class="d">Thinking + streaming + sources</div></div>
+        <div class="tocard"><div class="n">10</div><div class="t">Urgent answer</div><div class="d">Call 112 (TZ)</div></div>
+        <div class="tocard"><div class="n">11</div><div class="t">Offline</div><div class="d">Unsent message, safety note</div></div>
+        <div class="tocard"><div class="n">12</div><div class="t">Library</div><div class="d">Meaningful icons + empty state</div></div>
+        <div class="tocard"><div class="n">13</div><div class="t">aEye</div><div class="d">Real layout, not a placeholder</div></div>
+        <div class="tocard"><div class="n">14</div><div class="t">Settings</div><div class="d">Honest toggles + comfort modes</div></div>
+        <div class="tocard"><div class="n">15</div><div class="t">Delete everything</div><div class="d">Confirmation sheet</div></div>
+        <div class="tocard" style="margin-bottom:0"><div class="n">16</div><div class="t">Open items</div><div class="d">What this spec does not cover</div></div>
+
+        <div style="margin-top:18px">
+          <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7C88A0;margin-bottom:9px">How to read this</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="width:7px;height:7px;border-radius:50%;background:#E5484D;margin-top:5px;flex:none"></span><span style="font-size:11px;line-height:1.45;color:#3A4763;font-weight:500">Something that was wrong in v1 and is fixed in this frame.</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="width:7px;height:7px;border-radius:50%;background:#0A5FF2;margin-top:5px;flex:none"></span><span style="font-size:11px;line-height:1.45;color:#3A4763;font-weight:500">A direction change worth an argument, not a tweak.</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="width:7px;height:7px;border-radius:50%;background:#1F8A54;margin-top:5px;flex:none"></span><span style="font-size:11px;line-height:1.45;color:#3A4763;font-weight:500">Carried over from v1 on purpose.</span></div>
+          </div>
+          <div style="font-size:10.5px;line-height:1.5;color:#7C88A0;font-weight:500;margin-top:12px;border-top:1px solid #E9EEF9;padding-top:10px">Frames are drawn 1:1 at 390 × 844. Everything here is generated from a single HTML file, so each frame stays editable.</div>
+        </div>
+      </div>
+
+      <div style="flex:1">
+        <h3 style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7C88A0;margin:0 0 10px">What changed, and why</h3>
+        <ul style="margin:0;padding:0;list-style:none">
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#E5484D"></span>
+            <b style="color:#0B1229">Localisation is whole-screen.</b> The previous spec mixed Swahili headings ("Arifa", "Soma zote") into English screens and English chips under a Swahili greeting. Every screen is now one language, switched by the same toggle everywhere.</li>
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#E5484D"></span>
+            <b style="color:#0B1229">The emergency CTA names the number.</b> "Call emergency services" becomes <code style="font-family:ui-monospace,monospace;font-size:10.5px;background:#F3F6FD;color:#0747C4;padding:1px 4px;border-radius:4px">Call 112</code> — Tanzania's national line — so the tap has a known outcome.</li>
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#E5484D"></span>
+            <b style="color:#0B1229">Onboarding is 2 steps, not 3.</b> Old steps 1 and 3 asked the same question twice. The intent answer now seeds the Home prompts, so nothing is lost.</li>
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#E5484D"></span>
+            <b style="color:#0B1229">One composer, everywhere.</b> The offline screen had lost its attach and mic controls. There is now a single composer component with one layout.</li>
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#E5484D"></span>
+            <b style="color:#0B1229">Body text is 16px, not 14px.</b> For an app about eyes, the reading size is the product. Meta text moved 12 → 13px and every muted grey now clears 4.5:1.</li>
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#0A5FF2"></span>
+            <b style="color:#0B1229">Brand is the shipped brand.</b> The app is blue <code style="font-family:ui-monospace,monospace;font-size:10.5px;background:#F3F6FD;color:#0747C4;padding:1px 4px;border-radius:4px">#0A5FF2</code> in Inter with the round big-eye mascot; the earlier teal/cloud direction is dropped so the spec matches what ships.</li>
+          <li style="font-size:12px;line-height:1.55;color:#3A4763;font-weight:500;padding-left:14px;position:relative;margin-bottom:9px">
+            <span style="position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#0A5FF2"></span>
+            <b style="color:#0B1229">4 tabs, and a Home that exists.</b> Home · aEye · Library · Settings — the shipped order — with notifications as the bell in Home's header rather than a fifth destination.</li>
+        </ul>
+
+        <div style="border-top:1px solid #E9EEF9;margin-top:16px;padding-top:14px">
+          <h3 style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7C88A0;margin:0 0 8px">Tokens</h3>
+          <div class="row" style="gap:10px;flex-wrap:wrap;font-size:11px;font-weight:600;color:#3A4763">
+            <span>Inter 400/500/600/700/800</span>
+            <span style="color:#C7DAFB">·</span>
+            <span>radii 16 / 18 / 999</span>
+            <span style="color:#C7DAFB">·</span>
+            <span>tap targets ≥ 44px</span>
+          </div>
+          <div class="swatches">
+            <div class="sw" style="background:#0A5FF2" title="primary"></div>
+            <div class="sw" style="background:#0747C4"></div>
+            <div class="sw" style="background:#0B1229"></div>
+            <div class="sw" style="background:#5A6680"></div>
+            <div class="sw" style="background:#E8F0FF"></div>
+            <div class="sw" style="background:#EDF3FE"></div>
+            <div class="sw" style="background:#DDE8FB"></div>
+            <div class="sw" style="background:#C4262B"></div>
+            <div class="sw" style="background:#1F8A54"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ================= 01 WELCOME ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · changed</span><h2>01 · Welcome</h2></div>
+  <p class="sheet-sub">Guest-first. One primary action instead of three near-equal ones, because the fastest route to value in a health app is not a signup form.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr">
+        <div style="background:#E8F0FF;border-radius:0 0 34px 34px;padding:64px 22px 32px;position:relative;height:392px">
+          <svg class="mascot" width="140" height="140" style="display:block;margin:0 auto;filter:drop-shadow(0 14px 24px rgba(10,95,242,.22))"><use href="#mascot-s"/></svg>
+          <div class="bub" style="position:absolute;right:28px;bottom:44px;font-size:14px;padding:10px 14px">Hey there!</div>
+        </div>
+        <div style="padding:36px 26px 0">
+          <div style="font-size:31px;font-weight:800;letter-spacing:-1px;color:#0B1229;text-align:center">AskOptSam</div>
+          <div class="lede" style="text-align:center;margin-top:6px">Your eye-health companion</div>
+          <div style="margin-top:28px">
+            <div class="btn primary">Get started</div>
+            <div class="tiny" style="text-align:center;margin-top:10px;font-weight:600;color:#5A6680">No account needed — you can add one later</div>
+          </div>
+          <div class="link" style="margin-top:22px">I already have an account</div>
+          <div class="disclaim" style="margin-top:26px;font-size:11.5px">AskOptSam shares eye-health information. It doesn’t replace an eye doctor.</div>
+        </div>
+        <div class="grow"></div>
+        <div style="height:26px"></div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>Guest is the primary path.</b> The old screen asked people to choose between Sign in / Create account / Guest before they had seen anything. "Get started" begins onboarding as a guest; the account is offered after first value, not before it.</li>
+        <li class="fix"><b>"I already have an account"</b> replaces the filled "Sign in" button — returning users are a minority on first run and can still find it in one tap.</li>
+        <li class="good"><b>Kept:</b> the mascot, the speech bubble, and the medical disclaimer on the very first screen.</li>
+      </ul>
+      <h3>Spec</h3>
+      <ul>
+        <li>Splash panel: <code>#E8F0FF</code>, bottom radius 34, mascot 132px.</li>
+        <li>Primary button 52px tall, radius 999, <code>#0A5FF2</code>, white 16/700.</li>
+        <li>Disclaimer 11.5/500 <code>#5A6680</code> — 5.4:1 on white.</li>
+      </ul>
+      <div class="rule">
+        <b>Why not a sign-in wall?</b> The app is a health tool people open once in a hurry. An account gate before the first answer costs most of the funnel, and the guest path already exists in the shipped build.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 02 ONBOARDING INTENT ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · fixed</span><h2>02 · Onboarding — intent</h2></div>
+  <p class="sheet-sub">Step 1 of 2. Single choice, and the tap <em>is</em> the Continue — no dead second tap at the bottom of a one-question list.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr">
+        <div class="row" style="height:56px;padding:0 22px;justify-content:space-between">
+          <span class="meta" style="color:#5A6680">Step 1 of 2</span>
+          <span class="link sm">Skip</span>
+        </div>
+        <div style="height:4px;background:#E8EEFA;margin:0 22px;border-radius:99px">
+          <div style="width:50%;height:4px;background:#0A5FF2;border-radius:99px"></div>
+        </div>
+
+        <div class="row" style="gap:12px;padding:26px 22px 0;align-items:flex-start">
+          <svg class="mascot" width="64" height="64" style="flex:none"><use href="#mascot-s"/></svg>
+          <div class="bub in" style="font-size:14px;padding:10px 14px;margin-top:8px">Welcome</div>
+        </div>
+
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 22px">
+          <div class="h1" style="font-size:26px">What brings you to AskOptSam today?</div>
+          <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <div class="row card" style="height:60px;padding:0 16px;gap:10px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I have a concern about my eyes</span>
+            <svg class="ic sm" style="color:#8A96AD"><use href="#i-next"/></svg>
+          </div>
+          <div class="row card" style="height:60px;padding:0 16px;gap:10px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I want to learn about eye health</span>
+            <svg class="ic sm" style="color:#8A96AD"><use href="#i-next"/></svg>
+          </div>
+          <div class="row card" style="height:60px;padding:0 16px;gap:10px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I’m preparing for an eye appointment</span>
+            <svg class="ic sm" style="color:#8A96AD"><use href="#i-next"/></svg>
+          </div>
+          <div class="row card" style="height:60px;padding:0 16px;gap:10px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I’m looking for eye care near me</span>
+            <svg class="ic sm" style="color:#8A96AD"><use href="#i-next"/></svg>
+          </div>
+          <div class="row card" style="height:60px;padding:0 16px;gap:10px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I’m just exploring</span>
+            <svg class="ic sm" style="color:#8A96AD"><use href="#i-next"/></svg>
+          </div>
+          </div>
+        </div>
+        <div class="tiny" style="text-align:center;padding:0 22px 22px;color:#6E7B93">You can change this any time in Settings.</div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>One interaction model.</b> Old step 1 auto-advanced while steps 2 and 3 required a Continue button. Steps 1 and 2 now each have exactly one model, and this one is auto-advance because there is nothing to confirm.</li>
+        <li class="fix"><b>"I'd like to check my vision" removed.</b> Nothing downstream existed for it — a dead end inside onboarding. It returns when the screening flow ships (see <b>16 · Open items</b>).</li>
+        <li class="fix"><b>Old step 3 is gone.</b> "What would you like AskOptSam to help you with?" repeated this question with four overlapping answers. The intent picked here now loads the prompts on Home.</li>
+        <li class="fix">A <b>progress bar</b> was added — "Step 1 of 2" alone doesn't tell you how long the setup is.</li>
+      </ul>
+      <h3>Spec</h3>
+      <ul>
+        <li>Rows: 60px, radius 18, 1px <code>#DDE8FB</code>, label 16/600; chevron signals "this navigates".</li>
+        <li>Pressed state: <code>#EDF3FE</code> fill + <code>#0A5FF2</code> border, 120ms.</li>
+        <li>Labels are specified for <b>2 lines</b> — Swahili runs 20–30% longer than English.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 03 ONBOARDING LEVEL ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge keep">kept · fixed</span><h2>03 · Onboarding — level</h2></div>
+  <p class="sheet-sub">Step 2 of 2. This is the only onboarding answer that changes the product, so it keeps an explicit Continue.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr">
+        <div class="row" style="height:56px;padding:0 22px;justify-content:space-between">
+          <span class="meta" style="color:#5A6680">Step 2 of 2</span>
+          <span class="link sm">Skip</span>
+        </div>
+        <div style="height:4px;background:#E8EEFA;margin:0 22px;border-radius:99px">
+          <div style="width:100%;height:4px;background:#0A5FF2;border-radius:99px"></div>
+        </div>
+
+        <div class="row" style="gap:12px;padding:26px 22px 0;align-items:flex-start">
+          <svg class="mascot" width="64" height="64" style="flex:none"><use href="#mascot-s"/></svg>
+          <div class="bub in" style="font-size:14px;padding:10px 14px;margin-top:8px">Nice to see you</div>
+        </div>
+
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 22px">
+          <div class="h1" style="font-size:26px">How much do you know about eye health?</div>
+          <div class="lede" style="margin-top:10px;font-size:15px">This changes how I explain things. You can change it later in Settings.</div>
+          <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <div class="row card" style="height:64px;padding:0 16px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I’m a beginner</span>
+          </div>
+          <div class="row card" style="height:64px;padding:0 16px;background:#EDF3FE;border:1.8px solid #0A5FF2">
+            <span style="flex:1;font-size:16px;font-weight:700;color:#0747C4">I know a little</span>
+            <svg class="ic sm" style="color:#0A5FF2"><use href="#i-check"/></svg>
+          </div>
+          <div class="row card" style="height:64px;padding:0 16px">
+            <span style="flex:1;font-size:16px;font-weight:600;color:#111A33">I understand eye health quite well</span>
+          </div>
+          </div>
+        </div>
+
+        <div style="padding:0 22px 24px">
+          <div class="btn primary">Continue</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>Selection is not colour alone.</b> Selected = tint + 1.8px border + checkmark + heavier label, so it survives greyscale, colour-blindness and sun glare.</li>
+        <li class="fix"><b>Helper text is honest and short.</b> The old copy said "This helps AskOptSam explain things your way" — now it says what changes: <em>how I explain things</em>.</li>
+        <li class="good"><b>Kept:</b> Skip on every step, and the ability to change the answer in Settings (see <b>14</b>).</li>
+      </ul>
+      <h3>Spec</h3>
+      <ul>
+        <li>Rows 64px — this step has 3 options, so the extra height buys a bigger target.</li>
+        <li>Continue is pinned to the bottom, 52px, and always enabled: a preselected answer is unnecessary, but a disabled button stalls people.</li>
+        <li>Answer is written to <code>settings.eyeHealthLevel</code> and read by the answer-length policy.</li>
+      </ul>
+      <div class="rule">
+        <b>Total setup time:</b> two taps. That is the whole budget before the first answer — the old flow asked five questions before anyone saw a reply.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 04 SIGN IN ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · fixed</span><h2>04 · Sign in</h2></div>
+  <p class="sheet-sub">Returning users. The guest escape hatch stays visible, because someone who installed this for a symptom should never be locked out by a forgotten password.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr">
+        <div class="row" style="height:56px;padding:0 18px">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+        </div>
+        <div style="padding:6px 22px 0">
+          <div class="h1">Welcome back</div>
+          <div class="lede" style="margin-top:8px">Sign in to pick up your conversations.</div>
+        </div>
+
+        <div style="padding:26px 22px 0">
+          <div class="flabel">Email</div>
+          <div class="field filled"><svg class="ic sm" style="color:#6E7B93"><use href="#i-mail"/></svg>arifa@example.com</div>
+
+          <div class="flabel" style="margin-top:16px">Password</div>
+          <div class="field focus"><svg class="ic sm" style="color:#6E7B93"><use href="#i-lock"/></svg><span style="letter-spacing:2px">••••••••</span></div>
+
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <span class="link sm" style="font-size:13.5px">Forgot password?</span>
+          </div>
+
+          <div class="btn primary" style="margin-top:22px">Sign in</div>
+        </div>
+
+        <div class="grow"></div>
+
+        <div style="padding:0 22px">
+          <div class="row" style="gap:12px;margin-bottom:16px">
+            <div style="flex:1;height:1px;background:#E9EEF9"></div>
+            <span class="tiny" style="color:#8A96AD">or</span>
+            <div style="flex:1;height:1px;background:#E9EEF9"></div>
+          </div>
+
+          <div class="btn line"><svg class="ic sm" style="color:#0A5FF2"><use href="#i-user"/></svg>Continue without an account</div>
+        </div>
+
+        <div class="row" style="justify-content:center;gap:5px;padding:18px 22px 24px">
+          <span class="meta" style="color:#5A6680;font-weight:500">New here?</span>
+          <span class="link sm">Create account</span>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>Guest path restored.</b> The old sign-in screen dropped "Continue as guest", which stranded anyone who tapped Sign in by mistake.</li>
+        <li class="fix"><b>Error state is specified</b> (it was missing): field turns <code>#C4262B</code>, message sits <em>under the field</em>, and the button stays live. No toast, no dialog — toasts disappear before they are read and block nothing.</li>
+        <li class="fix"><b>"Forgot password?"</b> is 13.5/700 in primary, not grey — it was the same weight as helper text.</li>
+        <li class="good"><b>Kept:</b> email + password only. No social sign-in until the account model supports it.</li>
+      </ul>
+      <h3>Spec</h3>
+      <ul>
+        <li>Fields 54px, radius 16, focused = 1.8px primary + 4px <code>rgba(10,95,242,.10)</code> glow.</li>
+        <li>Error copy pattern: <b>what happened → what to do</b>. "That password doesn't match. Try again, or reset it."</li>
+        <li>Loading: button label swaps to a 20px spinner, keeps its width, and the form is not cleared on failure.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 05 CREATE ACCOUNT ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · fixed</span><h2>05 · Create account</h2></div>
+  <p class="sheet-sub">Only three fields, a password rule you can see being met, and a plain-language promise about the data.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr">
+        <div class="row" style="height:56px;padding:0 18px">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+        </div>
+        <div style="padding:6px 22px 0">
+          <div class="h1">Create your account</div>
+          <div class="lede" style="margin-top:8px">So your conversations follow you to another phone.</div>
+        </div>
+
+        <div style="padding:24px 22px 0">
+          <div class="flabel">Name</div>
+          <div class="field filled"><svg class="ic sm" style="color:#6E7B93"><use href="#i-user"/></svg>Arifa Juma</div>
+
+          <div class="flabel" style="margin-top:15px">Email</div>
+          <div class="field filled"><svg class="ic sm" style="color:#6E7B93"><use href="#i-mail"/></svg>arifa@example.com</div>
+
+          <div class="flabel" style="margin-top:15px">Password</div>
+          <div class="field focus"><svg class="ic sm" style="color:#6E7B93"><use href="#i-lock"/></svg><span style="letter-spacing:2px">••••••••••</span></div>
+          <div class="row" style="gap:6px;margin-top:8px">
+            <span style="width:14px;height:14px;border-radius:50%;background:#1F8A54;display:grid;place-items:center;flex:none">
+              <svg viewBox="0 0 24 24" style="width:9px;height:9px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4.5 12.5l5 5 10-11"/></svg>
+            </span>
+            <span class="tiny" style="color:#1F8A54;font-weight:700">At least 8 characters</span>
+          </div>
+        </div>
+
+        <div style="margin:22px 22px 0;background:#F3F7FF;border:1px solid #DDE8FB;border-radius:16px;padding:13px 14px;display:flex;gap:10px">
+          <svg class="ic sm" style="color:#0A5FF2;flex:none;margin-top:1px"><use href="#i-lock"/></svg>
+          <div style="font-size:12.5px;line-height:1.5;color:#3A4763;font-weight:500">We only ask for what we need. You can delete every conversation — or the whole account — in Settings.</div>
+        </div>
+
+        <div class="grow"></div>
+        <div style="padding:0 22px">
+          <div class="btn primary">Create account</div>
+        </div>
+        <div class="row" style="justify-content:center;gap:5px;padding:16px 22px 24px">
+          <span class="meta" style="color:#5A6680;font-weight:500">Already have an account?</span>
+          <span class="link sm">Sign in</span>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>The password rule is live feedback</b>, not a grey hint that stays grey. It turns green with a checkmark the moment it is met.</li>
+        <li class="fix"><b>Data promise is specific</b> — and now true: it names the two destructive actions that actually exist in Settings (<b>14</b>, <b>15</b>).</li>
+        <li class="fix"><b>Sub-heading says why</b>, in one line: so conversations follow you to another phone.</li>
+        <li class="good"><b>Kept:</b> name / email / password only. Confirming the password is not asked — the reveal toggle in the field does that job with one tap instead of a retype.</li>
+      </ul>
+      <h3>Spec</h3>
+      <ul>
+        <li>Password field: 54px, reveal toggle 44×44 hit area on the right (eye icon).</li>
+        <li>Inline validation fires on blur, never on every keystroke.</li>
+        <li>Success → straight to Home with the onboarding answers intact, no welcome modal.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 06 HOME ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge new">new screen</span><h2>06 · Home</h2></div>
+  <p class="sheet-sub">The old flow had no home at all — four tabs whose first tab was a chat, and an inbox reachable from nowhere. Home is the answer to "where did my app open?".</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft">
+        <div class="row" style="height:64px;padding:0 18px;gap:10px">
+          <div style="flex:1">
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:#0B1229">Hi, Arifa</div>
+            <div class="tiny" style="color:#6E7B93;font-weight:600;margin-top:1px">What are we looking at today?</div>
+          </div>
+          <div style="position:relative;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #DDE8FB;display:grid;place-items:center">
+            <svg class="ic sm" style="color:#0A5FF2"><use href="#i-bell"/></svg>
+            <span style="position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#E5484D;border:2px solid #fff"></span>
+          </div>
+        </div>
+
+        <div class="composer" style="margin:6px 18px 0">
+          <svg class="ic sm" style="color:#8A96AD"><use href="#i-plus"/></svg>
+          <span class="ph">Ask about your eyes…</span>
+          <svg class="ic sm" style="color:#0A5FF2"><use href="#i-mic"/></svg>
+          <div class="send" style="width:38px;height:38px"><svg class="ic xs"><use href="#i-send"/></svg></div>
+        </div>
+
+        <div style="padding:18px 18px 0">
+          <div class="sect">Because you’re worried about a symptom</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:9px">
+            <div class="row card" style="padding:12px 14px;gap:10px;background:#fff">
+              <span style="flex:1;font-size:14.5px;font-weight:600;color:#111A33">Why do my eyes feel tired by evening?</span>
+              <svg class="ic xs" style="color:#C7DAFB"><use href="#i-send"/></svg>
+            </div>
+            <div class="row card" style="padding:12px 14px;gap:10px;background:#fff">
+              <span style="flex:1;font-size:14.5px;font-weight:600;color:#111A33">My eyes itch after screen time</span>
+              <svg class="ic xs" style="color:#C7DAFB"><use href="#i-send"/></svg>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:20px;justify-content:space-between">
+            <span class="sect">Recent</span>
+            <span class="link sm" style="font-size:12px">See all</span>
+          </div>
+          <div style="margin-top:8px" class="card">
+            <div class="srow" style="padding:12px 14px"><svg class="ic sm" style="color:#0A5FF2"><use href="#i-chat"/></svg><div class="lb" style="font-size:14.5px">Eye strain from screens<span class="sub2">Today</span></div><svg class="ic xs" style="color:#C7DAFB"><use href="#i-next"/></svg></div>
+            <div class="srow" style="padding:12px 14px"><svg class="ic sm" style="color:#6E7B93"><use href="#i-chat"/></svg><div class="lb" style="font-size:14.5px">Dry eyes at night<span class="sub2">Yesterday</span></div><svg class="ic xs" style="color:#C7DAFB"><use href="#i-next"/></svg></div>
+          </div>
+
+          <div class="row" style="margin-top:16px;justify-content:space-between">
+            <span class="sect">What’s new</span>
+            <span class="link sm" style="font-size:12px">See all</span>
+          </div>
+          <div style="margin-top:8px" class="card">
+            <div class="srow" style="padding:12px 14px"><svg class="ic sm" style="color:#0A5FF2"><use href="#i-bell"/></svg><div class="lb" style="font-size:14.5px">Eye-care reminder<span class="sub2">Time for a 20-second screen break.</span></div><span class="tm" style="font-size:11.5px;flex:none">2m</span></div>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+          <div style="margin:0 18px 14px;background:#E8F0FF;border-radius:16px;padding:12px 13px;display:flex;gap:11px;align-items:center">
+            <svg class="mascot" width="34" height="34" style="flex:none"><use href="#mascot-s"/></svg>
+            <div style="flex:1">
+              <div style="font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0747C4">Tip of the day</div>
+              <div style="font-size:13px;line-height:1.4;font-weight:600;color:#0B1229;margin-top:3px">Every 20 minutes, look 6 metres away for 20 seconds.</div>
+            </div>
+          </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+          <div class="tab"><svg class="ic"><use href="#i-eye"/></svg>aEye</div>
+          <div class="tab"><svg class="ic"><use href="#i-book"/></svg>Library</div>
+          <div class="tab"><svg class="ic"><use href="#i-gear"/></svg>Settings</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>What is on it, in order of intent</h3>
+      <ul>
+        <li><b>1 · Greeting + composer.</b> The app's whole promise is one question away, so the input is above the fold, not behind a tab.</li>
+        <li><b>2 · Two prompts seeded by the onboarding answer.</b> The old screen showed the same three generic questions to everyone; Home reads <code>onboarding.intent</code> and shows matching prompts, so step 1 of onboarding earns its place.</li>
+        <li><b>3 · Recent</b> — two rows, then See all.</li>
+        <li><b>4 · What's new</b> — the top unread item only, with See all into the full inbox (<b>07</b>).</li>
+      </ul>
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>The bell exists.</b> Notifications had no entrance in the previous spec — the screen was drawn, unreachable.</li>
+        <li class="fix"><b>Tab bar is the shipped set:</b> Home · aEye · Library · Settings. The old chat tab becomes Home; nothing else moves.</li>
+        <li class="fix">Unread dot is on the bell, not on the tab — a badge on "Home" would mean the whole tab is unread.</li>
+      </ul>
+      <div class="rule">
+        <b>Why not notifications as a tab?</b> An inbox is a place you visit twice a week; the camera (aEye) and the library are the reasons people come back daily. It gets a bell.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 07 NOTIFICATIONS EN ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p0">P0 · fixed</span><h2>07 · Notifications — English</h2></div>
+  <p class="sheet-sub">The screen from the original spec, now in one language, with a reachable entrance, a truthful read state, and filter chips that don't signal by colour alone.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft">
+        <div class="row" style="height:60px;padding:0 18px;gap:10px">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+          <div style="flex:1;font-size:19px;font-weight:800;letter-spacing:-.4px;color:#0B1229">Notifications</div>
+          <svg class="ic sm" style="color:#3A4763"><use href="#i-sliders"/></svg>
+        </div>
+
+        <div class="row" style="padding:0 18px;justify-content:space-between">
+          <span class="link sm" style="font-size:13px">Mark all read</span>
+          <span class="tiny" style="color:#6E7B93">3 unread</span>
+        </div>
+
+        <div style="display:flex;gap:7px;padding:14px 18px 0;overflow:hidden">
+          <div class="chip on"><svg class="ic"><use href="#i-check"/></svg>All</div>
+          <div class="chip">Reminders</div>
+          <div class="chip">Library</div>
+          <div class="chip">Chats</div>
+        </div>
+
+        <div style="padding:16px 18px 0"><div class="sect">New</div></div>
+        <div style="padding:9px 18px 0;display:flex;flex-direction:column;gap:8px">
+          <div class="nrow" style="box-shadow:0 1px 2px rgba(11,18,41,.04)">
+            <div class="tile"><svg class="ic sm"><use href="#i-bell"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt">Eye-care reminder</span><span class="unread" style="margin-left:auto"></span><span class="tm">2m</span></div>
+              <div class="bd">Time for a 20-second screen break.</div>
+            </div>
+          </div>
+          <div class="nrow" style="box-shadow:0 1px 2px rgba(11,18,41,.04)">
+            <div class="tile"><svg class="ic sm"><use href="#i-book"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt">New in Library</span><span class="unread" style="margin-left:auto"></span><span class="tm">1h</span></div>
+              <div class="bd">A beginner’s guide to dry eyes is ready to read.</div>
+            </div>
+          </div>
+          <div class="nrow" style="box-shadow:0 1px 2px rgba(11,18,41,.04)">
+            <div class="tile"><svg class="ic sm"><use href="#i-eye"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt">aEye</span><span class="unread" style="margin-left:auto"></span><span class="tm">3h</span></div>
+              <div class="bd">You have a new update from aEye.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:18px 18px 0"><div class="sect">Earlier</div></div>
+        <div style="padding:9px 18px 0;display:flex;flex-direction:column;gap:8px">
+          <div class="nrow read">
+            <div class="tile" style="background:#E9EDF6;color:#6E7B93"><svg class="ic sm"><use href="#i-chat"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt" style="color:#3A4763">AskOptSam</span><span class="tm" style="margin-left:auto">Yesterday</span></div>
+              <div class="bd">Picking up from your chat about eye strain.</div>
+            </div>
+          </div>
+          <div class="nrow read">
+            <div class="tile" style="background:#E9EDF6;color:#6E7B93"><svg class="ic sm"><use href="#i-sparkle"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt" style="color:#3A4763">Tip</span><span class="tm" style="margin-left:auto">Mon</span></div>
+              <div class="bd">Good lighting can make reading easier on your eyes.</div>
+            </div>
+          </div>
+          <div class="nrow read">
+            <div class="tile" style="background:#E9EDF6;color:#6E7B93"><svg class="ic sm"><use href="#i-book"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt" style="color:#3A4763">Library</span><span class="tm" style="margin-left:auto">Last week</span></div>
+              <div class="bd">“What an eye test checks” was added to Basics.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+          <div class="tab"><svg class="ic"><use href="#i-eye"/></svg>aEye</div>
+          <div class="tab"><svg class="ic"><use href="#i-book"/></svg>Library</div>
+          <div class="tab"><svg class="ic"><use href="#i-gear"/></svg>Settings</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixed from the original</h3>
+      <ul>
+        <li class="fix"><b>"Arifa" → "Notifications".</b> The header was the Swahili word for notice, sitting on an English screen. If it was meant as the person's name, it was unlabelled — the name now lives on Home instead.</li>
+        <li class="fix"><b>"Soma zote" → "Mark all read"</b>, and it is left-aligned text, not a right-aligned link competing with the filter icon.</li>
+        <li class="fix"><b>Unread count is stated</b> ("3 unread") — the old screen left you to count dots.</li>
+        <li class="fix"><b>Selected filter = fill + checkmark</b>, so it is not colour-only (WCAG 1.4.1).</li>
+        <li class="fix"><b>Read rows step back</b>: <code>#F7F9FE</code> fill, muted tile and title. Previously read and unread looked identical except for a 4px dot.</li>
+        <li class="fix"><b>Row order</b>: title, dot, time in one line, body under. The old row put the time in a right column that pushed the body text narrow on small phones.</li>
+      </ul>
+      <h3>Accessibility</h3>
+      <ul>
+        <li>Row is one tap target ≥ 72px; the whole card opens the destination, not just the title.</li>
+        <li>Time text 12/700 <code>#6E7B93</code> = 4.6:1 on white; body 14/500 <code>#5A6680</code> = 5.8:1.</li>
+        <li>Dot is decorative: <code>Semantics(label: "Unread")</code>, not colour alone.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 08 NOTIFICATIONS SW ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p0">P0 · fixed</span><h2>08 · Notifications — Kiswahili</h2></div>
+  <p class="sheet-sub">The same screen with the SW toggle on. Everything is Swahili — including the tab bar, the chips and the times — which is the whole point of the toggle.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft">
+        <div class="row" style="height:60px;padding:0 18px;gap:10px">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+          <div style="flex:1;font-size:19px;font-weight:800;letter-spacing:-.4px;color:#0B1229">Taarifa</div>
+          <svg class="ic sm" style="color:#3A4763"><use href="#i-sliders"/></svg>
+        </div>
+
+        <div class="row" style="padding:0 18px;justify-content:space-between">
+          <span class="link sm" style="font-size:13px">Soma zote</span>
+          <span class="tiny" style="color:#6E7B93">3 hazijasomwa</span>
+        </div>
+
+        <div style="display:flex;gap:7px;padding:14px 18px 0;overflow:hidden">
+          <div class="chip on"><svg class="ic"><use href="#i-check"/></svg>Zote</div>
+          <div class="chip">Vikumbusho</div>
+          <div class="chip">Maktaba</div>
+          <div class="chip">Mazungumzo</div>
+        </div>
+
+        <div style="padding:16px 18px 0"><div class="sect">Mpya</div></div>
+        <div style="padding:9px 18px 0;display:flex;flex-direction:column;gap:8px">
+          <div class="nrow">
+            <div class="tile"><svg class="ic sm"><use href="#i-bell"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt">Kikumbusho cha macho</span><span class="unread" style="margin-left:auto"></span><span class="tm">2d</span></div>
+              <div class="bd">Pumzika sekunde 20 kutoka kwenye skrini.</div>
+            </div>
+          </div>
+          <div class="nrow">
+            <div class="tile"><svg class="ic sm"><use href="#i-book"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt">Kipya kwenye Maktaba</span><span class="unread" style="margin-left:auto"></span><span class="tm">saa 1</span></div>
+              <div class="bd">Mwongozo wa mwanzo kuhusu macho yaliyokauka uko tayari.</div>
+            </div>
+          </div>
+          <div class="nrow">
+            <div class="tile"><svg class="ic sm"><use href="#i-eye"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt">aEye</span><span class="unread" style="margin-left:auto"></span><span class="tm">saa 3</span></div>
+              <div class="bd">Una taarifa mpya kutoka aEye.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:18px 18px 0"><div class="sect">Awali</div></div>
+        <div style="padding:9px 18px 0;display:flex;flex-direction:column;gap:8px">
+          <div class="nrow read">
+            <div class="tile" style="background:#E9EDF6;color:#6E7B93"><svg class="ic sm"><use href="#i-chat"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt" style="color:#3A4763">AskOptSam</span><span class="tm" style="margin-left:auto">Jana</span></div>
+              <div class="bd">Tunaendelea na mazungumzo yako kuhusu uchovu wa macho.</div>
+            </div>
+          </div>
+          <div class="nrow read">
+            <div class="tile" style="background:#E9EDF6;color:#6E7B93"><svg class="ic sm"><use href="#i-sparkle"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:6px"><span class="tt" style="color:#3A4763">Kidokezo</span><span class="tm" style="margin-left:auto">Jumatatu</span></div>
+              <div class="bd">Mwangaza mzuri hurahisisha kusoma bila kuchosha macho.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ic"><use href="#i-home"/></svg>Nyumbani</div>
+          <div class="tab"><svg class="ic"><use href="#i-eye"/></svg>aEye</div>
+          <div class="tab"><svg class="ic"><use href="#i-book"/></svg>Maktaba</div>
+          <div class="tab"><svg class="ic"><use href="#i-gear"/></svg>Mipangilio</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>What the SW pass proves</h3>
+      <ul>
+        <li class="fix"><b>Strings run ~25% longer.</b> "New in Library" → "Kipya kwenye Maktaba", "3h" → "saa 3". Every row here is specified for <b>2 lines of body</b> and a title that can wrap to 2 lines, or the German/Swahili pass will clip.</li>
+        <li class="fix"><b>Chips must scroll.</b> "Vikumbusho · Maktaba · Mazungumzo" cannot fit with a checkmark at 390px — the row is a horizontal scroller, and the selected chip stays pinned to the leading edge.</li>
+        <li class="fix"><b>Tab labels wrap to one line each.</b> "Mipangilio" is 10 characters — tab labels are 10.5/700 with no truncation.</li>
+        <li class="good"><b>Kept:</b> "Soma zote" survives here, where it belongs — and now reads as an action on the same screen as the thing it acts on.</li>
+      </ul>
+      <h3>Open</h3>
+      <ul>
+        <li>Needs a native-speaker review: "taarifa" (notice) vs "arifa" (notification/alert), and whether "kikumbusho" is the word people actually use for a phone reminder.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 09 ANSWERING ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge new">new state</span><h2>09 · Answering</h2></div>
+  <p class="sheet-sub">The previous spec had a blank chat and a finished answer — no state in between. This is what the 3–6 seconds after a question look like.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr chat-bg">
+        <div class="row" style="height:58px;padding:0 14px;gap:10px;background:#fff;border-bottom:1px solid #EDF1F9">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+          <div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#0B1229">AskOptSam</div>
+          <svg class="ic sm" style="color:#3A4763"><use href="#i-plus"/></svg>
+        </div>
+
+        <div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0">
+          <div class="bubble me">Why do my eyes feel tired by evening?</div>
+
+          <div class="row" style="gap:6px;align-self:flex-start;background:#E4EEFF;border-radius:999px;padding:5px 11px 5px 8px">
+            <svg class="ic xs" style="color:#0747C4"><use href="#i-sparkle"/></svg>
+            <span style="font-size:11.5px;font-weight:700;color:#0747C4">Reading 3 sources</span>
+          </div>
+
+          <div class="row" style="gap:8px;align-items:flex-start">
+            <svg class="mascot" width="30" height="30" style="flex:none;margin-top:3px"><use href="#mascot-s"/></svg>
+          <div class="bubble ai">
+            Most evening eye tiredness comes from the focusing muscle, not the eye itself. Three things show up most often:
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+              <div class="row" style="gap:8px;align-items:flex-start"><span style="width:5px;height:5px;border-radius:50%;background:#0A5FF2;margin-top:7px;flex:none"></span><span>Long stretches without a full blink, which dries the surface</span></div>
+              <div class="row" style="gap:8px;align-items:flex-start"><span style="width:5px;height:5px;border-radius:50%;background:#0A5FF2;margin-top:7px;flex:none"></span><span>Holding focus at the same distance for hours</span></div>
+              <div class="row" style="gap:8px;align-items:flex-start"><span style="width:5px;height:5px;border-radius:50%;background:#0A5FF2;margin-top:7px;flex:none"></span><span>Light that is brighter than the<span style="display:inline-block;width:2px;height:15px;background:#0A5FF2;vertical-align:-3px;margin-left:2px"></span></span></div>
+            </div>
+          </div>
+          </div>
+
+          <div class="row" style="gap:6px;flex-wrap:wrap;padding-left:42px">
+            <span class="tiny" style="color:#6E7B93;font-weight:700">Sources</span>
+            <span style="font-size:11px;font-weight:700;color:#0747C4;background:#fff;border:1px solid #DDE8FB;border-radius:999px;padding:4px 9px">AOA · screen use</span>
+            <span style="font-size:11px;font-weight:700;color:#0747C4;background:#fff;border:1px solid #DDE8FB;border-radius:999px;padding:4px 9px">NHS · dry eye</span>
+          </div>
+        </div>
+
+        <div class="composer">
+          <svg class="ic sm" style="color:#8A96AD"><use href="#i-plus"/></svg>
+          <span class="ph">Reply to AskOptSam</span>
+          <svg class="ic sm" style="color:#0A5FF2"><use href="#i-mic"/></svg>
+          <div class="send" style="background:#0B1229"><span style="width:11px;height:11px;border-radius:2px;background:#fff;display:block"></span></div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Three states, one screen</h3>
+      <ul>
+        <li><b>1 · Thinking (0–1s).</b> The user's bubble appears immediately; a pill says <i>Reading 3 sources</i> instead of a bare spinner. Naming the work is the difference between "it's broken" and "it's working".</li>
+        <li><b>2 · Streaming.</b> Text arrives with a 2px caret; the send button becomes a stop square. Sending is not available mid-answer, and stopping keeps what has already arrived.</li>
+        <li><b>3 · Done.</b> Caret disappears, sources stay as chips under the answer, and the composer returns to normal.</li>
+      </ul>
+      <h3>Rules</h3>
+      <ul>
+        <li class="fix"><b>Sources are always visible</b>, not in a menu. This is health content; a claim without a citation is a liability.</li>
+        <li class="fix">The answer is <b>three short bullets</b>, not a wall — matching the "I know a little" level chosen in onboarding (<b>03</b>).</li>
+        <li>Long answers collapse to "Show more" at 6 lines so the composer never leaves the screen.</li>
+        <li>Failure replaces the caret with one inline row: "That didn't send. Retry" — no toast, no lost question.</li>
+      </ul>
+      <div class="rule">
+        <b>Note on the header:</b> the previous chat bar used a hamburger and a pencil. A pencil doesn't say "new chat", so it is now a + with a 44px target.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 10 URGENT ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p0">P0 · fixed</span><h2>10 · Urgent answer</h2></div>
+  <p class="sheet-sub">The most important screen in the product. Sudden vision loss must produce an action a person can take with one thumb, and that action must say what it dials.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr chat-bg">
+        <div class="row" style="height:58px;padding:0 14px;gap:10px;background:#fff;border-bottom:1px solid #EDF1F9">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+          <div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#0B1229">AskOptSam</div>
+          <svg class="ic sm" style="color:#3A4763"><use href="#i-plus"/></svg>
+        </div>
+
+        <div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:12px">
+          <div class="bubble me" style="max-width:90%">I suddenly can’t see out of my left eye.</div>
+
+          <div class="row" style="gap:8px;align-items:flex-start">
+            <svg class="mascot" width="34" height="34" style="flex:none;margin-top:2px"><use href="#mascot-s"/></svg>
+            <div class="warn" style="flex:1">
+              <div class="wt"><svg class="ic sm" style="stroke-width:2.2"><use href="#i-alert"/></svg>This could be urgent</div>
+              <div class="wb">Sudden loss of vision needs to be checked by an eye doctor right away. Please don’t wait to see if it passes.</div>
+
+              <div class="btn danger" style="margin-top:14px;height:48px;font-size:15.5px"><svg class="ic sm"><use href="#i-phone"/></svg>Call 112</div>
+              <div class="tiny" style="text-align:center;color:#6B4400;font-weight:600;margin-top:7px">Emergency services · Tanzania</div>
+
+              <div class="btn ghost" style="margin-top:12px;height:46px;font-size:14.5px"><svg class="ic sm"><use href="#i-pin"/></svg>Find eye care near me</div>
+              <div style="text-align:center;margin-top:12px"><span class="link sm" style="font-size:14px">Keep chatting</span></div>
+            </div>
+          </div>
+
+          <div class="tiny" style="color:#6E7B93;padding-left:44px;line-height:1.45">AskOptSam shares information and doesn’t replace an eye doctor.</div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="composer">
+          <svg class="ic sm" style="color:#8A96AD"><use href="#i-plus"/></svg>
+          <span class="ph">Reply to AskOptSam</span>
+          <svg class="ic sm" style="color:#0A5FF2"><use href="#i-mic"/></svg>
+          <div class="send" style="width:38px;height:38px"><svg class="ic xs"><use href="#i-send"/></svg></div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>"Call emergency services" → "Call 112".</b> With a sub-label naming the country. A CTA that hides its number makes people hesitate at exactly the wrong moment.</li>
+        <li class="fix"><b>Tap target order is deliberate:</b> call (red), then nearest care (outline), then keep chatting (text). Three levels, one thumb reach.</li>
+        <li class="fix"><b>"Find eye care near me" now has a destination</b> — it opens the map/list sheet. In the old spec it was a button with nothing behind it.</li>
+        <li class="fix"><b>Warning is on a surface, not a bubble.</b> It has a mascot avatar, a 1.4px amber border and its own card, so it does not read as another chat message that can be scrolled past.</li>
+        <li class="good"><b>Kept:</b> the exact wording of the safety copy. It is calm, specific, and tells you not to wait.</li>
+      </ul>
+      <h3>Rules</h3>
+      <ul>
+        <li>Danger surface <code>#C4262B</code> with white 15.5/700 = 5.7:1. The lighter <code>#E5484D</code> was 3.9:1 and failed at this size.</li>
+        <li>Trigger set (vision loss, flashes, curtain, trauma, chemical splash, pain with redness) is server-side so it can be updated without an app release.</li>
+        <li>Offline → the call button stays live; the phone dialler needs no network.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 11 OFFLINE ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p0">P0 · fixed</span><h2>11 · Offline</h2></div>
+  <p class="sheet-sub">Same screen as the original, with the safety text no longer pretending to be a reply to a message that never sent — and the composer back to one layout.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr chat-bg">
+        <div class="row" style="height:58px;padding:0 14px;gap:10px;background:#fff;border-bottom:1px solid #EDF1F9">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+          <div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#0B1229">AskOptSam</div>
+          <svg class="ic sm" style="color:#3A4763"><use href="#i-plus"/></svg>
+        </div>
+
+        <div class="row" style="gap:9px;background:#0B1229;margin:12px 14px 0;border-radius:14px;padding:11px 13px">
+          <svg class="ic sm" style="color:#9AA9C8;flex:none"><use href="#i-wifioff"/></svg>
+          <span style="font-size:13px;line-height:1.4;font-weight:600;color:#E4EAF8">You’re offline. Messages will send when you’re back online.</span>
+        </div>
+
+        <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px">
+          <div style="align-self:flex-end;max-width:86%">
+            <div class="bubble me" style="opacity:.72">How often should I get an eye test?</div>
+            <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px">
+              <span style="font-size:12px;font-weight:700;color:#A11F24">Not sent</span>
+              <span style="font-size:12px;font-weight:700;color:#0A5FF2">Retry</span>
+            </div>
+          </div>
+
+          <div style="background:#FFF8E6;border:1.4px solid #EFC46B;border-radius:16px;padding:13px 14px">
+            <div class="row" style="gap:6px;margin-bottom:6px">
+              <svg class="ic xs" style="color:#A11F24"><use href="#i-alert"/></svg>
+              <span style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#A11F24">Safety note</span>
+            </div>
+            <div style="font-size:14px;line-height:1.5;font-weight:500;color:#4A3410">If your symptoms are sudden or severe, don’t wait for the app. Call 112 or go to an eye clinic.</div>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="composer">
+          <svg class="ic sm" style="color:#8A96AD"><use href="#i-plus"/></svg>
+          <span class="ph">Reply to AskOptSam</span>
+          <svg class="ic sm" style="color:#0A5FF2"><use href="#i-mic"/></svg>
+          <div class="send" style="width:38px;height:38px;background:#8A96AD"><svg class="ic xs"><use href="#i-send"/></svg></div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>The safety card is labelled "Safety note".</b> Previously it sat in the message stream with no avatar and no label, directly under an unsent message — so it read as an answer to a question the server never received.</li>
+        <li class="fix"><b>The composer is complete again</b> (attach, mic, send), with send disabled at <code>#8A96AD</code>. The old offline frame had lost both controls, which is how you get a bug report about a missing mic.</li>
+        <li class="fix"><b>Unsent bubble is dimmed</b> with "Not sent · Retry" beneath it, right-aligned. Retry is a 44px target and resends the same message id, so no duplicate appears.</li>
+        <li class="fix"><b>Drafts survive.</b> Killing the app offline must not lose the question — it is written to disk before the send attempt.</li>
+      </ul>
+      <h3>Rules</h3>
+      <ul>
+        <li>Banner is one line of text plus icon, 3s after reconnect it disappears.</li>
+        <li>Offline is detected by a failed request, not by a connectivity plugin alone — captive portals lie.</li>
+        <li>Emergency numbers still work: the 112 action never checks the network.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 12 LIBRARY ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · fixed</span><h2>12 · Library</h2></div>
+  <p class="sheet-sub">Four articles, four identical book glyphs in the original. The icon should tell you what the article is before you read the title.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft">
+        <div class="row" style="height:64px;padding:0 18px">
+          <div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:#0B1229">Library</div>
+        </div>
+
+        <div style="margin:0 18px">
+          <div class="field" style="height:48px;font-size:15px"><svg class="ic sm" style="color:#8A96AD"><use href="#i-search"/></svg>Search the library</div>
+        </div>
+
+        <div style="display:flex;gap:7px;padding:12px 18px 0;overflow:hidden">
+          <div class="chip on" style="height:34px"><svg class="ic"><use href="#i-check"/></svg>All</div>
+          <div class="chip" style="height:34px">Basics</div>
+          <div class="chip" style="height:34px">Symptoms</div>
+          <div class="chip" style="height:34px">Eye care</div>
+        </div>
+
+        <div style="padding:14px 18px 0;display:flex;flex-direction:column;gap:8px">
+          <div class="row card" style="padding:12px;gap:12px">
+            <div style="width:46px;height:46px;border-radius:14px;background:#EDF3FE;color:#0A5FF2;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="#i-eye"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14.5px;font-weight:700;color:#0B1229;letter-spacing:-.1px">Understanding dry eyes</div>
+              <div class="tiny" style="color:#6E7B93;margin-top:2px">Basics · 3 min read</div>
+            </div>
+            <svg class="ic xs" style="color:#C7DAFB;margin-top:4px"><use href="#i-next"/></svg>
+          </div>
+
+          <div class="row card" style="padding:12px;gap:12px">
+            <div style="width:46px;height:46px;border-radius:14px;background:#EDF3FE;color:#0A5FF2;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="#i-monitor"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14.5px;font-weight:700;color:#0B1229;letter-spacing:-.1px">Looking after your eyes at a screen</div>
+              <div class="tiny" style="color:#6E7B93;margin-top:2px">Eye care · 4 min read</div>
+            </div>
+            <svg class="ic xs" style="color:#C7DAFB;margin-top:4px"><use href="#i-next"/></svg>
+          </div>
+
+          <div class="row card" style="padding:12px;gap:12px">
+            <div style="width:46px;height:46px;border-radius:14px;background:#EDF3FE;color:#0A5FF2;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="#i-doc"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14.5px;font-weight:700;color:#0B1229;letter-spacing:-.1px">What an eye test checks</div>
+              <div class="tiny" style="color:#6E7B93;margin-top:2px">Basics · 3 min read</div>
+            </div>
+            <svg class="ic xs" style="color:#C7DAFB;margin-top:4px"><use href="#i-next"/></svg>
+          </div>
+
+          <div class="row card" style="padding:12px;gap:12px">
+            <div style="width:46px;height:46px;border-radius:14px;background:#EDF3FE;color:#0A5FF2;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="#i-cross"/></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14.5px;font-weight:700;color:#0B1229;letter-spacing:-.1px">When to see an eye doctor</div>
+              <div class="tiny" style="color:#6E7B93;margin-top:2px">Symptoms · 2 min read</div>
+            </div>
+            <svg class="ic xs" style="color:#C7DAFB;margin-top:4px"><use href="#i-next"/></svg>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+          <div class="tab"><svg class="ic"><use href="#i-eye"/></svg>aEye</div>
+          <div class="tab on"><svg class="ic"><use href="#i-book"/></svg>Library</div>
+          <div class="tab"><svg class="ic"><use href="#i-gear"/></svg>Settings</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>Distinct glyphs per article</b> — eye (dry eyes), screen (screen time), document (eye test), medical cross (see a doctor). One book icon on four cards taught nothing.</li>
+        <li class="fix"><b>Category moved into the row</b> ("Basics · 3 min") so the reader knows what they are opening without a second filter pass.</li>
+        <li class="fix"><b>The floating "Ask AskOptSam" button is gone.</b> It floated over the last card and duplicated the Home composer. Asking lives on Home and in every chat.</li>
+        <li class="fix"><b>Bottom tab added</b> — the previous library screen had only a back chevron, so it was not part of any navigation model.</li>
+      </ul>
+      <h3>Empty + loading states (specified, not drawn)</h3>
+      <ul>
+        <li>Search with no match: keep the query visible, then "No articles match ‘glaucoma’ yet." + <em>Ask AskOptSam about it</em> button. Never an empty white page.</li>
+        <li>Loading: 4 skeleton rows at 46 + 2 × 14px, no spinner over content.</li>
+        <li>Offline: cached articles stay readable, with a one-line "Saved copy" tag per row.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 13 AEYE ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · filled in</span><h2>13 · aEye</h2></div>
+  <p class="sheet-sub">The original spec shipped this screen as a dashed box reading "[Your existing aEye content stays here, unchanged]". A spec that says "unchanged" for a whole screen is a hole in the review.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft">
+        <div class="row" style="height:62px;padding:0 18px;gap:10px">
+          <svg class="ic" style="color:#0A5FF2"><use href="#i-back"/></svg>
+          <div style="flex:1;font-size:19px;font-weight:800;letter-spacing:-.4px;color:#0B1229">aEye</div>
+          <svg class="ic sm" style="color:#3A4763"><use href="#i-clock"/></svg>
+        </div>
+
+        <div style="margin:0 18px;background:#E8F0FF;border-radius:20px;padding:16px">
+          <div class="row" style="gap:12px;align-items:flex-start">
+            <svg class="mascot" width="46" height="46" style="flex:none"><use href="#mascot-s"/></svg>
+            <div style="flex:1">
+              <div style="font-size:15.5px;font-weight:800;color:#0B1229;letter-spacing:-.2px">A second pair of eyes</div>
+              <div style="font-size:13px;line-height:1.45;color:#3A4763;font-weight:500;margin-top:3px">Photograph your eye in good light. aEye describes what it sees and what is worth asking a doctor.</div>
+            </div>
+          </div>
+          <div class="btn primary" style="margin-top:14px;height:48px;font-size:15px"><svg class="ic sm"><use href="#i-camera"/></svg>Start a check</div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin:10px 18px 0">
+          <div class="card" style="flex:1;padding:12px;display:flex;flex-direction:column;gap:6px">
+            <svg class="ic sm" style="color:#0A5FF2"><use href="#i-sparkle"/></svg>
+            <span style="font-size:13.5px;font-weight:700;color:#111A33;line-height:1.3">Describe what I see</span>
+          </div>
+          <div class="card" style="flex:1;padding:12px;display:flex;flex-direction:column;gap:6px">
+            <svg class="ic sm" style="color:#0A5FF2"><use href="#i-doc"/></svg>
+            <span style="font-size:13.5px;font-weight:700;color:#111A33;line-height:1.3">Read a result with me</span>
+          </div>
+        </div>
+
+        <div style="padding:18px 18px 0"><div class="sect">Recent</div></div>
+        <div style="margin:8px 18px 0" class="card">
+          <div class="srow" style="padding:13px 14px">
+            <div style="width:34px;height:34px;border-radius:10px;background:#EDF3FE;color:#0A5FF2;display:grid;place-items:center;flex:none"><svg class="ic xs"><use href="#i-eye"/></svg></div>
+            <div class="lb" style="font-size:14px">Left eye<span class="sub2">Today · saved on this phone</span></div>
+            <span style="font-size:10.5px;font-weight:800;color:#1F8A54;background:#E6F4EC;border-radius:999px;padding:4px 8px">Saved</span>
+          </div>
+          <div class="srow" style="padding:13px 14px">
+            <div style="width:34px;height:34px;border-radius:10px;background:#EDF3FE;color:#0A5FF2;display:grid;place-items:center;flex:none"><svg class="ic xs"><use href="#i-doc"/></svg></div>
+            <div class="lb" style="font-size:14px">Eye test report<span class="sub2">Mon · shared with Dr. Mwangi</span></div>
+            <span style="font-size:10.5px;font-weight:800;color:#0747C4;background:#E4EEFF;border-radius:999px;padding:4px 8px">Shared</span>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="tiny" style="text-align:center;padding:0 24px 12px;color:#6E7B93;line-height:1.45">aEye helps you describe what you see. It doesn’t diagnose, and it can’t replace an eye test.</div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+          <div class="tab on"><svg class="ic"><use href="#i-eye"/></svg>aEye</div>
+          <div class="tab"><svg class="ic"><use href="#i-book"/></svg>Library</div>
+          <div class="tab"><svg class="ic"><use href="#i-gear"/></svg>Settings</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>What this screen has to say</h3>
+      <ul>
+        <li><b>One primary action</b> (start a check) and two typed exits — describe a symptom, or read an existing report. These map to the screens already in the build (camera, describe, read).</li>
+        <li><b>Claims are bounded in the first sentence:</b> "describes what it sees and what is worth asking a doctor". No diagnosis language anywhere on the screen, including the disclaimer at the bottom.</li>
+        <li><b>Recent checks carry a state</b> — Saved (on device) vs Shared (with a named doctor). That distinction is the whole privacy story in one word.</li>
+      </ul>
+      <h3>Still to design</h3>
+      <ul>
+        <li>Camera guidance overlay: distance, light, blink, and a retake rule.</li>
+        <li>The result sheet: what aEye found, what it means, "ask a doctor if…", and a share action.</li>
+        <li>Consent before the first photo, and what is uploaded vs kept on device.</li>
+      </ul>
+      <div class="rule">
+        <b>Why it matters here:</b> this is the tab that differentiates the product from a chat wrapper. It cannot be a dashed box in the spec that the team builds from.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 14 SETTINGS ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge p1">P1 · fixed</span><h2>14 · Settings</h2></div>
+  <p class="sheet-sub">Toggle labels that say what they notify, an honest state when the OS has blocked notifications, the comfort themes the app already ships, and the two destructive actions the copy promises.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft">
+        <div class="row" style="height:58px;padding:0 18px">
+          <div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:#0B1229">Settings</div>
+        </div>
+
+        <div style="padding:0 18px">
+          <div class="sect" style="margin-bottom:7px">Language</div>
+          <div class="card row" style="padding:11px 13px">
+            <span style="flex:1;font-size:15px;font-weight:600;color:#111A33">App language</span>
+            <span style="display:inline-flex;background:#EDF3FE;border-radius:999px;padding:3px">
+              <span style="font-size:12.5px;font-weight:800;color:#fff;background:#0A5FF2;border-radius:999px;padding:6px 12px">EN</span>
+              <span style="font-size:12.5px;font-weight:700;color:#3A4763;padding:6px 12px">SW</span>
+            </span>
+          </div>
+
+          <div class="sect" style="margin:16px 0 7px">About you</div>
+          <div class="card">
+            <div class="srow" style="padding:12px 13px"><span class="lb" style="font-size:14.5px">Eye-health level</span><span class="vl" style="font-size:13px">I know a little</span><svg class="ic xs" style="color:#C7DAFB"><use href="#i-next"/></svg></div>
+            <div class="srow" style="padding:12px 13px"><span class="lb" style="font-size:14.5px">Help topics</span><span class="vl" style="font-size:13px">Symptoms</span><svg class="ic xs" style="color:#C7DAFB"><use href="#i-next"/></svg></div>
+          </div>
+
+          <div class="sect" style="margin:16px 0 7px">Notifications</div>
+          <div class="row" style="gap:8px;background:#FFF8E6;border:1px solid #EFC46B;border-radius:13px;padding:9px 11px;margin-bottom:7px">
+            <svg class="ic xs" style="color:#A11F24;flex:none"><use href="#i-bell"/></svg>
+            <span style="flex:1;font-size:11.5px;line-height:1.4;font-weight:600;color:#4A3410">Blocked by your phone. <b style="color:#0A5FF2">Open phone settings</b></span>
+          </div>
+          <div class="card">
+            <div class="srow" style="padding:11px 13px"><div class="lb" style="font-size:14.5px">Reminders<span class="sub2">The 20-20-20 screen break</span></div><span class="tg locked"></span></div>
+            <div class="srow" style="padding:11px 13px"><div class="lb" style="font-size:14.5px">New articles<span class="sub2">New in the Library, at most weekly</span></div><span class="tg locked"></span></div>
+            <div class="srow" style="padding:11px 13px"><div class="lb" style="font-size:14.5px">Chat replies<span class="sub2">When an answer you left is ready</span></div><span class="tg off locked"></span></div>
+          </div>
+
+          <div class="sect" style="margin:16px 0 7px">Comfort</div>
+          <div class="card row" style="padding:9px 11px;gap:7px">
+            <span style="flex:1;font-size:13px;font-weight:700;color:#fff;background:#0A5FF2;border-radius:11px;padding:9px 0;text-align:center">Daylight</span>
+            <span style="flex:1;font-size:13px;font-weight:700;color:#fff;background:#08102F;border-radius:11px;padding:9px 0;text-align:center">Midnight</span>
+            <span style="flex:1;font-size:13px;font-weight:700;color:#000;background:#FFE000;border-radius:11px;padding:9px 0;text-align:center">Amber</span>
+          </div>
+
+          <div class="sect" style="margin:16px 0 7px">Privacy</div>
+          <div class="card">
+            <div class="srow" style="padding:12px 13px"><span class="lb" style="font-size:14.5px;color:#A11F24">Delete all conversations</span><svg class="ic xs" style="color:#C7DAFB"><use href="#i-next"/></svg></div>
+            <div class="srow" style="padding:12px 13px"><span class="lb" style="font-size:14.5px">Delete my account</span><svg class="ic xs" style="color:#C7DAFB"><use href="#i-next"/></svg></div>
+          </div>
+        </div>
+
+        <div class="grow"></div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ic"><use href="#i-home"/></svg>Home</div>
+          <div class="tab"><svg class="ic"><use href="#i-eye"/></svg>aEye</div>
+          <div class="tab"><svg class="ic"><use href="#i-book"/></svg>Library</div>
+          <div class="tab on"><svg class="ic"><use href="#i-gear"/></svg>Settings</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Fixes</h3>
+      <ul>
+        <li class="fix"><b>"Reminders · Library · Chats" → "Reminders · New articles · Chat replies"</b>, each with a one-line sub-label. The old labels named app sections, not the thing that would arrive.</li>
+        <li class="fix"><b>OS permission is shown, not assumed.</b> If the phone has blocked notifications, the section says so and offers the settings jump — and the three toggles render <em>locked</em> rather than pretending to be off.</li>
+        <li class="fix"><b>A frequency promise</b> ("at most weekly") next to New articles. Nothing loses trust faster than an unannounced daily newsletter.</li>
+        <li class="fix"><b>Comfort modes surfaced.</b> Daylight / Midnight / Amber are already in the build and are the most eye-health-relevant setting in the app; the old spec dropped all three.</li>
+        <li class="fix"><b>"Delete all conversations" is in red</b> (it was black) and now has a sibling: <b>Delete my account</b> — which the create-account copy already promised.</li>
+        <li class="fix"><b>Text size</b> is missing on purpose in this frame — see <b>16 · Open items</b>; it belongs in Comfort and needs its own spec.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 15 DELETE SHEET ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge new">new state</span><h2>15 · Delete everything</h2></div>
+  <p class="sheet-sub">A red row that deletes every conversation should never fire on one tap. Count in the button, scope in the body, the safe choice on the left.</p>
+  <div class="cols">
+    <div class="phone-wrap"><div class="phone">
+      <div class="scr soft" style="position:relative">
+        <div style="filter:blur(.4px);opacity:.5">
+          <div class="row" style="height:58px;padding:0 18px"><div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:#0B1229">Settings</div></div>
+          <div style="padding:0 18px">
+            <div class="sect" style="margin-bottom:7px">Language</div>
+            <div class="card row" style="padding:11px 13px"><span style="flex:1;font-size:15px;font-weight:600">App language</span><span class="vl">EN</span></div>
+            <div class="sect" style="margin:16px 0 7px">Privacy</div>
+            <div class="card">
+              <div class="srow" style="padding:12px 13px"><span class="lb" style="font-size:14.5px;color:#A11F24">Delete all conversations</span></div>
+              <div class="srow" style="padding:12px 13px"><span class="lb" style="font-size:14.5px">Delete my account</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:absolute;inset:0;background:rgba(11,18,41,.45)"></div>
+
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px 26px;box-shadow:0 -12px 40px rgba(11,18,41,.22)">
+          <div style="width:40px;height:4px;border-radius:99px;background:#DDE8FB;margin:0 auto 16px"></div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:42px;height:42px;border-radius:13px;background:#FDE7E8;color:#C4262B;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="#i-trash"/></svg></div>
+            <div style="flex:1">
+              <div style="font-size:17.5px;font-weight:800;letter-spacing:-.3px;color:#0B1229">Delete all conversations?</div>
+              <div style="font-size:13.5px;line-height:1.5;font-weight:500;color:#5A6680;margin-top:5px">12 chats with AskOptSam will be removed from this phone and from your account. Library articles and your settings stay.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <div class="btn line" style="flex:1;height:46px;font-size:14.5px">Keep them</div>
+            <div class="btn danger" style="flex:1.35;height:46px;font-size:14.5px">Delete 12 chats</div>
+          </div>
+          <div class="tiny" style="text-align:center;margin-top:10px;color:#6E7B93">This can’t be undone.</div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h3>Why a sheet, not a dialog</h3>
+      <ul>
+        <li><b>The consequence is readable while the context is still visible:</b> the dimmed Settings page shows where you came from and what else exists.</li>
+        <li><b>The count is in the button</b> — "Delete 12 chats", not "Delete all". The user can see how much they are about to lose.</li>
+        <li><b>Escapes are honest:</b> "Keep them", not "Cancel" — cancel is ambiguous about whether the deletion or the sheet is being cancelled.</li>
+        <li><b>Scope is stated in the body</b>, including what survives (articles, settings, account).</li>
+      </ul>
+      <h3>Rules</h3>
+      <ul>
+        <li>Sheet height is content-driven, max 60% of the screen, scrolls if the OS text size is large.</li>
+        <li>No typed confirmation — this is 12 chats, not an account. Account deletion does ask for the word DELETE.</li>
+        <li>After deleting: back to Home with an empty "Recent", and a 5-second undo snackbar is <em>not</em> offered — undo is a promise the backend cannot keep for cloud data.</li>
+        <li>Destructive button holds <code>#C4262B</code>; the lighter red failed at 14.5px (3.9:1).</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 16 OPEN ITEMS ================= -->
+<section class="sheet">
+  <div class="sheet-hd"><span class="badge keep">scope</span><h2>16 · Open items</h2></div>
+  <p class="sheet-sub">Everything this redraw deliberately leaves out, ordered by what breaks the flow today rather than by effort.</p>
+
+  <table class="gap-tbl">
+    <tr><th>Item</th><th>Why it is open</th><th>Where it starts</th><th>Priority</th></tr>
+    <tr>
+      <td>Vision check flow</td>
+      <td>The onboarding option existed with nothing behind it, so it was removed (screen 02). It is still the second most-requested intent in a screening app.</td>
+      <td>Needs: entry, acuity chart, result, "when to see a doctor"</td>
+      <td><span class="pill must">must</span></td>
+    </tr>
+    <tr>
+      <td>"Find eye care near me" results</td>
+      <td>Two buttons now point at it (screens 10 and 02) and neither has a destination.</td>
+      <td>Needs: permissions, city list, distances, no-results state</td>
+      <td><span class="pill must">must</span></td>
+    </tr>
+    <tr>
+      <td>Swahili copy review</td>
+      <td>Screen 08 is a working translation, not a reviewed one. Clinical terms and reminder wording need a native speaker with health-context knowledge.</td>
+      <td>Strings in <code>l10n.dart</code></td>
+      <td><span class="pill must">must</span></td>
+    </tr>
+    <tr>
+      <td>What triggers each notification</td>
+      <td>Screen 07 shows the inbox, not the send rules. Without them: duplicate reminders, a reminder during a chat, and a "new article" push at 3am.</td>
+      <td>Needs: a table of trigger → channel → quiet hours</td>
+      <td><span class="pill must">must</span></td>
+    </tr>
+    <tr>
+      <td>Empty states</td>
+      <td>Notifications, conversations and library search all have one drawn state only.</td>
+      <td>Copy in 12, layout above</td>
+      <td><span class="pill next">next</span></td>
+    </tr>
+    <tr>
+      <td>Larger text / 200% scaling</td>
+      <td>For an eye-health app this is a core setting, not an accessibility afterthought. Every frame here will need a second pass at 1.3× and 2×.</td>
+      <td>Belongs in Comfort, screen 14</td>
+      <td><span class="pill next">next</span></td>
+    </tr>
+    <tr>
+      <td>aEye camera + result screens</td>
+      <td>Screen 13 is now a real layout, but the check itself, the consent and the result sheet are not drawn.</td>
+      <td>Consent → guidance → result → share</td>
+      <td><span class="pill next">next</span></td>
+    </tr>
+    <tr>
+      <td>Small phones and tablets</td>
+      <td>All frames are 390 × 844. Nothing has been checked at 320px width or at 834px, where the two-column Home would need a different skeleton.</td>
+      <td>320 / 390 / 430 / 834</td>
+      <td><span class="pill later">later</span></td>
+    </tr>
+  </table>
+
+  <div style="display:flex;gap:34px;margin-top:26px">
+    <div style="flex:1">
+      <h3 style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7C88A0;margin:0 0 10px">Decisions taken in this pass</h3>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Brand follows the shipped app: <b>#0A5FF2</b>, Inter, the round big-eye mascot. The teal/mint direction is dropped.</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Emergency line is <b>112</b> (Tanzania) with the country named under the button.</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Four tabs: <b>Home · aEye · Library · Settings</b>; notifications is a bell in Home's header.</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Onboarding is <b>2 steps</b>; the removed step's content became Home's prompts.</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Body text <b>16px</b>, meta 13px, all greys ≥ 4.5:1 on their surface.</li></ul>
+    </div>
+    <div style="flex:1">
+      <h3 style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7C88A0;margin:0 0 10px">To confirm with the team</h3>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Does the account model support <b>Delete account</b> today, or does the row ship disabled?</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Is the notification inbox <b>local or server-backed</b>? "Mark all read" needs a sync rule.</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Are 112 and 999 both printed for visitors across the border, or resolved by locale?</li></ul>
+      <ul class="notes" style="margin:0;padding:0;list-style:none"><li style="font-size:12px">Guest chats: kept on device only, or migrated into the account on sign-in?</li></ul>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid #E9EEF9;margin-top:24px;padding-top:16px;display:flex;justify-content:space-between;align-items:center">
+    <div style="font-size:11px;font-weight:600;color:#7C88A0">AskOptSam · Onboarding &amp; Notifications · spec v2 (fixed) · 16 frames + cover</div>
+    <div style="font-size:11px;font-weight:700;color:#0A5FF2">Editable source: design/spec/onboarding-notifications.html</div>
+  </div>
+</section>
+
+</body>
+</html>

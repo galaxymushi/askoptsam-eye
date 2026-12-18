@@ -3,15 +3,18 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../content/citations.dart';
 import '../eye/services/app_settings.dart';
 import '../eye/services/gemini_http.dart';
 import '../eye/services/gemini_voice.dart';
 import '../eye/services/speech_service.dart';
 import 'contextual_reasoning_engine.dart';
 import 'gemini_live_service.dart';
+import 'hosted_brain.dart';
 
 enum ConciergeAction {
   openEyeNavigate,
@@ -34,12 +37,7 @@ class ConciergeDecision {
   final String? targetObject;
 }
 
-enum ConciergeState {
-  idle,
-  speaking,
-  listening,
-  processing,
-}
+enum ConciergeState { idle, speaking, listening, processing }
 
 abstract class ConciergeNavigator {
   String get currentLanguage;
@@ -57,19 +55,26 @@ class VoiceConciergeService extends ChangeNotifier {
 
   static final VoiceConciergeService instance = VoiceConciergeService._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.optsam.asksam/accessibility');
+  static const MethodChannel _channel = MethodChannel(
+    'com.optsam.asksam/accessibility',
+  );
   static const String _prefHandsFreeKey = 'hands_free_blind_mode';
 
   final SpeechToText _speech = SpeechToText();
-  final ValueNotifier<ConciergeState> state =
-      ValueNotifier<ConciergeState>(ConciergeState.idle);
+  final ValueNotifier<ConciergeState> state = ValueNotifier<ConciergeState>(
+    ConciergeState.idle,
+  );
   final ValueNotifier<String> lastHeard = ValueNotifier<String>('');
   final ValueNotifier<String> statusMessage = ValueNotifier<String>('');
 
   final List<Map<String, dynamic>> _voiceHistory = [];
 
   ConciergeNavigator? _navigator;
+
+  /// Injectable client for the hosted brain; tests replace it.
+  @visibleForTesting
+  http.Client? hostedClient;
+
   bool _speechReady = false;
   bool _handsFreeEnabled = true;
   bool _passiveWakeAllowed = true;
@@ -83,18 +88,18 @@ class VoiceConciergeService extends ChangeNotifier {
   bool _commandDispatched = false;
 
   bool _micGranted = false;
-  bool _overlayGranted = false;
   bool _batteryIgnored = false;
   bool _serviceRunning = false;
 
   bool get handsFreeEnabled => _handsFreeEnabled;
   bool get isActive => state.value != ConciergeState.idle;
   bool get micGranted => _micGranted;
-  bool get overlayGranted => _overlayGranted;
   bool get batteryIgnored => _batteryIgnored;
   bool get serviceRunning => _serviceRunning;
-  bool get allWakePermissionsGranted =>
-      _micGranted && _overlayGranted && _batteryIgnored;
+
+  /// Hands-free wake only needs the microphone. Battery-optimisation state is
+  /// advisory (shown, never required) and no draw-over-apps permission is used.
+  bool get allWakePermissionsGranted => _micGranted;
 
   static String greetingFor(String lang) {
     if (lang == 'en') {
@@ -200,7 +205,10 @@ class VoiceConciergeService extends ChangeNotifier {
       'obsam',
     ];
     for (final t in exactOrPrefixTriggers) {
-      if (norm == t || norm.startsWith('$t ') || norm.contains(' $t') || norm.endsWith(' $t')) {
+      if (norm == t ||
+          norm.startsWith('$t ') ||
+          norm.contains(' $t') ||
+          norm.endsWith(' $t')) {
         return true;
       }
     }
@@ -519,7 +527,6 @@ class VoiceConciergeService extends ChangeNotifier {
   void _applyPermissionsMap(Map<dynamic, dynamic> map) {
     final wasMicGranted = _micGranted;
     _micGranted = map['mic'] == true;
-    _overlayGranted = map['overlay'] == true;
     _batteryIgnored = map['battery'] == true;
     _serviceRunning = map['serviceRunning'] == true;
     notifyListeners();
@@ -549,12 +556,6 @@ class VoiceConciergeService extends ChangeNotifier {
   Future<void> requestIgnoreBatteryOptimizations() async {
     try {
       await _channel.invokeMethod('requestIgnoreBatteryOptimizations');
-    } catch (_) {}
-  }
-
-  Future<void> requestOverlayPermission() async {
-    try {
-      await _channel.invokeMethod('requestOverlayPermission');
     } catch (_) {}
   }
 
@@ -680,9 +681,9 @@ class VoiceConciergeService extends ChangeNotifier {
           localeId: lang == 'en' ? 'en-US' : 'sw-TZ',
           partialResults: true,
           cancelOnError: false,
+          listenFor: const Duration(seconds: 30),
+          pauseFor: const Duration(seconds: 6),
         ),
-        listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 6),
         onResult: (result) {
           if (state.value != ConciergeState.idle) return;
           final words = result.recognizedWords.trim();
@@ -877,9 +878,9 @@ class VoiceConciergeService extends ChangeNotifier {
           localeId: lang == 'en' ? 'en-US' : 'sw-TZ',
           partialResults: true,
           cancelOnError: false,
+          listenFor: const Duration(seconds: 30),
+          pauseFor: const Duration(seconds: 6),
         ),
-        listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 6),
         onResult: (result) {
           if (token != _sessionToken || _commandDispatched) return;
           final words = result.recognizedWords.trim();
@@ -920,9 +921,8 @@ class VoiceConciergeService extends ChangeNotifier {
 
   /// Extracts an optional `[ACTION:...]` tag emitted by the LLM from [reply]
   /// and returns the cleaned spoken text plus the parsed [ConciergeDecision].
-  static ({String spokenText, ConciergeDecision? action}) extractActionFromReply(
-    String reply,
-  ) {
+  static ({String spokenText, ConciergeDecision? action})
+  extractActionFromReply(String reply) {
     final match = RegExp(
       r'\[ACTION:([A-Z_]+)(?::([^\]]+))?\]\s*$',
       caseSensitive: false,
@@ -981,7 +981,12 @@ class VoiceConciergeService extends ChangeNotifier {
   /// optometrist response that always ends with a direct follow-up question
   /// for the blind/low-vision user (or emits an `[ACTION:...]` tag when the
   /// user wants the app to act).
-  Future<String?> _generateFastVoiceReply(String question, String lang) async {
+  /// Builds the spoken reply for a question.
+  ///
+  /// A device/build key gives the fastest path (direct Gemini). Without one it
+  /// asks the same brain that powers the AskOptSam website, so voice mode still
+  /// works in Play builds that ship no key.
+  Future<String?> generateVoiceReply(String question, String lang) async {
     _voiceHistory.add({
       'role': 'user',
       'parts': [
@@ -993,51 +998,49 @@ class VoiceConciergeService extends ChangeNotifier {
     }
 
     ContextualReasoningEngine.instance.updateFromUserInput(question);
-    final contextBlock = ContextualReasoningEngine.instance.getSystemContextBlock(lang);
+    final contextBlock = ContextualReasoningEngine.instance
+        .getSystemContextBlock(lang);
 
     final systemPrompt = lang == 'en'
         ? 'You are AskOptSam in Live Voice Mode, a warm, caring optometrist and JARVIS-like AI '
-            'talking directly by voice to a blind or low-vision person in '
-            'Dar es Salaam (Optsam Eye Care, founded by J.M. Samwel and '
-            'J.M. Emanueli). Rules for voice conversation:\n'
-            '1. Keep your reply brief and natural for speech: 2 to 3 short '
-            'sentences ONLY (maximum 45 words). Never use bullet points, '
-            'numbered lists, asterisks, or markdown.\n'
-            '2. If the user asks you to open the camera/aEye, guide them, read text, '
-            'find an object, or inspect something with the camera, OR if they say '
-            'they cannot see and need visual help now, briefly confirm and append '
-            'EXACTLY ONE tag at the very end: [ACTION:OPEN_EYE_NAVIGATE], '
-            '[ACTION:OPEN_EYE_READ], [ACTION:OPEN_EYE_ASK], [ACTION:FIND:object], '
-            '[ACTION:OPEN_LIBRARY], [ACTION:OPEN_CHAT], '
-            'or [ACTION:OPEN_SETTINGS].\n'
-            '3. Otherwise, ALWAYS end your reply by asking the user ONE direct, helpful '
-            'follow-up question (like a real doctor or JARVIS Voice Mode).$contextBlock'
+              'talking directly by voice to a blind or low-vision person in '
+              'Dar es Salaam (Optsam Eye Care, founded by J.M. Samwel and '
+              'J.M. Emanueli). Rules for voice conversation:\n'
+              '1. Keep your reply brief and natural for speech: 2 to 3 short '
+              'sentences ONLY (maximum 45 words). Never use bullet points, '
+              'numbered lists, asterisks, or markdown.\n'
+              '2. If the user asks you to open the camera/aEye, guide them, read text, '
+              'find an object, or inspect something with the camera, OR if they say '
+              'they cannot see and need visual help now, briefly confirm and append '
+              'EXACTLY ONE tag at the very end: [ACTION:OPEN_EYE_NAVIGATE], '
+              '[ACTION:OPEN_EYE_READ], [ACTION:OPEN_EYE_ASK], [ACTION:FIND:object], '
+              '[ACTION:OPEN_LIBRARY], [ACTION:OPEN_CHAT], '
+              'or [ACTION:OPEN_SETTINGS].\n'
+              '3. Otherwise, ALWAYS end your reply by asking the user ONE direct, helpful '
+              'follow-up question (like a real doctor or JARVIS Voice Mode).$contextBlock'
         : 'Wewe ni AskOptSam kwenye Hali ya Mazungumzo ya Sauti Moja kwa Moja '
-            '(kama JARVIS / ChatGPT Voice Mode), daktari bingwa na rafiki wa macho '
-            'unayeongea kwa sauti na mtu asiyeona au mwenye uoni hafifu '
-            '(Optsam Eye Care, Dar es Salaam). Kanuni za sauti:\n'
-            '1. Jibu kwa ufupi na kwa lugha ya kuongea: sentensi 2 hadi 3 '
-            'fupi TU (isizidi maneno 45). Usitumie orodha, alama za nyota, '
-            'wala markdown.\n'
-            '2. Kama mtumiaji anaomba kufungua kamera/aEye, kuelekezwa njia, kusoma '
-            'maandishi, kutafuta kitu, kuangalia kitu kwenye kamera, au anasema '
-            'haoni na anahitaji msaada wa kuona sasa hivi, thibitisha kwa ufupi '
-            'na uweke tagi MOJA TU mwishoni kabisa: [ACTION:OPEN_EYE_NAVIGATE], '
-            '[ACTION:OPEN_EYE_READ], [ACTION:OPEN_EYE_ASK], [ACTION:FIND:kitu], '
-            '[ACTION:OPEN_LIBRARY], [ACTION:OPEN_CHAT], '
-            'au [ACTION:OPEN_SETTINGS].\n'
-            '3. Vinginevyo, LAZIMA umalizie jibu kwa kumuuliza mtumiaji SWALI MOJA '
-            'la moja kwa moja (kama daktari halisi au JARVIS).$contextBlock';
+              '(kama JARVIS / ChatGPT Voice Mode), daktari bingwa na rafiki wa macho '
+              'unayeongea kwa sauti na mtu asiyeona au mwenye uoni hafifu '
+              '(Optsam Eye Care, Dar es Salaam). Kanuni za sauti:\n'
+              '1. Jibu kwa ufupi na kwa lugha ya kuongea: sentensi 2 hadi 3 '
+              'fupi TU (isizidi maneno 45). Usitumie orodha, alama za nyota, '
+              'wala markdown.\n'
+              '2. Kama mtumiaji anaomba kufungua kamera/aEye, kuelekezwa njia, kusoma '
+              'maandishi, kutafuta kitu, kuangalia kitu kwenye kamera, au anasema '
+              'haoni na anahitaji msaada wa kuona sasa hivi, thibitisha kwa ufupi '
+              'na uweke tagi MOJA TU mwishoni kabisa: [ACTION:OPEN_EYE_NAVIGATE], '
+              '[ACTION:OPEN_EYE_READ], [ACTION:OPEN_EYE_ASK], [ACTION:FIND:kitu], '
+              '[ACTION:OPEN_LIBRARY], [ACTION:OPEN_CHAT], '
+              'au [ACTION:OPEN_SETTINGS].\n'
+              '3. Vinginevyo, LAZIMA umalizie jibu kwa kumuuliza mtumiaji SWALI MOJA '
+              'la moja kwa moja (kama daktari halisi au JARVIS).$contextBlock';
 
     for (final model in const [
       'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
       'gemini-3.5-flash',
     ]) {
-      for (final apiKey in <String>{
-        AppSettings.instance.apiKey,
-        AppSettings.builtInApiKey,
-      }) {
+      for (final apiKey in <String>{AppSettings.instance.apiKey}) {
         if (apiKey.trim().isEmpty) continue;
         try {
           final uri = Uri.https(
@@ -1068,8 +1071,9 @@ class VoiceConciergeService extends ChangeNotifier {
               .timeout(const Duration(seconds: 10));
 
           if (response.statusCode == 200) {
-            final data = jsonDecode(utf8.decode(response.bodyBytes))
-                as Map<String, dynamic>;
+            final data = jsonDecode(
+              utf8.decode(response.bodyBytes),
+            ) as Map<String, dynamic>;
             final candidates = data['candidates'];
             if (candidates is List && candidates.isNotEmpty) {
               final parts = (candidates.first as Map?)?['content']?['parts'];
@@ -1082,10 +1086,9 @@ class VoiceConciergeService extends ChangeNotifier {
                     buf.write(part['text']);
                   }
                 }
-                final reply = buf
-                    .toString()
-                    .replaceAll(RegExp(r'\*\*|__|`+|#+\s*'), '')
-                    .trim();
+                final reply = stripCitations(
+                  buf.toString().replaceAll(RegExp(r'\*\*|__|`+|#+\s*'), ''),
+                ).trim();
                 if (reply.isNotEmpty) {
                   _voiceHistory.add({
                     'role': 'model',
@@ -1101,7 +1104,72 @@ class VoiceConciergeService extends ChangeNotifier {
         } catch (_) {}
       }
     }
+
+    // No key on the device (the normal Play install): use the hosted brain.
+    // The prompt above carries the voice rules, and the endpoint has been
+    // verified to honour the [ACTION:...] tags, so navigation still works.
+    try {
+      final prior = <Map<String, String>>[];
+      for (final turn in _voiceHistory.take(_voiceHistory.length - 1)) {
+        final parts = turn['parts'];
+        if (parts is! List || parts.isEmpty) continue;
+        final part = parts.first;
+        final text = part is Map ? (part['text'] as String? ?? '') : '';
+        if (text.trim().isEmpty) continue;
+        prior.add({
+          'role': turn['role'] == 'model' ? 'assistant' : 'user',
+          'content': text.trim(),
+        });
+      }
+      final hosted = await _hostedVoiceReply(
+        '$systemPrompt\n\nMtumiaji: $question\nJibu:',
+        prior,
+        lang,
+      );
+      final reply = stripCitations(
+        hosted.replaceAll(RegExp(r'\*\*|__|`+|#+\s*'), ''),
+      ).trim();
+      if (reply.isNotEmpty) {
+        _voiceHistory.add({
+          'role': 'model',
+          'parts': [
+            {'text': reply},
+          ],
+        });
+        return reply;
+      }
+    } catch (error) {
+      // Voice mode must never crash because the hosted brain hiccuped; the
+      // caller simply stays silent and the mic reopens.
+      debugPrint('Hosted voice reply failed: $error');
+    }
+
     return null;
+  }
+
+  /// One hosted call, with a single retry for the transient "AI unavailable"
+  /// the website returns when two requests land back to back.
+  Future<String> _hostedVoiceReply(
+    String message,
+    List<Map<String, String>> prior,
+    String lang,
+  ) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await HostedBrain.instance
+            .complete(
+              message: message,
+              prior: prior,
+              lang: lang,
+              client: hostedClient,
+            )
+            .timeout(const Duration(seconds: 20));
+      } on HostedBrainException catch (error) {
+        final retryable = error.kind == 'server' || error.kind == 'rate';
+        if (!retryable || attempt >= 1) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+      }
+    }
   }
 
   /// Processes a spoken command (from microphone or quick voice action)
@@ -1217,13 +1285,14 @@ class VoiceConciergeService extends ChangeNotifier {
         // Generate a fast (~0.8s) ChatGPT-style conversational reply that ends
         // with a direct follow-up question, keep the Voice Mode screen OPEN,
         // speak the entire reply smoothly, and automatically re-open the mic!
-        final fastReply = await _generateFastVoiceReply(q, lang);
+        final fastReply = await generateVoiceReply(q, lang);
         if (token != _sessionToken) return;
 
         if (fastReply != null && fastReply.isNotEmpty) {
           final parsed = extractActionFromReply(fastReply);
-          final spokenReply =
-              parsed.spokenText.isNotEmpty ? parsed.spokenText : fastReply;
+          final spokenReply = parsed.spokenText.isNotEmpty
+              ? parsed.spokenText
+              : fastReply;
           unawaited(
             _navigator?.onAskQuestion(q, precomputedReply: spokenReply),
           );

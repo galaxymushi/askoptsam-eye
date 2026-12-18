@@ -10,8 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// WCAG 2.2 relative luminance of an opaque colour.
 double _luminance(Color color) {
-  double channel(double value) =>
-      value <= 0.03928 ? value / 12.92 : math.pow((value + 0.055) / 1.055, 2.4).toDouble();
+  double channel(double value) => value <= 0.03928
+      ? value / 12.92
+      : math.pow((value + 0.055) / 1.055, 2.4).toDouble();
   return 0.2126 * channel(color.r) +
       0.7152 * channel(color.g) +
       0.0722 * channel(color.b);
@@ -33,13 +34,18 @@ TextStyle _styleOf(WidgetTester tester, String text) {
 void main() {
   final fact = EyeFacts.all.firstWhere((f) => factPhotos.containsKey(f.id));
 
-  Future<void> pumpFact(WidgetTester tester, {required Brightness brightness}) async {
+  Future<void> pumpFact(
+    WidgetTester tester, {
+    required Brightness brightness,
+  }) async {
     // Tall surface so the whole article is laid out: the disclaimer sits at
     // the end of a lazy ListView and would otherwise never be built.
     tester.view.physicalSize = const Size(800, 6000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final theme = brightness == Brightness.light ? AppTheme.light() : AppTheme.dark();
+    final theme = brightness == Brightness.light
+        ? AppTheme.light()
+        : AppTheme.dark();
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
@@ -53,12 +59,14 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    final background =
-        brightness == Brightness.light ? AppColors.page : AppColors.darkPage;
+    final background = brightness == Brightness.light
+        ? AppColors.page
+        : AppColors.darkPage;
     final name = brightness == Brightness.light ? 'light' : 'dark';
 
-    testWidgets('the medical disclaimer is readable ($name theme)',
-        (tester) async {
+    testWidgets('the medical disclaimer is readable ($name theme)', (
+      tester,
+    ) async {
       await pumpFact(tester, brightness: brightness);
       final text = Strings('sw').get('factDisclaimer');
       final style = _styleOf(tester, text);

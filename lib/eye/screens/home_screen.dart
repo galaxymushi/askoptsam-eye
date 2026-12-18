@@ -39,9 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _open(Widget screen) {
     SpeechService.instance.stop();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   Future<void> _handleVoiceIntent(EyeVoiceIntent intent) async {
@@ -53,19 +51,17 @@ class _HomeScreenState extends State<HomeScreen> {
         _open(const AskScreen());
         break;
       case EyeVoiceIntentType.findObject:
-        _open(
-          DescribeScreen(
-            autoStart: true,
-            targetObject: intent.argument,
-          ),
-        );
+        _open(DescribeScreen(autoStart: true, targetObject: intent.argument));
         break;
       case EyeVoiceIntentType.describe:
       case EyeVoiceIntentType.visualQuestion:
         _open(const DescribeScreen(autoStart: true));
         break;
       case EyeVoiceIntentType.repeat:
-        await SpeechService.instance.speak(_settings.strings.homeSpeak, force: true);
+        await SpeechService.instance.speak(
+          _settings.strings.homeSpeak,
+          force: true,
+        );
         break;
       default:
         break;
@@ -124,8 +120,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 16),
                 BottomNote(
                   _settings.autoSpeak ? s.voiceOnNote : s.voiceOffNote,
-                  icon:
-                      _settings.autoSpeak ? Icons.volume_up : Icons.volume_off,
+                  icon: _settings.autoSpeak
+                      ? Icons.volume_up
+                      : Icons.volume_off,
                 ),
                 EyeVoiceCommandBar(onIntent: _handleVoiceIntent),
               ],

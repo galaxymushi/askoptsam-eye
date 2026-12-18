@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -22,11 +22,7 @@ import 'read_screen.dart';
 import 'settings_screen.dart';
 
 class DescribeScreen extends StatefulWidget {
-  const DescribeScreen({
-    super.key,
-    this.autoStart = false,
-    this.targetObject,
-  });
+  const DescribeScreen({super.key, this.autoStart = false, this.targetObject});
 
   final bool autoStart;
   final String? targetObject;
@@ -87,7 +83,9 @@ class _DescribeScreenState extends State<DescribeScreen> {
           }
           // Synthesize the first sentence while the image answer is still
           // streaming, so speech starts as soon as the answer is complete.
-          if (!_prefetched && partial.trim().length >= 15 && RegExp(r'[.!?:]').hasMatch(partial)) {
+          if (!_prefetched &&
+              partial.trim().length >= 15 &&
+              RegExp(r'[.!?:]').hasMatch(partial)) {
             _prefetched = true;
             GeminiVoice.instance.prefetchFirstSentence(partial);
           }
@@ -106,7 +104,8 @@ class _DescribeScreenState extends State<DescribeScreen> {
         });
 
         final isLow = GeminiService.indicatesLowLight(text);
-        final detectedHazard = (text.contains('SIMAMA!') || text.contains('STOP!'))
+        final detectedHazard =
+            (text.contains('SIMAMA!') || text.contains('STOP!'))
             ? 'Immediate Obstacle'
             : null;
         ContextualReasoningEngine.instance.updateFromVisualObservation(
@@ -148,9 +147,7 @@ class _DescribeScreenState extends State<DescribeScreen> {
     if (controller == null) return;
     final s = S.of(context);
     try {
-      await controller.setFlashMode(
-        _torch ? FlashMode.off : FlashMode.torch,
-      );
+      await controller.setFlashMode(_torch ? FlashMode.off : FlashMode.torch);
       if (mounted) setState(() => _torch = !_torch);
     } catch (_) {
       if (mounted) setState(() => _error = s.noFlash);
@@ -163,14 +160,11 @@ class _DescribeScreenState extends State<DescribeScreen> {
     _autoTimer?.cancel();
     if (enabled) {
       SpeechService.instance.speak(s.autoStarted);
-      _autoTimer = Timer.periodic(
-        const Duration(seconds: 3),
-        (_) {
-          if (!_busy && !SpeechService.instance.isSpeaking.value) {
-            _describe();
-          }
-        },
-      );
+      _autoTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (!_busy && !SpeechService.instance.isSpeaking.value) {
+          _describe();
+        }
+      });
     } else {
       SpeechService.instance.speak(s.autoStopped);
     }
@@ -227,19 +221,16 @@ class _DescribeScreenState extends State<DescribeScreen> {
       case EyeVoiceIntentType.ask:
         _autoTimer?.cancel();
         if (!mounted) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const AskScreen()),
-        );
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const AskScreen()));
         break;
       case EyeVoiceIntentType.findObject:
         _autoTimer?.cancel();
         if (!mounted) return;
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) => DescribeScreen(
-              autoStart: true,
-              targetObject: intent.argument,
-            ),
+            builder: (_) =>
+                DescribeScreen(autoStart: true, targetObject: intent.argument),
           ),
         );
         break;
@@ -301,14 +292,11 @@ class _DescribeScreenState extends State<DescribeScreen> {
               SpeechService.instance.isEyeTabActive = true;
               setState(() => _auto = true);
               _autoTimer?.cancel();
-              _autoTimer = Timer.periodic(
-                const Duration(seconds: 3),
-                (_) {
-                  if (!_busy && !SpeechService.instance.isSpeaking.value) {
-                    _describe();
-                  }
-                },
-              );
+              _autoTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+                if (!_busy && !SpeechService.instance.isSpeaking.value) {
+                  _describe();
+                }
+              });
               Future<void>.delayed(const Duration(milliseconds: 350), () {
                 if (mounted && !_busy) _describe();
               });
@@ -376,10 +364,8 @@ class _DescribeScreenState extends State<DescribeScreen> {
               const SizedBox(height: 16),
               if (description != null) ...[
                 FilledButton.icon(
-                  onPressed: () => SpeechService.instance.speak(
-                    description,
-                    force: true,
-                  ),
+                  onPressed: () =>
+                      SpeechService.instance.speak(description, force: true),
                   icon: const Icon(Icons.volume_up, size: 30),
                   label: Text(s.listenAgain),
                   style: FilledButton.styleFrom(

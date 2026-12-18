@@ -22,54 +22,51 @@ class GeminiHttp {
     final ioHttp = HttpClient();
     ioHttp.connectionTimeout = const Duration(seconds: 10);
     ioHttp.idleTimeout = const Duration(seconds: 15);
-    ioHttp.connectionFactory = (
-      Uri uri,
-      String? proxyHost,
-      int? proxyPort,
-    ) async {
-      final host = uri.host;
-      final isSecure = uri.scheme == 'https';
-      final port = uri.hasPort ? uri.port : (isSecure ? 443 : 80);
+    ioHttp.connectionFactory =
+        (Uri uri, String? proxyHost, int? proxyPort) async {
+          final host = uri.host;
+          final isSecure = uri.scheme == 'https';
+          final port = uri.hasPort ? uri.port : (isSecure ? 443 : 80);
 
-      if (proxyHost == null && host.isNotEmpty) {
-        try {
-          final ipv4Addrs = await InternetAddress.lookup(
-            host,
-            type: InternetAddressType.IPv4,
-          ).timeout(const Duration(seconds: 4));
+          if (proxyHost == null && host.isNotEmpty) {
+            try {
+              final ipv4Addrs = await InternetAddress.lookup(
+                host,
+                type: InternetAddressType.IPv4,
+              ).timeout(const Duration(seconds: 4));
 
-          if (ipv4Addrs.isNotEmpty) {
-            final addr = ipv4Addrs.first;
-            if (!isSecure) {
-              return await Socket.startConnect(addr, port);
-            }
-            final futureSecure = () async {
-              final raw = await Socket.connect(
-                addr,
-                port,
-                timeout: const Duration(seconds: 8),
-              );
-              try {
-                return await SecureSocket.secure(
-                  raw,
-                  host: host,
-                ).timeout(const Duration(seconds: 8));
-              } catch (e) {
-                raw.destroy();
-                rethrow;
+              if (ipv4Addrs.isNotEmpty) {
+                final addr = ipv4Addrs.first;
+                if (!isSecure) {
+                  return await Socket.startConnect(addr, port);
+                }
+                final futureSecure = () async {
+                  final raw = await Socket.connect(
+                    addr,
+                    port,
+                    timeout: const Duration(seconds: 8),
+                  );
+                  try {
+                    return await SecureSocket.secure(
+                      raw,
+                      host: host,
+                    ).timeout(const Duration(seconds: 8));
+                  } catch (e) {
+                    raw.destroy();
+                    rethrow;
+                  }
+                }();
+                return ConnectionTask.fromSocket(futureSecure, () {});
               }
-            }();
-            return ConnectionTask.fromSocket(futureSecure, () {});
+            } catch (e) {
+              debugPrint('GeminiHttp IPv4 connect fallback for $host: $e');
+            }
           }
-        } catch (e) {
-          debugPrint('GeminiHttp IPv4 connect fallback for $host: $e');
-        }
-      }
 
-      return isSecure
-          ? SecureSocket.startConnect(host, port)
-          : Socket.startConnect(host, port);
-    };
+          return isSecure
+              ? SecureSocket.startConnect(host, port)
+              : Socket.startConnect(host, port);
+        };
     return IOClient(ioHttp);
   }
 }

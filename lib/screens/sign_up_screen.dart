@@ -4,6 +4,8 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/validators.dart';
+import '../widgets/auth_dashboard.dart';
 import '../widgets/ui.dart';
 import 'privacy_screen.dart';
 import 'welcome_screen.dart';
@@ -24,7 +26,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _name.addListener(_refresh);
+    _email.addListener(_refresh);
+    _password.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    _name.removeListener(_refresh);
+    _email.removeListener(_refresh);
+    _password.removeListener(_refresh);
     _name.dispose();
     _email.dispose();
     _password.dispose();
@@ -41,11 +58,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       setState(() => _error = t.get('typeName'));
       return;
     }
-    if (!email.contains('@') || email.length < 5) {
+    if (!isValidEmail(email)) {
       setState(() => _error = t.get('errorInvalidEmail'));
       return;
     }
-    if (password.length < 8) {
+    if (!isStrongPassword(password)) {
       setState(() => _error = t.get('errorWeakPassword'));
       return;
     }
@@ -77,6 +94,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final t = L10nScope.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final nameOk = _name.text.trim().isNotEmpty;
+    final emailOk = isValidEmail(_email.text);
+    final passOk = isStrongPassword(_password.text);
     return AuthScaffold(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +105,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
             t.get('createYourAccount'),
             style: Theme.of(context).textTheme.displayLarge,
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 20),
+          AccountSetupPanel(
+            steps: [
+              SetupStep(t.get('setupCheckName'), nameOk),
+              SetupStep(t.get('setupCheckEmail'), emailOk),
+              SetupStep(t.get('setupCheckPassword'), passOk),
+              SetupStep(t.get('setupCheckTerms'), _agreed),
+            ],
+          ),
+          const SizedBox(height: 24),
           AppField(
             label: t.get('name'),
             hint: t.get('nameHint'),
@@ -109,6 +138,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
+          const SizedBox(height: 12),
+          PasswordStrengthMeter(password: _password.text),
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -135,8 +166,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                     ),
                     child: _agreed
-                        ? const Icon(Icons.check_rounded,
-                            size: 17, color: Colors.white)
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 17,
+                            color: Colors.white,
+                          )
                         : null,
                   ),
                 ),
@@ -148,14 +182,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       GestureDetector(
                         onTap: () => setState(() => _agreed = !_agreed),
                         child: Text(
-                          t.language == 'sw' ? 'Nakubaliana na ' : 'I agree to the ',
+                          t.language == 'sw'
+                              ? 'Nakubaliana na '
+                              : 'I agree to the ',
                           style: const TextStyle(fontSize: 15, height: 1.35),
                         ),
                       ),
                       InkWell(
                         onTap: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+                            MaterialPageRoute(
+                              builder: (_) => const PrivacyScreen(),
+                            ),
                           );
                         },
                         child: Text(

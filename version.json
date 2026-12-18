@@ -1,8 +1,8 @@
 {
-  "version": "2.4.25",
-  "tagName": "v2.4.25",
-  "title": "AskOptSam v2.4.25 (Mascot ya Awali, Mic Inajizima & Sauti ya Haraka)",
-  "notes": "Mascot imerudishwa kwenye ile ya awali inayofuata kidole, microphone inajizima baada ya sekunde 30 bila wake word, na sauti huanza haraka baada ya utambuzi wa picha kwa sababu sentensi ya kwanza hutengenezwa mapema.",
-  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.25/AskOptSam-v2.4.25.apk",
+  "version": "2.4.26",
+  "tagName": "v2.4.26",
+  "title": "AskOptSam v2.4.26 (Login Salama, Ubongo wa Website, Maandalizi ya Play Store)",
+  "notes": "Login sasa inakataa barua pepe isiyo sahihi, mfano .cok, na nywila dhaifu. Nywila lazima iwe na herufi kubwa, herufi ndogo, namba na alama maalum. AI sasa hutumia ubongo wa website ya AskOptSam. Ufungaji wa chat umewekwa salama kwenye simu. Mascot imeondolewa. Nembo za vyanzo (WHO, NEI, AAO, NHS) ziko juu. AAB ya Google Play imeandaliwa.",
+  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.26/AskOptSam-v2.4.26.apk",
   "pageUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/latest"
 }

@@ -12,6 +12,7 @@ import '../eye/services/gemini_http.dart';
 import '../eye/services/gemini_voice.dart';
 import '../models.dart';
 import 'contextual_reasoning_engine.dart';
+import 'hosted_brain.dart';
 
 class AiException implements Exception {
   const AiException(this.kind, [this.detail = '']);
@@ -30,6 +31,29 @@ class AiService {
   static const _timeout = Duration(seconds: 90);
 
   bool get configured => AppConfig.aiConfigured;
+
+  /// Personalization instruction for the style preset chosen in the chat
+  /// AI settings ('brief' / 'balanced' / 'detailed').
+  static String _styleBlock(String lang) {
+    final isEn = lang.toLowerCase().startsWith('en');
+    switch (AppSettings.instance.responseStyle) {
+      case 'brief':
+        return isEn
+            ? '\n[Reply style: brief and precise. Short direct answers, '
+                  'only the key points, no long introductions.]'
+            : '\n[Mtindo wa majibu: fupi na sahihi. Majibu mafupi ya moja '
+                  'kwa moja, pointi muhimu tu, bila utangulizi mrefu.]';
+      case 'detailed':
+        return isEn
+            ? '\n[Reply style: detailed. Give a structured explanation '
+                  'with steps and useful detail, while staying accurate '
+                  'and safe.]'
+            : '\n[Mtindo wa majibu: ya kina. Toa maelezo yaliyopangwa '
+                  'yaliyo na hatua na undani muhimu, ukiwa sahihi na salama.]';
+      default:
+        return '';
+    }
+  }
 
   String get _base => AppConfig.aiBaseUrl.replaceAll(RegExp(r'/+$'), '');
 
@@ -52,7 +76,15 @@ class AiService {
   }
 
   /// Streams the assistant reply token by token.
-  Stream<String> streamReply(List<ChatMessage> history, {String lang = 'sw'}) async* {
+  ///
+  /// [memoryContext] is the long-term AI memory block built by the chat
+  /// screen (see AiMemoryStore); callers that do not have memory (daily
+  /// briefing generation) simply omit it.
+  Stream<String> streamReply(
+    List<ChatMessage> history, {
+    String lang = 'sw',
+    String memoryContext = '',
+  }) async* {
     if (!configured) {
       throw const AiException('not-configured');
     }
@@ -60,9 +92,13 @@ class AiService {
       throw const AiException('offline');
     }
 
-    final userTurns = history.where((m) => m.isUser && m.text.trim().isNotEmpty).toList();
+    final userTurns = history
+        .where((m) => m.isUser && m.text.trim().isNotEmpty)
+        .toList();
     if (userTurns.isNotEmpty) {
-      ContextualReasoningEngine.instance.updateFromUserInput(userTurns.last.text);
+      ContextualReasoningEngine.instance.updateFromUserInput(
+        userTurns.last.text,
+      );
     }
 
     if (AppConfig.aiProtocol == 'askoptsam') {
@@ -70,21 +106,22 @@ class AiService {
       // with thinkingLevel: MINIMAL (~0.35s time-to-first-token).
       if (AppSettings.instance.isConfigured) {
         try {
-          yield* _streamGeminiDirect(history, lang);
+          yield* _streamGeminiDirect(history, lang, memoryContext);
           return;
         } catch (_) {
           // Fall back to hosted AskOptSam endpoint if direct Gemini fails.
         }
       }
-      yield* _streamAskOptsam(history, lang);
+      yield* _streamAskOptsam(history, lang, memoryContext);
     } else {
-      yield* _streamOpenAi(history);
+      yield* _streamOpenAi(history, lang, memoryContext);
     }
   }
 
   Stream<String> _streamGeminiDirect(
     List<ChatMessage> history,
     String lang,
+    String memoryContext,
   ) async* {
     final turns = history.where((m) => m.text.trim().isNotEmpty).toList();
     if (turns.isEmpty) throw const AiException('server', 'no user message');
@@ -97,21 +134,25 @@ class AiService {
         ],
       });
     }
-    final contextBlock = ContextualReasoningEngine.instance.getSystemContextBlock(lang);
+    final contextBlock = ContextualReasoningEngine.instance
+        .getSystemContextBlock(lang);
     final basePrompt = lang == 'en'
         ? 'You are AskOptSam, the friendly expert optometry and eye-health AI assistant for Optsam Eye Care in Dar es Salaam, Tanzania (founded by J.M. Samwel and J.M. Emanueli). Give clear, accurate, well-structured clinical eye-care guidance in English.'
         : 'Wewe ni AskOptSam, msaidizi mahiri na rafiki wa afya ya macho wa kliniki ya Optsam Eye Care, Dar es Salaam, Tanzania (iliyoanzishwa na J.M. Samwel na J.M. Emanueli). Jibu kwa ufasaha, kwa mpangilio mzuri na kwa Kiswahili sanifu.';
-    final systemPrompt = '$basePrompt$contextBlock';
+    final systemPrompt =
+        '$basePrompt$contextBlock$memoryContext${_styleBlock(lang)}';
 
-    for (final model in const [
+    // The model chosen in the chat AI settings goes first; the rest stay
+    // as fallbacks so a rejected model never blocks the reply.
+    final models = <String>{
+      AppSettings.instance.model,
       'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
       'gemini-3.5-flash',
-    ]) {
-      for (final apiKey in <String>{
-        AppSettings.instance.apiKey,
-        AppSettings.builtInApiKey,
-      }) {
+    }.where((m) => m.trim().isNotEmpty).toList();
+
+    for (final model in models) {
+      for (final apiKey in <String>{AppSettings.instance.apiKey}) {
         if (apiKey.trim().isEmpty) continue;
         try {
           final uri = Uri.https(
@@ -120,7 +161,7 @@ class AiService {
             {'alt': 'sse'},
           );
           final genConfig = <String, dynamic>{
-            'temperature': 0.4,
+            'temperature': AppSettings.instance.temperature,
             'maxOutputTokens': 1024,
             'thinkingConfig': model.startsWith('gemini-2.5')
                 ? const {'thinkingBudget': 0}
@@ -167,8 +208,7 @@ class AiService {
               final data = jsonDecode(payload) as Map<String, dynamic>;
               final candidates = data['candidates'];
               if (candidates is List && candidates.isNotEmpty) {
-                final parts =
-                    (candidates.first as Map?)?['content']?['parts'];
+                final parts = (candidates.first as Map?)?['content']?['parts'];
                 if (parts is List) {
                   for (final part in parts) {
                     if (part is Map &&
@@ -181,8 +221,9 @@ class AiService {
                         yield chunk;
                         if (!prefetchedVoice &&
                             accumulated.length >= 25 &&
-                            (RegExp(r'[.!?]\s').hasMatch(accumulated.toString()) ||
-                             accumulated.length >= 45)) {
+                            (RegExp(r'[.!?]\s')
+                                    .hasMatch(accumulated.toString()) ||
+                                accumulated.length >= 45)) {
                           prefetchedVoice = true;
                           GeminiVoice.instance.prefetchFirstSentence(
                             accumulated.toString(),
@@ -229,89 +270,43 @@ class AiService {
 
   /// Hosted AskOptsam assistant (same persona, sources and guardrails as the
   /// web app). Server-sent events: meta, token, done, error.
-  Stream<String> _streamAskOptsam(List<ChatMessage> history, String lang) async* {
+  Stream<String> _streamAskOptsam(
+    List<ChatMessage> history,
+    String lang,
+    String memoryContext,
+  ) async* {
     final turns = history.where((m) => m.text.trim().isNotEmpty).toList();
     final cut = turns.lastIndexWhere((m) => m.isUser);
     if (cut < 0) throw const AiException('server', 'no user message');
 
     final prior = turns
         .sublist(0, cut)
-        .map((m) => {
-              'role': m.isUser ? 'user' : 'assistant',
-              'content': m.text.trim(),
-            })
+        .map(
+          (m) => {
+            'role': m.isUser ? 'user' : 'assistant',
+            'content': m.text.trim(),
+          },
+        )
         .toList();
 
-    final client = http.Client();
+    // The one brain that already powers the AskOptSam website. Keeping the
+    // call here means no Gemini key ships in the APK.
     try {
-      final request = http.Request('POST', Uri.parse('$_base/api/chat'))
-        ..headers.addAll({
-          'Content-Type': 'application/json',
-          'Accept': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-        })
-        ..body = jsonEncode({
-          'message': turns[cut].text.trim(),
-          'history': prior,
-          'lang': lang == 'en' ? 'en' : 'sw',
-        });
-
-      final response =
-          await client.send(request).timeout(const Duration(seconds: 12));
-
-      if (response.statusCode == 401 || response.statusCode == 403) {
-        throw const AiException('auth');
-      }
-      if (response.statusCode == 429) {
-        throw const AiException('rate');
-      }
-      if (response.statusCode >= 400) {
-        final body = await response.stream.bytesToString();
-        throw AiException('server', '${response.statusCode} $body');
-      }
-
-      var emitted = 0;
-      final lines = response.stream
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .timeout(_timeout);
-
-      await for (final (event, payload) in _sseFrames(lines)) {
-        if (event == 'token') {
-          final delta = _field(payload, 'delta');
-          if (delta != null && delta.isNotEmpty) {
-            emitted += delta.length;
-            yield delta;
-          }
-        } else if (event == 'done' && emitted == 0) {
-          final text = _field(payload, 'text');
-          if (text != null && text.isNotEmpty) {
-            emitted += text.length;
-            yield text;
-          }
-        } else if (event == 'error') {
-          throw AiException(
-            'server',
-            _field(payload, 'message') ?? 'stream error',
-          );
-        }
-      }
-
-      if (emitted == 0) {
-        throw const AiException('server', 'empty response');
-      }
-    } on SocketException {
-      throw const AiException('offline');
-    } on http.ClientException {
-      throw const AiException('offline');
-    } on TimeoutException {
-      throw const AiException('offline');
-    } finally {
-      client.close();
+      yield* HostedBrain.instance.stream(
+        message: '${turns[cut].text.trim()}$memoryContext${_styleBlock(lang)}',
+        prior: prior.cast<Map<String, String>>(),
+        lang: lang,
+      );
+    } on HostedBrainException catch (error) {
+      throw AiException(error.kind, error.detail);
     }
   }
 
-  Stream<String> _streamOpenAi(List<ChatMessage> history) async* {
+  Stream<String> _streamOpenAi(
+    List<ChatMessage> history,
+    String lang,
+    String memoryContext,
+  ) async* {
     final client = http.Client();
     try {
       final request = http.Request('POST', Uri.parse('$_base/chat/completions'))
@@ -323,18 +318,25 @@ class AiService {
         ..body = jsonEncode({
           'model': AppConfig.aiModel,
           'stream': true,
-          'temperature': 0.6,
+          'temperature': AppSettings.instance.temperature,
           'messages': [
-            {'role': 'system', 'content': AppConfig.aiSystemPrompt},
-            ...history.map((m) => {
-                  'role': m.isUser ? 'user' : 'assistant',
-                  'content': m.text,
-                }),
+            {
+              'role': 'system',
+              'content':
+                  '${AppConfig.aiSystemPrompt}$memoryContext${_styleBlock(lang)}',
+            },
+            ...history.map(
+              (m) => {
+                'role': m.isUser ? 'user' : 'assistant',
+                'content': m.text,
+              },
+            ),
           ],
         });
 
-      final response =
-          await client.send(request).timeout(const Duration(seconds: 12));
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 12));
 
       if (response.statusCode == 401 || response.statusCode == 403) {
         throw const AiException('auth');
@@ -348,10 +350,11 @@ class AiService {
       }
 
       final buffer = StringBuffer();
-      await for (final chunk in response.stream
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .timeout(_timeout)) {
+      await for (final chunk
+          in response.stream
+              .transform(utf8.decoder)
+              .transform(const LineSplitter())
+              .timeout(_timeout)) {
         if (!chunk.startsWith('data:')) continue;
         final payload = chunk.substring(5).trim();
         if (payload.isEmpty) continue;
@@ -382,35 +385,6 @@ class AiService {
       throw const AiException('offline');
     } finally {
       client.close();
-    }
-  }
-
-  static Stream<(String, String)> _sseFrames(Stream<String> lines) async* {
-    var event = 'message';
-    var data = StringBuffer();
-    await for (final line in lines) {
-      if (line.isEmpty) {
-        if (data.isNotEmpty) yield (event, data.toString());
-        event = 'message';
-        data = StringBuffer();
-        continue;
-      }
-      if (line.startsWith('event:')) {
-        event = line.substring(6).trim();
-      } else if (line.startsWith('data:')) {
-        data.write(line.substring(5).trim());
-      }
-    }
-    if (data.isNotEmpty) yield (event, data.toString());
-  }
-
-  static String? _field(String payload, String key) {
-    try {
-      final json = jsonDecode(payload);
-      final value = json is Map ? json[key] : null;
-      return value is String ? value : null;
-    } catch (_) {
-      return null;
     }
   }
 }

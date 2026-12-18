@@ -1,4 +1,4 @@
-﻿// Content for AskOptSam Eye Facts Library.
+// Content for AskOptSam Eye Facts Library.
 //
 // 28 evidence-based clinical eye topics written with comprehensive medical accuracy
 // in both Kiswahili and English.
@@ -41,10 +41,16 @@ class EyeFact {
     this.actionsEn,
     this.whenToSeeDoctorSw,
     this.whenToSeeDoctorEn,
+    this.imageUrl,
   });
 
   final String id;
   final FactArt art;
+
+  /// Remote photo for facts uploaded after release (see
+  /// RemoteFactsService). Bundled facts leave this null and use the local
+  /// licensed assets in fact_photos.dart instead.
+  final String? imageUrl;
   final String titleSw;
   final String titleEn;
   final String bodySw;
@@ -69,13 +75,14 @@ class EyeFact {
   String title(String lang) => lang == 'sw' ? titleSw : titleEn;
   String body(String lang) => lang == 'sw' ? bodySw : bodyEn;
   String tip(String lang) => lang == 'sw' ? tipSw : tipEn;
-  String? whatIsIt(String lang) =>
-      lang == 'sw' ? (whatIsItSw ?? explanationSw) : (whatIsItEn ?? explanationEn);
+  String? whatIsIt(String lang) => lang == 'sw'
+      ? (whatIsItSw ?? explanationSw)
+      : (whatIsItEn ?? explanationEn);
   List<String>? causes(String lang) => lang == 'sw' ? causesSw : causesEn;
-  String? explanation(String lang) =>
-      lang == 'sw' ? (explanationSw ?? whatIsItSw) : (explanationEn ?? whatIsItEn);
-  List<String>? symptoms(String lang) =>
-      lang == 'sw' ? symptomsSw : symptomsEn;
+  String? explanation(String lang) => lang == 'sw'
+      ? (explanationSw ?? whatIsItSw)
+      : (explanationEn ?? whatIsItEn);
+  List<String>? symptoms(String lang) => lang == 'sw' ? symptomsSw : symptomsEn;
   List<String>? avoid(String lang) => lang == 'sw' ? avoidSw : avoidEn;
   List<String>? actions(String lang) => lang == 'sw' ? actionsSw : actionsEn;
   String? whenToSeeDoctor(String lang) =>
@@ -85,10 +92,14 @@ class EyeFact {
 class EyeFacts {
   EyeFacts._();
 
-  static EyeFact forDay(DateTime day) {
+  static EyeFact forDay(DateTime day) => forDayIn(all, day);
+
+  /// Same rotation as [forDay], over a caller-provided list (the merged
+  /// bundled + remote facts shown in the library).
+  static EyeFact forDayIn(List<EyeFact> facts, DateTime day) {
     final today = DateTime.utc(day.year, day.month, day.day);
     final days = today.difference(DateTime.utc(2020, 1, 1)).inDays;
-    return all[days % all.length];
+    return facts[days % facts.length];
   }
 
   static List<EyeFact> afterToday(DateTime day, {int count = 6}) {
@@ -1759,10 +1770,10 @@ class EyeFacts {
       whenToSeeDoctorSw: 'Ukiona mtoto ana ugumu wowote wa kuona ubao, anakonyeza macho, au jicho linapinda kuelekea ndani au nje, mpeleke kwa daktari wa macho mara moja.',
       whenToSeeDoctorEn: 'Book an immediate pediatric eye appointment if your child squints, turns their head sideways to read, or has any visible eye misalignment.',
     ),
-
   ];
 
   /// The thirty facts of the Maktaba Mpya, kept in their own file.
-  static final List<EyeFact> all =
-      List<EyeFact>.unmodifiable(EyeFactsExtra.all);
+  static final List<EyeFact> all = List<EyeFact>.unmodifiable(
+    EyeFactsExtra.all,
+  );
 }

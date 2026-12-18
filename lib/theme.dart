@@ -28,32 +28,67 @@ class AppColors {
   static const darkText = Color(0xFFF4F7FF);
 }
 
+/// Typography system: two families, each with one job.
+///
+/// - [display] (Poppins): screen titles, hero headings and big numbers.
+///   Geometric and warm, so the app reads friendly-professional instead of
+///   generic.
+/// - [body] (Inter): every paragraph, label, caption and control. Built for
+///   long-form clinical text and small sizes, and it carries Kiswahili
+///   comfortably.
+///
+/// Both are bundled (no network, no APK size change): Inter was already in
+/// use, Poppins was already in assets/fonts.
+class AppType {
+  AppType._();
+
+  static const display = 'Poppins';
+  static const body = 'Inter';
+
+  /// Heading style in the display face. Use for anything 20 px and up that
+  /// acts as a screen or section title.
+  static TextStyle heading(
+    double size,
+    FontWeight weight,
+    Color color, {
+    double height = 1.2,
+    double spacing = -0.4,
+  }) => TextStyle(
+    fontFamily: display,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+    letterSpacing: spacing,
+  );
+}
+
 class AppTheme {
   AppTheme._();
 
   static const _font = 'Inter';
 
   static ThemeData light() => _build(
-        brightness: Brightness.light,
-        page: AppColors.page,
-        text: AppColors.navy,
-        muted: AppColors.muted,
-        border: AppColors.border,
-        fieldFill: AppColors.fieldFill,
-        chip: AppColors.chip,
-        navBorder: AppColors.navBorder,
-      );
+    brightness: Brightness.light,
+    page: AppColors.page,
+    text: AppColors.navy,
+    muted: AppColors.muted,
+    border: AppColors.border,
+    fieldFill: AppColors.fieldFill,
+    chip: AppColors.chip,
+    navBorder: AppColors.navBorder,
+  );
 
   static ThemeData dark() => _build(
-        brightness: Brightness.dark,
-        page: AppColors.darkPage,
-        text: AppColors.darkText,
-        muted: AppColors.darkMuted,
-        border: AppColors.darkBorder,
-        fieldFill: AppColors.darkSurface,
-        chip: AppColors.darkSurface,
-        navBorder: AppColors.darkBorder,
-      );
+    brightness: Brightness.dark,
+    page: AppColors.darkPage,
+    text: AppColors.darkText,
+    muted: AppColors.darkMuted,
+    border: AppColors.darkBorder,
+    fieldFill: AppColors.darkSurface,
+    chip: AppColors.darkSurface,
+    navBorder: AppColors.darkBorder,
+  );
 
   static ThemeData _build({
     required Brightness brightness,
@@ -91,23 +126,56 @@ class AppTheme {
       splashFactory: InkSparkle.splashFactory,
     );
 
-    TextStyle style(double size, FontWeight weight, Color color,
-            {double height = 1.3, double spacing = 0}) =>
-        TextStyle(
-          fontFamily: _font,
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          height: height,
-          letterSpacing: spacing,
-        );
+    TextStyle style(
+      double size,
+      FontWeight weight,
+      Color color, {
+      double height = 1.3,
+      double spacing = 0,
+      String family = AppType.body,
+    }) => TextStyle(
+      fontFamily: family,
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      letterSpacing: spacing,
+    );
 
     return base.copyWith(
       textTheme: TextTheme(
-        displayLarge: style(32, FontWeight.w800, text, height: 1.15, spacing: -0.7),
-        headlineLarge: style(32, FontWeight.w800, text, height: 1.15, spacing: -0.6),
-        headlineMedium: style(26, FontWeight.w700, text, height: 1.2, spacing: -0.4),
-        titleLarge: style(20, FontWeight.w700, text, height: 1.25),
+        displayLarge: style(
+          32,
+          FontWeight.w700,
+          text,
+          height: 1.15,
+          spacing: -0.8,
+          family: AppType.display,
+        ),
+        headlineLarge: style(
+          32,
+          FontWeight.w700,
+          text,
+          height: 1.15,
+          spacing: -0.7,
+          family: AppType.display,
+        ),
+        headlineMedium: style(
+          26,
+          FontWeight.w700,
+          text,
+          height: 1.2,
+          spacing: -0.5,
+          family: AppType.display,
+        ),
+        titleLarge: style(
+          20,
+          FontWeight.w700,
+          text,
+          height: 1.25,
+          spacing: -0.2,
+          family: AppType.display,
+        ),
         titleMedium: style(17, FontWeight.w600, text, height: 1.3),
         bodyLarge: style(16, FontWeight.w400, text, height: 1.45),
         bodyMedium: style(15, FontWeight.w400, text, height: 1.45),
@@ -122,7 +190,13 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         foregroundColor: text,
-        titleTextStyle: style(19, FontWeight.w700, text),
+        titleTextStyle: style(
+          19,
+          FontWeight.w700,
+          text,
+          spacing: -0.2,
+          family: AppType.display,
+        ),
       ),
       iconTheme: IconThemeData(color: text, size: 24),
       dividerColor: border,
@@ -130,8 +204,10 @@ class AppTheme {
         filled: true,
         fillColor: fieldFill,
         hintStyle: style(16, FontWeight.w400, AppColors.hint),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 18,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: border, width: 1.4),

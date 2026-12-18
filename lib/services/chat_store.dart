@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models.dart';
+import 'local_cipher.dart';
 
 abstract class ChatStore {
   Future<List<ChatSession>> load(String uid);
@@ -20,6 +21,11 @@ ChatStore createChatStore({required bool cloud}) =>
     cloud ? FirestoreChatStore(local: LocalChatStore()) : LocalChatStore();
 
 class LocalChatStore implements ChatStore {
+  LocalChatStore({LocalCipher? cipher})
+    : _cipher = cipher ?? LocalCipher.instance;
+
+  final LocalCipher _cipher;
+
   Future<File> _fileFor(String uid) async {
     final dir = await getApplicationDocumentsDirectory();
     final safe = base64Url.encode(utf8.encode(uid)).replaceAll('=', '');
@@ -36,17 +42,18 @@ class LocalChatStore implements ChatStore {
     }
     final file = await _fileFor(uid);
     if (!await file.exists()) return null;
-    return file.readAsString();
+    return _cipher.tryDecrypt(await file.readAsString());
   }
 
   Future<void> _writeRaw(String uid, String raw) async {
+    final encrypted = await _cipher.encrypt(raw);
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefsKey(uid), raw);
+      await prefs.setString(_prefsKey(uid), encrypted);
       return;
     }
     final file = await _fileFor(uid);
-    await file.writeAsString(raw, flush: true);
+    await file.writeAsString(encrypted, flush: true);
   }
 
   Future<Map<String, dynamic>> _read(String uid) async {
@@ -66,10 +73,13 @@ class LocalChatStore implements ChatStore {
   @override
   Future<List<ChatSession>> load(String uid) async {
     final data = await _read(uid);
-    final sessions = data.values
-        .map((v) => ChatSession.fromMap(Map<String, dynamic>.from(v as Map)))
-        .toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sessions =
+        data.values
+            .map(
+              (v) => ChatSession.fromMap(Map<String, dynamic>.from(v as Map)),
+            )
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return sessions;
   }
 
@@ -95,8 +105,7 @@ class LocalChatStore implements ChatStore {
     final data = await _read(uid);
     final raw = data[sessionId];
     if (raw == null) return;
-    final session =
-        ChatSession.fromMap(Map<String, dynamic>.from(raw as Map));
+    final session = ChatSession.fromMap(Map<String, dynamic>.from(raw as Map));
     session.title = title;
     data[sessionId] = session.toMap();
     await _write(uid, data);
@@ -108,7 +117,7 @@ class LocalChatStore implements ChatStore {
 /// while remaining accessible offline.
 class FirestoreChatStore implements ChatStore {
   FirestoreChatStore({LocalChatStore? local})
-      : _local = local ?? LocalChatStore();
+    : _local = local ?? LocalChatStore();
 
   final LocalChatStore _local;
 
@@ -152,13 +161,10 @@ class FirestoreChatStore implements ChatStore {
   Future<void> save(String uid, ChatSession session) async {
     await _local.save(uid, session);
     try {
-      await _sessions(uid).doc(session.id).set(
-        {
-          ...session.toMap(),
-          'messages': session.messages.map((m) => m.toMap()).toList(),
-        },
-        SetOptions(merge: false),
-      );
+      await _sessions(uid).doc(session.id).set({
+        ...session.toMap(),
+        'messages': session.messages.map((m) => m.toMap()).toList(),
+      }, SetOptions(merge: false));
     } catch (e) {
       debugPrint('FirestoreChatStore.save cloud sync error: $e');
     }

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
@@ -40,7 +40,9 @@ class LanguageScreen extends StatelessWidget {
                         border: Border.all(
                           color: settings.language == entry.key
                               ? AppColors.primary
-                              : (isDark ? AppColors.darkBorder : AppColors.border),
+                              : (isDark
+                                    ? AppColors.darkBorder
+                                    : AppColors.border),
                           width: settings.language == entry.key ? 1.6 : 1.2,
                         ),
                       ),

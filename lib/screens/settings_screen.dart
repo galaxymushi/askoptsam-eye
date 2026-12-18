@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
+import '../services/ai_memory.dart';
+import '../services/auth_service.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
+
 import 'package:url_launcher/url_launcher.dart';
+
 import 'language_screen.dart';
 import 'notifications_screen.dart';
 import 'privacy_screen.dart';
@@ -23,6 +27,75 @@ class SettingsScreen extends StatelessWidget {
 
     void open(Widget screen) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    }
+
+    Future<void> confirmDeleteAccount() async {
+      final controller = TextEditingController();
+      final needsPassword = app.isCloud;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: Text(t.get('deleteAccountTitle')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.get('deleteAccountBody')),
+              if (needsPassword) ...[
+                const SizedBox(height: 14),
+                Text(
+                  t.get('deleteAccountConfirmPassword'),
+                  style: const TextStyle(fontSize: 13.5),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: controller,
+                  obscureText: true,
+                  decoration: InputDecoration(hintText: t.get('passwordHint')),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(t.get('cancel')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(
+                t.get('deleteAccountAction'),
+                style: const TextStyle(color: AppColors.danger),
+              ),
+            ),
+          ],
+        ),
+      );
+      final password = controller.text;
+      controller.dispose();
+      if (confirmed != true || !context.mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      final navigator = Navigator.of(context);
+      try {
+        await AppScope.read(context)
+            .deleteAccount(password: needsPassword ? password : null);
+        navigator.popUntil((route) => route.isFirst);
+        messenger.showSnackBar(
+          SnackBar(content: Text(t.get('accountDeleted'))),
+        );
+      } on AuthException catch (error) {
+        final key = switch (error.code) {
+          'wrong-password' => 'errorWrongPassword',
+          'requires-recent-login' => 'errorRecentLogin',
+          _ => 'errorGeneric',
+        };
+        messenger.showSnackBar(SnackBar(content: Text(t.get(key))));
+      } catch (_) {
+        messenger.showSnackBar(SnackBar(content: Text(t.get('errorGeneric'))));
+      }
     }
 
     return Scaffold(
@@ -82,6 +155,7 @@ class SettingsScreen extends StatelessWidget {
                 final uid = app.user?.uid;
                 if (uid != null) {
                   await app.store.deleteAll(uid);
+                  await AiMemoryStore.instance.clear(uid);
                 }
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -89,6 +163,14 @@ class SettingsScreen extends StatelessWidget {
                   );
                 }
               },
+            ),
+            SettingsTile(
+              icon: Icons.person_remove_rounded,
+              iconColor: AppColors.danger,
+              title: t.get('deleteAccount'),
+              titleColor: AppColors.danger,
+              subtitle: t.get('deleteAccountSubtitle'),
+              onTap: confirmDeleteAccount,
             ),
             SectionLabel(t.get('preferences')),
             SettingsTile(

@@ -45,15 +45,26 @@ class _MemoryChatStore implements ChatStore {
 }
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter');
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-    final bytes = File('assets/fonts/Inter-$weight.ttf').readAsBytesSync();
-    inter.addFont(
-      Future.value(ByteData.sublistView(Uint8List.fromList(bytes))),
-    );
+  Future<void> load(String family, String filePrefix) async {
+    final loader = FontLoader(family);
+    for (final weight in [
+      'Regular',
+      'Medium',
+      'SemiBold',
+      'Bold',
+      'ExtraBold',
+    ]) {
+      final bytes = File('assets/fonts/$filePrefix-$weight.ttf')
+          .readAsBytesSync();
+      loader.addFont(
+        Future.value(ByteData.sublistView(Uint8List.fromList(bytes))),
+      );
+    }
+    await loader.load();
   }
-  await inter.load();
 
+  await load('Inter', 'Inter');
+  await load(AppType.display, 'Poppins');
   final root = Platform.environment['FLUTTER_ROOT'] ?? r'C:\src\flutter';
   final iconFile = File(
     '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
@@ -84,18 +95,23 @@ Widget _shot(
   String lang = 'sw',
   bool dark = false,
 }) {
+  // Mirrors main.dart: scopes above MaterialApp so routes opened from the
+  // screen (drawer, bottom sheets, dialogs) can read them too.
   return RepaintBoundary(
     key: const ValueKey('shot'),
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: dark ? AppTheme.dark() : AppTheme.light(),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child!,
-      ),
-      home: AppScope(
-        state: state,
-        child: L10nScope(strings: Strings(lang), child: home),
+    child: AppScope(
+      state: state,
+      child: L10nScope(
+        strings: Strings(lang),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: home,
+        ),
       ),
     ),
   );
@@ -112,6 +128,13 @@ Future<void> _warmPhotos(WidgetTester tester) async {
     final context = tester.element(find.byType(MaterialApp));
     for (final photo in factPhotos.values) {
       await precacheImage(AssetImage(photo.asset), context);
+    }
+    for (final asset in [
+      'assets/branding/sources/who.png',
+      'assets/branding/sources/nhs-england.png',
+      'assets/branding/sources/iapb.png',
+    ]) {
+      await precacheImage(AssetImage(asset), context);
     }
   });
 }
@@ -179,9 +202,74 @@ void main() {
         ),
       ],
     );
-    await tester.pumpWidget(_shot(state, ChatScreen(session: chat)));
+    // Distinct keys: same-type widgets at the same slot would otherwise
+    // reuse the previous ChatScreenState (and its session) across pumps.
+    await tester.pumpWidget(
+      _shot(state, const ChatScreen(key: ValueKey('chat-empty'))),
+    );
+    await _settle(tester);
+    await _warmPhotos(tester);
+    await tester.pump();
+    await _capture(tester, 'chat_empty');
+
+    await tester.pumpWidget(
+      _shot(
+        state,
+        ChatScreen(key: const ValueKey('chat-session'), session: chat),
+      ),
+    );
     await _settle(tester);
     await _capture(tester, 'chat');
+
+    // History drawer + AI settings sheet, with a populated chat store.
+    final historyState = await _state();
+    final historyStore = historyState.store as _MemoryChatStore;
+    final now = DateTime.now();
+    historyStore.sessions.addAll([
+      ChatSession(
+        id: 'h1',
+        title: 'Macho makavu na kuwasha',
+        createdAt: now,
+        updatedAt: now,
+        messages: const [],
+      ),
+      ChatSession(
+        id: 'h2',
+        title: 'Miadi ya kliniki ya macho',
+        createdAt: now.subtract(const Duration(days: 1)),
+        updatedAt: now.subtract(const Duration(days: 1)),
+        messages: const [],
+      ),
+      ChatSession(
+        id: 'h3',
+        title: 'Glasi za kusoma kwa mtoto',
+        createdAt: now.subtract(const Duration(days: 6)),
+        updatedAt: now.subtract(const Duration(days: 6)),
+        messages: const [],
+      ),
+    ]);
+    await tester.pumpWidget(
+      _shot(
+        historyState,
+        ChatScreen(key: const ValueKey('chat-history'), session: chat),
+      ),
+    );
+    await _settle(tester);
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await _capture(tester, 'chat_history');
+
+    await tester.tap(find.byIcon(Icons.close_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    await _capture(tester, 'chat_ai_settings');
+
+    // Close the AI settings sheet (tap the scrim) so it cannot leak into the
+    // screens captured afterwards: putting the app on screen is a widget swap,
+    // and the modal route lives in the navigator, which is reused.
+    await tester.tapAt(const Offset(195, 60));
+    await _settle(tester);
 
     await tester.pumpWidget(_shot(state, const NotificationsScreen()));
     await _settle(tester);

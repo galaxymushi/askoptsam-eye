@@ -27,8 +27,8 @@ Uint8List cleanAndFadePcm(
     var offset = 12;
     while (offset + 8 <= pcm.length) {
       final chunkId = String.fromCharCodes(pcm.sublist(offset, offset + 4));
-      final chunkSize =
-          ByteData.sublistView(pcm).getUint32(offset + 4, Endian.little);
+      final chunkSize = ByteData.sublistView(pcm)
+          .getUint32(offset + 4, Endian.little);
       if (chunkId == 'data') {
         final start = offset + 8;
         final end = (start + chunkSize).clamp(start, pcm.length);
@@ -163,8 +163,9 @@ Uint8List? ttsExtractAllPcm(Map<String, dynamic> data) {
             var offset = 12;
             var found = false;
             while (offset + 8 <= decoded.length) {
-              final chunkId =
-                  String.fromCharCodes(decoded.sublist(offset, offset + 4));
+              final chunkId = String.fromCharCodes(
+                decoded.sublist(offset, offset + 4),
+              );
               final chunkSize = ByteData.sublistView(decoded)
                   .getUint32(offset + 4, Endian.little);
               if (chunkId == 'data') {

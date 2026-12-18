@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -74,9 +73,7 @@ class GeminiLiveService extends ChangeNotifier {
   /// Connects to Google's Gemini Multimodal Live WebSocket API.
   Future<bool> connect({String lang = 'sw'}) async {
     final settings = AppSettings.instance;
-    final apiKey = settings.isConfigured
-        ? settings.apiKey
-        : AppSettings.builtInApiKey;
+    final apiKey = settings.apiKey;
 
     if (apiKey.trim().isEmpty) {
       _setStatus(GeminiLiveStatus.error);
@@ -95,9 +92,8 @@ class GeminiLiveService extends ChangeNotifier {
       await _ensureAudioConfigured();
       final uri = Uri.parse('wss://$_liveHost$_livePath?key=${apiKey.trim()}');
 
-      final socket = await WebSocket.connect(
-        uri.toString(),
-      ).timeout(const Duration(seconds: 8));
+      final socket = await WebSocket.connect(uri.toString())
+          .timeout(const Duration(seconds: 8));
 
       if (session != _sessionToken) {
         socket.close();
@@ -131,20 +127,20 @@ class GeminiLiveService extends ChangeNotifier {
   Future<void> _sendSetupFrame(String lang) async {
     final isEn = lang.toLowerCase().startsWith('en');
     final voiceName = AppSettings.instance.geminiVoice;
-    final contextBlock =
-        ContextualReasoningEngine.instance.getSystemContextBlock(lang);
+    final contextBlock = ContextualReasoningEngine.instance
+        .getSystemContextBlock(lang);
 
     final systemInstruction = isEn
         ? 'You are AskOptSam in Live Voice Mode, an expert, caring optometry assistant for Optsam Eye Care in Dar es Salaam, Tanzania (founded by J.M. Samwel and J.M. Emanueli). You are communicating via live real-time audio with a blind or low-vision person. Rules:\n'
-            '1. Speak naturally, warmly, and concisely in 2 to 3 short sentences.\n'
-            '2. Never use bullet points, markdown, or lists.\n'
-            '3. Always ask one direct, caring follow-up question to help the user.\n'
-            '$contextBlock'
+              '1. Speak naturally, warmly, and concisely in 2 to 3 short sentences.\n'
+              '2. Never use bullet points, markdown, or lists.\n'
+              '3. Always ask one direct, caring follow-up question to help the user.\n'
+              '$contextBlock'
         : 'Wewe ni AskOptSam kwenye Hali ya Mazungumzo ya Moja kwa Moja ya Sauti (Live Voice Mode), daktari na msaidizi bingwa wa macho wa Optsam Eye Care, Dar es Salaam (iliyoanzishwa na J.M. Samwel na J.M. Emanueli). Unaongea kwa sauti na mtu mwenye uoni hafifu. Kanuni:\n'
-            '1. Ongea kwa lugha ya asili ya Kiswahili fasaha, sentensi 2 hadi 3 fupi tu.\n'
-            '2. Usitumie alama za reli, nyota, wala orodha.\n'
-            '3. Kila mara malizia kwa kuuliza swali moja la moja kwa moja la kusaidia dalili za macho au kamera ya aEye.\n'
-            '$contextBlock';
+              '1. Ongea kwa lugha ya asili ya Kiswahili fasaha, sentensi 2 hadi 3 fupi tu.\n'
+              '2. Usitumie alama za reli, nyota, wala orodha.\n'
+              '3. Kila mara malizia kwa kuuliza swali moja la moja kwa moja la kusaidia dalili za macho au kamera ya aEye.\n'
+              '$contextBlock';
 
     final setupFrame = {
       'setup': {
@@ -153,9 +149,7 @@ class GeminiLiveService extends ChangeNotifier {
           'responseModalities': ['AUDIO'],
           'speechConfig': {
             'voiceConfig': {
-              'prebuiltVoiceConfig': {
-                'voiceName': voiceName,
-              },
+              'prebuiltVoiceConfig': {'voiceName': voiceName},
             },
           },
         },
@@ -213,10 +207,7 @@ class GeminiLiveService extends ChangeNotifier {
     final audioFrame = {
       'realtimeInput': {
         'mediaChunks': [
-          {
-            'mimeType': 'audio/pcm;rate=16000',
-            'data': base64Pcm,
-          },
+          {'mimeType': 'audio/pcm;rate=16000', 'data': base64Pcm},
         ],
       },
     };
@@ -296,7 +287,9 @@ class GeminiLiveService extends ChangeNotifier {
       try {
         final wav = wavFromPcm16(pcm, sampleRate: 24000);
         final tmp = await getTemporaryDirectory();
-        final file = File('${tmp.path}/gemini_live_${DateTime.now().microsecondsSinceEpoch}.wav');
+        final file = File(
+          '${tmp.path}/gemini_live_${DateTime.now().microsecondsSinceEpoch}.wav',
+        );
         await file.writeAsBytes(wav, flush: true);
 
         final compCompleter = Completer<void>();

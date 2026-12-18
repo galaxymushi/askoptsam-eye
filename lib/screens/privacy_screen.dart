@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -97,8 +97,9 @@ class PrivacyScreen extends StatelessWidget {
               t.get('privacyTitle'),
               textAlign: TextAlign.center,
               style: const TextStyle(
+                fontFamily: AppType.display,
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.4,
               ),
             ),
@@ -219,8 +220,6 @@ class HelpScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Mascot(height: 140),
-              const SizedBox(height: 22),
               Text(
                 t.get('helpBody'),
                 style: TextStyle(
@@ -232,81 +231,81 @@ class HelpScreen extends StatelessWidget {
               if (AppConfig.supportEmail.isNotEmpty) ...[
                 const SizedBox(height: 22),
                 Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.border,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurface : Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.border,
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkSoft
-                            : const Color(0xFFE9F1FE),
-                        borderRadius: BorderRadius.circular(12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSoft
+                              : const Color(0xFFE9F1FE),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.mail_outline_rounded,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.mail_outline_rounded,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            t.get('helpEmailLabel'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.darkMuted
-                                  : AppColors.muted,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              t.get('helpEmailLabel'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? AppColors.darkMuted
+                                    : AppColors.muted,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            AppConfig.supportEmail,
-                            style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                            const SizedBox(height: 2),
+                            Text(
+                              AppConfig.supportEmail,
+                              style: const TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: t.get('copy'),
-                      icon: Icon(
-                        Icons.copy_rounded,
-                        size: 19,
-                        color: isDark ? AppColors.darkMuted : AppColors.muted,
+                      IconButton(
+                        tooltip: t.get('copy'),
+                        icon: Icon(
+                          Icons.copy_rounded,
+                          size: 19,
+                          color: isDark ? AppColors.darkMuted : AppColors.muted,
+                        ),
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            const ClipboardData(text: AppConfig.supportEmail),
+                          );
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(t.get('helpCopiedToast')),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
                       ),
-                      onPressed: () async {
-                        await Clipboard.setData(
-                          const ClipboardData(text: AppConfig.supportEmail),
-                        );
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(t.get('helpCopiedToast')),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 ),
               ],
               const Spacer(),

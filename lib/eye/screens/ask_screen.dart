@@ -208,10 +208,8 @@ class _AskScreenState extends State<AskScreen> {
         if (!mounted) return;
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) => DescribeScreen(
-              autoStart: true,
-              targetObject: intent.argument,
-            ),
+            builder: (_) =>
+                DescribeScreen(autoStart: true, targetObject: intent.argument),
           ),
         );
         break;

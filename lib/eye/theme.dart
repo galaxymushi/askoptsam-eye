@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 enum AppThemeMode { daylight, midnight, amber }
 
@@ -97,8 +97,9 @@ class AppTheme {
       onError: onError,
       surface: surface,
       onSurface: text,
-      surfaceContainerHighest:
-          brightness == Brightness.light ? const Color(0xFFEAF1FF) : const Color(0xFF123064),
+      surfaceContainerHighest: brightness == Brightness.light
+          ? const Color(0xFFEAF1FF)
+          : const Color(0xFF123064),
       onSurfaceVariant: muted,
       outline: outline,
     );
@@ -111,24 +112,40 @@ class AppTheme {
       fontFamily: sans,
     );
 
-    TextStyle textStyle(double size, FontWeight weight,
-            {double? height, double? letterSpacing, Color? color}) =>
-        TextStyle(
-          fontFamily: AppTheme.sans,
-          fontSize: size,
-          fontWeight: weight,
-          height: height,
-          letterSpacing: letterSpacing,
-          color: color ?? text,
-        );
+    TextStyle textStyle(
+      double size,
+      FontWeight weight, {
+      double? height,
+      double? letterSpacing,
+      Color? color,
+    }) => TextStyle(
+      fontFamily: AppTheme.sans,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: letterSpacing,
+      color: color ?? text,
+    );
 
     final textTheme = base.textTheme.copyWith(
-      displayLarge: textStyle(60, FontWeight.w800,
-          height: 1.0, letterSpacing: -1.2),
-      displayMedium: textStyle(48, FontWeight.w800,
-          height: 1.04, letterSpacing: -0.8),
-      headlineLarge: textStyle(38, FontWeight.w800,
-          height: 1.1, letterSpacing: -0.5),
+      displayLarge: textStyle(
+        60,
+        FontWeight.w800,
+        height: 1.0,
+        letterSpacing: -1.2,
+      ),
+      displayMedium: textStyle(
+        48,
+        FontWeight.w800,
+        height: 1.04,
+        letterSpacing: -0.8,
+      ),
+      headlineLarge: textStyle(
+        38,
+        FontWeight.w800,
+        height: 1.1,
+        letterSpacing: -0.5,
+      ),
       headlineMedium: textStyle(30, FontWeight.w800, height: 1.15),
       titleLarge: textStyle(26, FontWeight.w700, height: 1.2),
       titleMedium: textStyle(22, FontWeight.w700, height: 1.3),
@@ -205,7 +222,10 @@ class AppTheme {
         fillColor: brightness == Brightness.light
             ? EyeColors.white
             : const Color(0xFF0C2452),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 22,
+        ),
         labelStyle: TextStyle(
           fontFamily: sans,
           fontSize: 17,
@@ -277,10 +297,7 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: borderColor, thickness: 1),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
       extensions: <ThemeExtension<dynamic>>[
-        EyeSurface(
-          onBlue: appBarForeground,
-          mutedOnBlue: hintOnBlue,
-        ),
+        EyeSurface(onBlue: appBarForeground, mutedOnBlue: hintOnBlue),
       ],
     );
   }

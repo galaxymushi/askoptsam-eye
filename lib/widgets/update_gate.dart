@@ -23,12 +23,7 @@ import 'ui.dart';
 /// * the same release also lands in the bell feed and the system status bar
 ///   (deduped by the `update-<version>` id, exactly like Library/Chat).
 class UpdateGate extends StatefulWidget {
-  const UpdateGate({
-    super.key,
-    required this.child,
-    this.check,
-    this.download,
-  });
+  const UpdateGate({super.key, required this.child, this.check, this.download});
 
   final Widget child;
 
@@ -91,10 +86,8 @@ class _UpdateGateState extends State<UpdateGate> {
         context: context,
         useRootNavigator: true,
         barrierDismissible: false,
-        builder: (_) => _ForceUpdateDialog(
-          release: release,
-          download: widget.download,
-        ),
+        builder: (_) =>
+            _ForceUpdateDialog(release: release, download: widget.download),
       );
     } catch (_) {
       // Offline or GitHub unreachable: keep the app usable rather than
@@ -132,8 +125,9 @@ class _ForceUpdateDialogState extends State<_ForceUpdateDialog> {
 
   Future<void> _restoreDownloaded() async {
     try {
-      final done = await UpdateService.instance
-          .hasDownloaded(widget.release.version);
+      final done = await UpdateService.instance.hasDownloaded(
+        widget.release.version,
+      );
       if (mounted && done) setState(() => _downloaded = true);
     } catch (_) {
       // No prefs access: keep the button visible.
@@ -193,10 +187,8 @@ class _ForceUpdateDialogState extends State<_ForceUpdateDialog> {
               Text(
                 t.format('updateForceTitle', {'version': release.version}),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 21,
-                ),
+                style: Theme.of(context).textTheme.displaySmall
+                    ?.copyWith(fontWeight: FontWeight.w800, fontSize: 21),
               ),
               const SizedBox(height: 10),
               Text(
@@ -235,8 +227,10 @@ class _ForceUpdateDialogState extends State<_ForceUpdateDialog> {
               if (_downloaded) ...[
                 Container(
                   width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF16A34A).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(16),

@@ -5,22 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 /// Primary directional movement of the camera.
-enum CameraMoveDirection {
-  none,
-  left,
-  right,
-  upward,
-  downward,
-}
+enum CameraMoveDirection { none, left, right, upward, downward }
 
 /// Disambiguation between camera movement (device rotation/translation)
 /// and movement occurring within the scene's field of view.
-enum MotionSource {
-  stationary,
-  cameraMovement,
-  sceneMovement,
-  both,
-}
+enum MotionSource { stationary, cameraMovement, sceneMovement, both }
 
 /// Snapshot of the camera motion state at a specific point in time.
 class CameraMotionState {
@@ -139,21 +128,27 @@ class CameraMotionTracker extends ChangeNotifier {
     _isTracking = true;
 
     try {
-      _gyroSub = gyroscopeEventStream(
-        samplingPeriod: SensorInterval.uiInterval,
-      ).listen(_onGyroscopeEvent, onError: (e) {
-        debugPrint('CameraMotionTracker gyro error: $e');
-      });
+      _gyroSub = gyroscopeEventStream(samplingPeriod: SensorInterval.uiInterval)
+          .listen(
+            _onGyroscopeEvent,
+            onError: (e) {
+              debugPrint('CameraMotionTracker gyro error: $e');
+            },
+          );
     } catch (e) {
       debugPrint('CameraMotionTracker gyro init failed: $e');
     }
 
     try {
-      _accelSub = userAccelerometerEventStream(
-        samplingPeriod: SensorInterval.uiInterval,
-      ).listen(_onAccelerometerEvent, onError: (e) {
-        debugPrint('CameraMotionTracker accel error: $e');
-      });
+      _accelSub =
+          userAccelerometerEventStream(
+            samplingPeriod: SensorInterval.uiInterval,
+          ).listen(
+            _onAccelerometerEvent,
+            onError: (e) {
+              debugPrint('CameraMotionTracker accel error: $e');
+            },
+          );
     } catch (e) {
       debugPrint('CameraMotionTracker accel init failed: $e');
     }
@@ -193,10 +188,7 @@ class CameraMotionTracker extends ChangeNotifier {
       }
     }
 
-    _updateMotionState(
-      direction: dir,
-      angularVelocity: totalAngularSpeed,
-    );
+    _updateMotionState(direction: dir, angularVelocity: totalAngularSpeed);
   }
 
   void _onAccelerometerEvent(UserAccelerometerEvent event) {
@@ -321,10 +313,7 @@ class CameraMotionTracker extends ChangeNotifier {
     double angularVelocity = 1.2,
   }) {
     _sceneMotionActive = hasSceneMotion;
-    _updateMotionState(
-      direction: direction,
-      angularVelocity: angularVelocity,
-    );
+    _updateMotionState(direction: direction, angularVelocity: angularVelocity);
   }
 
   /// Returns the current human-readable movement report for the assistant.

@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart'
-    show ValueNotifier, debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show ValueNotifier, debugPrint, kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,23 +30,23 @@ class AppRelease {
   final String pageUrl;
 
   Map<String, dynamic> toMap() => {
-        'version': version,
-        'tagName': tagName,
-        'title': title,
-        'notes': notes,
-        'downloadUrl': downloadUrl,
-        'pageUrl': pageUrl,
-      };
+    'version': version,
+    'tagName': tagName,
+    'title': title,
+    'notes': notes,
+    'downloadUrl': downloadUrl,
+    'pageUrl': pageUrl,
+  };
 
   static AppRelease fromMap(Map<String, dynamic> map) => AppRelease(
-        version: map['version'] as String? ?? '',
-        tagName: map['tagName'] as String? ?? '',
-        title: map['title'] as String? ?? '',
-        notes: map['notes'] as String? ?? '',
-        downloadUrl:
-            map['downloadUrl'] as String? ?? AppConfig.latestApkDownloadUrl,
-        pageUrl: map['pageUrl'] as String? ?? AppConfig.releasesPageUrl,
-      );
+    version: map['version'] as String? ?? '',
+    tagName: map['tagName'] as String? ?? '',
+    title: map['title'] as String? ?? '',
+    notes: map['notes'] as String? ?? '',
+    downloadUrl:
+        map['downloadUrl'] as String? ?? AppConfig.latestApkDownloadUrl,
+    pageUrl: map['pageUrl'] as String? ?? AppConfig.releasesPageUrl,
+  );
 
   static AppRelease? fromGitHubJson(Map<String, dynamic> json) {
     final rawTag = (json['tag_name'] as String? ?? '').trim();
@@ -56,8 +55,8 @@ class AppRelease {
 
     final name = (json['name'] as String? ?? '').trim();
     final rawBody = (json['body'] as String? ?? '').trim();
-    final htmlUrl =
-        (json['html_url'] as String? ?? AppConfig.releasesPageUrl).trim();
+    final htmlUrl = (json['html_url'] as String? ?? AppConfig.releasesPageUrl)
+        .trim();
 
     String apkUrl = AppConfig.latestApkDownloadUrl;
     final assets = json['assets'];
@@ -65,8 +64,8 @@ class AppRelease {
       for (final item in assets) {
         if (item is Map) {
           final assetName = (item['name'] as String? ?? '').toLowerCase();
-          final browserUrl =
-              (item['browser_download_url'] as String? ?? '').trim();
+          final browserUrl = (item['browser_download_url'] as String? ?? '')
+              .trim();
           if (assetName.endsWith('.apk') && browserUrl.isNotEmpty) {
             apkUrl = browserUrl;
             break;
@@ -121,8 +120,9 @@ class UpdateService {
 
   /// Live notifier holding the latest available update if newer than the installed app.
   /// Listened to by [AppShell] to render the persistent bottom update notification bar.
-  final ValueNotifier<AppRelease?> updateNotifier =
-      ValueNotifier<AppRelease?>(null);
+  final ValueNotifier<AppRelease?> updateNotifier = ValueNotifier<AppRelease?>(
+    null,
+  );
 
   /// Dismisses the persistent update bar for the current session.
   void dismissUpdate() {
@@ -167,8 +167,9 @@ class UpdateService {
   Future<String> currentVersion() async {
     if (_isFlutterTest) return _fallbackInstalledVersion;
     try {
-      final info = await PackageInfo.fromPlatform()
-          .timeout(const Duration(seconds: 2));
+      final info = await PackageInfo.fromPlatform().timeout(
+        const Duration(seconds: 2),
+      );
       final v = normalizeVersion(info.version);
       if (v.isNotEmpty) return v;
     } catch (_) {
@@ -178,6 +179,7 @@ class UpdateService {
   }
 
   Future<AppRelease?> cachedUpdate({String? installedVersion}) async {
+    if (!AppConfig.selfUpdateEnabled) return null;
     final current = installedVersion ?? await currentVersion();
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_cacheKey);
@@ -196,6 +198,8 @@ class UpdateService {
     String? installedVersion,
     http.Client? client,
   }) async {
+    // Play builds never self-update: Google Play ships the updates.
+    if (!AppConfig.selfUpdateEnabled) return null;
     final current = installedVersion ?? await currentVersion();
     if (_isFlutterTest && client == null) {
       final cached = await cachedUpdate(installedVersion: current);
@@ -211,16 +215,16 @@ class UpdateService {
       final cdnUri = Uri.parse(
         'https://raw.githubusercontent.com/galaxymushi/askoptsam-eye/main/version.json',
       );
-      final cdnRes = await httpClient.get(
-        cdnUri,
-        headers: const {'User-Agent': 'AskOptSam-App'},
-      ).timeout(const Duration(seconds: 5));
+      final cdnRes = await httpClient
+          .get(cdnUri, headers: const {'User-Agent': 'AskOptSam-App'})
+          .timeout(const Duration(seconds: 5));
 
       if (cdnRes.statusCode >= 200 && cdnRes.statusCode < 300) {
         final decoded = jsonDecode(cdnRes.body);
         if (decoded is Map) {
-          final release =
-              AppRelease.fromMap(Map<String, dynamic>.from(decoded));
+          final release = AppRelease.fromMap(
+            Map<String, dynamic>.from(decoded),
+          );
           if (release.version.isNotEmpty) {
             if (isNewerVersion(release.version, current)) {
               final prefs = await SharedPreferences.getInstance();
@@ -347,6 +351,7 @@ class UpdateService {
   }
 
   Future<bool> openDownload(AppRelease release) async {
+    if (!AppConfig.selfUpdateEnabled) return false;
     final target = release.downloadUrl.isNotEmpty
         ? release.downloadUrl
         : release.pageUrl;

@@ -15,7 +15,7 @@ class AppConfig {
   );
   static const aiBaseUrl = String.fromEnvironment(
     'AI_BASE_URL',
-    defaultValue: 'https://askoptsam-ai-assistant.vercel.app',
+    defaultValue: 'https://askoptsam-eye-api.vercel.app',
   );
   static const aiApiKey = String.fromEnvironment('AI_API_KEY');
   static const aiModel = String.fromEnvironment('AI_MODEL');
@@ -34,19 +34,29 @@ class AppConfig {
 
   static const releasesApiUrl = String.fromEnvironment(
     'RELEASES_API_URL',
-    defaultValue:
-        'https://api.github.com/repos/galaxymushi/askoptsam-eye/releases/latest',
+    defaultValue: 'https://api.github.com/repos/galaxymushi/askoptsam-eye/releases/latest',
   );
   static const latestApkDownloadUrl = String.fromEnvironment(
     'LATEST_APK_URL',
-    defaultValue:
-        'https://github.com/galaxymushi/askoptsam-eye/releases/latest/download/app-release.apk',
+    defaultValue: 'https://github.com/galaxymushi/askoptsam-eye/releases/latest/download/app-release.apk',
   );
   static const releasesPageUrl = String.fromEnvironment(
     'RELEASES_PAGE_URL',
     defaultValue:
         'https://github.com/galaxymushi/askoptsam-eye/releases/latest',
   );
+
+  /// Where this build ships from:
+  /// - `github` (default): direct APK download, with the in-app update check.
+  /// - `play`: Google Play, where Play handles every update.
+  static const updateChannel = String.fromEnvironment(
+    'UPDATE_CHANNEL',
+    defaultValue: 'github',
+  );
+
+  /// Play policy forbids an app updating itself outside Play, so the in-app
+  /// GitHub update check and APK download are switched off in Play builds.
+  static bool get selfUpdateEnabled => updateChannel.toLowerCase() != 'play';
 
   // Encoded default Firebase Web/Android API key for project `askoptsam-eye`
   static const _defaultFbKeyB64 =

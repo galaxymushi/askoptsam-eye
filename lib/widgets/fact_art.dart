@@ -40,7 +40,19 @@ class FactArtwork extends StatelessWidget {
             CustomPaint(
               painter: _ArtPainter(kind: fact.art, dark: dark),
             ),
-            if (photo != null)
+            if (fact.imageUrl != null && fact.imageUrl!.isNotEmpty)
+              Image.network(
+                fact.imageUrl!,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                excludeFromSemantics: true,
+                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                  if (wasSynchronouslyLoaded || frame != null) return child;
+                  return const SizedBox.shrink();
+                },
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              )
+            else if (photo != null)
               Image.asset(
                 photo.asset,
                 fit: BoxFit.cover,

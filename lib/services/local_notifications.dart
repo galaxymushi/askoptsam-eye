@@ -39,8 +39,10 @@ class LocalNotifications {
         ),
       );
 
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (android != null) {
         await android.createNotificationChannel(
           const AndroidNotificationChannel(
@@ -64,8 +66,10 @@ class LocalNotifications {
   Future<void> requestPermission() async {
     if (!_ready || kIsWeb) return;
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await android?.requestNotificationsPermission();
     } catch (error) {
       debugPrint('Notification permission not granted: $error');
