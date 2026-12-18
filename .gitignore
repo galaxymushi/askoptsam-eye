@@ -22,3 +22,5 @@ android/app/google-services.json
 # OS noise
 .DS_Store
 Thumbs.db
+.vercel
+.env*

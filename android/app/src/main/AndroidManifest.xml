@@ -48,9 +48,13 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="specialUse">
+            <!-- Required for Android 12+ Play Store review -->
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="accessibility_shake_wake_for_blind_users" />
+            <meta-data
+                android:name="android.service.foregound.service.type"
+                android:value="accessibility" />
         </service>
         <meta-data
             android:name="flutterEmbedding"

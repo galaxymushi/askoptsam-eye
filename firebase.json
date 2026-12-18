@@ -9,5 +9,14 @@
     "location": "eur3",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "build/web",
+    "rewrites": [
+      {
+        "source": "*",
+        "function": "api"
+      }
+    ]
   }
 }
