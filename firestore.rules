@@ -161,24 +161,33 @@ service cloud.firestore {
       allow create: if isAuthenticated() &&
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.value in ['up', 'down'];
-      allow read: if isAdmin();
-      allow update, delete: if false;
+      allow read: if isAdmin() ||
+        (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+      allow delete: if isAdmin() ||
+        (isAuthenticated() && resource.data.uid == request.auth.uid);
     }
 
     // One optional survey answer per user submission.
     match /survey_responses/{docId} {
       allow create: if isAuthenticated() &&
         request.resource.data.uid == request.auth.uid;
-      allow read: if isAdmin();
-      allow update, delete: if false;
+      allow read: if isAdmin() ||
+        (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+      allow delete: if isAdmin() ||
+        (isAuthenticated() && resource.data.uid == request.auth.uid);
     }
 
     // Crash reports used to fix app errors.
     match /crash_reports/{docId} {
       allow create: if isAuthenticated() &&
         request.resource.data.uid == request.auth.uid;
-      allow read: if isAdmin();
-      allow update, delete: if false;
+      allow read: if isAdmin() ||
+        (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+      allow delete: if isAdmin() ||
+        (isAuthenticated() && resource.data.uid == request.auth.uid);
     }
 
     // AI question/answer samples, only when the user agreed to share them.
@@ -186,7 +195,9 @@ service cloud.firestore {
       allow create: if isAuthenticated() &&
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.shareAi == true;
-      allow read, delete: if isAdmin();
+      allow read, delete: if isAdmin() ||
+        (isAuthenticated() &&
+          resource != null && resource.data.uid == request.auth.uid);
       allow update: if false;
     }
 

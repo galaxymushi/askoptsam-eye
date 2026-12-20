@@ -1,8 +1,8 @@
 {
-  "version": "2.4.31",
-  "tagName": "v2.4.31",
-  "title": "AskOptSam v2.4.31 (Maoni, Utafiti, Ridhaa, Kumbukumbu ya Wingu + Logo)",
-  "notes": "Sasa unaweza kutoa maoni kwa thumbs up/down na sababu. Kuna utafiti wa swali moja kwenye Mipangilio. Skrini ya ridhaa inaeleza data unayokubali kushiriki, na unaweza kubadilisha kwenye Mipangilio. Kumbukumbu ya AI inasawazishwa kwenye wingu kwa kila AI. Logo mpya kwenye ukurasa wa kukaribisha. Sera ya faragha imeboreshwa.",
-  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.31/app-release.apk",
+  "version": "2.4.32",
+  "tagName": "v2.4.32",
+  "title": "AskOptSam v2.4.32 (Kufuta Data Kamili + Maandalizi ya Play Store)",
+  "notes": "Kufuta akaunti sasa kunafuta pia maoni, majibu ya utafiti, ripoti za hitilafu, na sampuli za AI. Sera ya faragha imeongezwa kifungu cha nakala za backup (siku 30) na taarifa zinazohifadhiwa kwa sheria. Toleo hili pia limeandaliwa kwa Play Store (AAB iliyosainiwa kwa key ya release).",
+  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.32/app-release.apk",
   "pageUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/latest"
 }

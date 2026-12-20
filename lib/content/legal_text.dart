@@ -154,13 +154,17 @@ class LegalText {
           'Una udhibiti kamili wa data yako: ukifuta mazungumzo moja au '
           'ukibonyeza "Futa historia ya mazungumzo" kwenye Mipangilio, '
           'mazungumzo hayo yanafutwa mara moja kwenye simu yako na kwenye '
-          'wingu (Cloud Firestore). Unaweza pia kuomba akaunti yako yote '
-          'ifutwe kabisa wakati wowote kupitia sehemu ya Msaada na maoni.',
+          'wingu (Cloud Firestore). Ukifuta akaunti yako kwenye Mipangilio, '
+          'tunafuta mara moja profaili yako, mazungumzo yote, kumbukumbu za '
+          'AI, maoni (feedback), majibu ya utafiti, ripoti za hitilafu, na '
+          'sampuli za AI ulizokubali kushiriki.',
       bodyEn:
           'You have full control over your data: deleting a chat or tapping '
           '"Delete all chats" in Settings permanently deletes those records '
-          'both from your phone and from Cloud Firestore. You may also request '
-          'complete account deletion at any time via Help and feedback.',
+          'both from your phone and from Cloud Firestore. When you delete '
+          'your account in Settings, we immediately delete your profile, all '
+          'chats, AI memory, feedback, survey answers, crash reports, and '
+          'any AI samples you agreed to share.',
     ),
     LegalSection(
       titleSw: 'Usalama wa Mtandao na Taarifa ya Uvunjifu wa Usalama',
@@ -260,6 +264,29 @@ class LegalText {
           'send a crash report with your uid, device type, app version, and the '
           'error details. This data is used only to improve the app and is kept '
           'for 12 months.',
+    ),
+    LegalSection(
+      titleSw: 'Nakala za Backup na Taarifa Tunazohifadhi Kwa Sheria',
+      titleEn: 'Backup Copies and Data We Must Keep by Law',
+      bodySw:
+          'Baada ya kufuta akaunti, nakala za backup hufutwa ndani ya siku '
+          '30. Kuna taarifa ndogo tunaweza kuzihifadhi kwa muda zaidi tu '
+          'kama sheria inatakiwa (kwa mfano kumbukumbu za kodi), kama kuna '
+          'ripoti ya usalama au matumizi mabaya tunayochunguza, au kama '
+          'tunahitaji kutatua mgogoro. Taarifa hiyo ni ya siri, watu '
+          'wachache tu wanaweza kuiona, na haitumiki kwa matangazo wala '
+          'kuuzwa. Maudhui yanayokiuka sheria au yanayotishia usalama wa '
+          'mtu yanaweza kuhifadhiwa au kupelekwa kwa mamlaka kama sheria '
+          'inavyotaka.',
+      bodyEn:
+          'After account deletion, backup copies are removed within 30 days. '
+          'A small amount of data may be kept longer only when the law '
+          'requires it (for example tax records), when we are reviewing a '
+          'safety or abuse report, or when needed to resolve a dispute with '
+          'you. That data is confidential, accessible to very few people, and '
+          'is never used for advertising or sold. Content that breaks the '
+          'law or threatens someone\'s safety may be kept or reported to the '
+          'authorities as required by law.',
     ),
     LegalSection(
       titleSw: 'Kumbukumbu ya AI (Memory) kwa Kila AI',

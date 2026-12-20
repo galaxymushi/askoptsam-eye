@@ -93,7 +93,7 @@ class TelemetryService {
         if (comment != null && comment.trim().isNotEmpty)
           'comment': _clip(comment.trim(), 500),
         'lang': lang,
-        'version': '2.4.31',
+        'version': '2.4.32',
         'createdAt': FieldValue.serverTimestamp(),
       });
       return true;
@@ -113,7 +113,7 @@ class TelemetryService {
         'message': _clip(error.toString(), 500),
         'stack': _clip(stack?.toString() ?? '', 4000),
         'platform': defaultTargetPlatform.name,
-        'appVersion': '2.4.31',
+        'appVersion': '2.4.32',
         'createdAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
@@ -138,6 +138,36 @@ class TelemetryService {
       }, SetOptions(merge: true));
     } catch (error) {
       debugPrint('Usage counter skipped: $error');
+    }
+  }
+
+  /// Deletes everything this user sent to the telemetry collections
+  /// (feedback, survey answers, crash reports, shared AI samples). Called
+  /// when the account is deleted, before the auth account is removed.
+  Future<void> deleteMyData(String uid) async {
+    if (!AppConfig.firebaseConfigured) return;
+    if (Firebase.apps.isEmpty) return;
+    for (final name in const [
+      'feedback',
+      'survey_responses',
+      'crash_reports',
+      'ai_samples',
+    ]) {
+      try {
+        final snap = await _db
+            .collection(name)
+            .where('uid', isEqualTo: uid)
+            .get()
+            .timeout(const Duration(seconds: 8));
+        if (snap.docs.isEmpty) continue;
+        final batch = _db.batch();
+        for (final doc in snap.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit().timeout(const Duration(seconds: 8));
+      } catch (error) {
+        debugPrint('Delete $name for user skipped: $error');
+      }
     }
   }
 

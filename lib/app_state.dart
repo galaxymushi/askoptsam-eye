@@ -6,6 +6,7 @@ import 'services/auth_service.dart';
 import 'services/chat_store.dart';
 import 'services/notification_store.dart';
 import 'services/settings_controller.dart';
+import 'services/telemetry_service.dart';
 
 class AppState extends ChangeNotifier {
   AppState({required this.settings, required this.auth, required this.store});
@@ -58,6 +59,7 @@ class AppState extends ChangeNotifier {
     final uid = user?.uid;
     if (uid != null) {
       try {
+        await TelemetryService.instance.deleteMyData(uid);
         await store.deleteAll(uid);
         await AiMemoryStore.instance.clear(uid);
         await NotificationStore().clearAll(uid);
