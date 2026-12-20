@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import '../services/ai_service.dart';
 import '../services/daily_intelligence_service.dart';
 import '../services/notification_store.dart';
 import '../services/settings_controller.dart';
+import '../services/telemetry_service.dart';
 import '../services/update_service.dart';
 import '../services/voice_concierge_service.dart';
 import '../theme.dart';
@@ -325,6 +327,7 @@ class ChatScreenState extends State<ChatScreen> {
       );
     });
     _scrollToEnd();
+    unawaited(TelemetryService.instance.logEvent('chat_question'));
     await _streamReply(t);
   }
 
@@ -427,13 +430,120 @@ class ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Future<String?> _askDownReason() async {
+    final t = L10nScope.of(context);
+    final controller = TextEditingController();
+    String? reason;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final choices = [
+            t.get('feedbackReason1'),
+            t.get('feedbackReason2'),
+            t.get('feedbackReason3'),
+            t.get('feedbackReason4'),
+          ];
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            title: Text(t.get('feedbackReasonTitle')),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.get('feedbackReasonHint'),
+                  style: const TextStyle(fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final choice in choices)
+                      ChoiceChip(
+                        label: Text(choice),
+                        selected: reason == choice,
+                        onSelected: (_) =>
+                            setDialogState(() => reason = choice),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  maxLines: 2,
+                  maxLength: 300,
+                  decoration: InputDecoration(
+                    hintText: t.get('feedbackReasonOther'),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(null),
+                child: Text(t.get('cancel')),
+              ),
+              TextButton(
+                onPressed: () {
+                  final extra = controller.text.trim();
+                  final parts = [
+                    if (reason != null) reason!,
+                    if (extra.isNotEmpty) extra,
+                  ];
+                  Navigator.of(dialogContext).pop(parts.join(': '));
+                },
+                child: Text(t.get('feedbackSend')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
   Future<void> _rate(ChatMessage message, String value) async {
     final t = L10nScope.of(context);
+    if (message.feedback == value) {
+      setState(() => message.feedback = null);
+      await _save();
+      return;
+    }
+    String? reason;
+    if (value == 'down') {
+      reason = await _askDownReason();
+      // Cancelled the dialog: leave the rating unchanged.
+      if (reason == null || !mounted) return;
+    }
     setState(() {
-      message.feedback = message.feedback == value ? null : value;
+      message.feedback = value;
     });
     await _save();
     if (!mounted) return;
+    final index = _session.messages.indexOf(message);
+    String question = '';
+    for (var i = index - 1; i >= 0; i--) {
+      if (_session.messages[i].isUser) {
+        question = _session.messages[i].text;
+        break;
+      }
+    }
+    unawaited(
+      TelemetryService.instance.sendFeedback(
+        value: value,
+        reason: reason,
+        sessionId: _session.id,
+        messageId: message.id,
+        question: question,
+        answer: message.text,
+        lang: t.language,
+      ),
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(t.get('feedbackThanks')),

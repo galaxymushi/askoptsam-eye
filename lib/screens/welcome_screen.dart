@@ -164,35 +164,53 @@ class _DashboardHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // User avatar / initials if signed in
-                    if (user != null) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          user!.displayName?.isNotEmpty == true
-                              ? user!.displayName!.substring(0, 1).toUpperCase()
-                              : 'U',
-                          style: AppType.heading(
-                            20,
-                            FontWeight.w700,
-                            Colors.white,
+                    // Brand logo badge (replaces the old "U" placeholder).
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.18),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              'assets/branding/eye-mark.png',
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                              semanticLabel: 'AskOptSam',
+                            ),
                           ),
-                        ),
+                          if (user != null) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                user!.displayName?.isNotEmpty == true
+                                    ? user!.displayName!
+                                    : (user!.email ?? ''),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                    ] else ...[
-                      // Placeholder initials before sign‑in
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          'U',
-                          style: AppType.heading(
-                            20,
-                            FontWeight.w700,
-                            Colors.white70,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
 
                     // Progress bar for sign‑in flow
                     LinearProgressIndicator(

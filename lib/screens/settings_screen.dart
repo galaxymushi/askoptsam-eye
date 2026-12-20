@@ -4,9 +4,11 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../services/ai_memory.dart';
 import '../services/auth_service.dart';
+import '../services/telemetry_service.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'about_screen.dart';
+import 'consent_screen.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,6 +19,81 @@ import 'profile_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _openSurvey(BuildContext context) async {
+    final t = L10nScope.of(context);
+    final controller = TextEditingController();
+    int? rating;
+    final sent = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: Text(t.get('surveyQuestion')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (var i = 1; i <= 5; i++)
+                    ChoiceChip(
+                      label: Text('$i'),
+                      selected: rating == i,
+                      onSelected: (_) => setDialogState(() => rating = i),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                t.get('surveyScale'),
+                style: const TextStyle(fontSize: 12.5),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                maxLines: 3,
+                maxLength: 500,
+                decoration: InputDecoration(
+                  hintText: t.get('surveyCommentHint'),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(t.get('cancel')),
+            ),
+            TextButton(
+              onPressed: rating == null
+                  ? null
+                  : () => Navigator.of(dialogContext).pop(true),
+              child: Text(t.get('surveySend')),
+            ),
+          ],
+        ),
+      ),
+    );
+    final comment = controller.text;
+    controller.dispose();
+    final value = rating;
+    if (sent != true || value == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = AppScope.read(context).settings.language;
+    final ok = await TelemetryService.instance.sendSurvey(
+      rating: value,
+      comment: comment,
+      lang: lang,
+    );
+    messenger.showSnackBar(
+      SnackBar(content: Text(t.get(ok ? 'surveyThanks' : 'surveyFailed'))),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -195,6 +272,18 @@ class SettingsScreen extends StatelessWidget {
               icon: Icons.shield_outlined,
               title: t.get('privacyTerms'),
               onTap: () => open(const PrivacyScreen()),
+            ),
+            SettingsTile(
+              icon: Icons.privacy_tip_outlined,
+              title: t.get('consentTitle'),
+              subtitle: t.get('consentSettingsSubtitle'),
+              onTap: () => open(const ConsentScreen()),
+            ),
+            SettingsTile(
+              icon: Icons.rate_review_outlined,
+              title: t.get('surveyTitle'),
+              subtitle: t.get('surveySubtitle'),
+              onTap: () => _openSurvey(context),
             ),
             SettingsTile(
               icon: Icons.help_outline_rounded,

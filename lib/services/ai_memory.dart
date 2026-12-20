@@ -1,7 +1,12 @@
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config.dart';
 import '../models.dart';
 import 'local_cipher.dart';
 
@@ -22,7 +27,41 @@ class AiMemoryStore {
 
   static const int maxFacts = 40;
 
+  /// One cloud memory document per AI: users/{uid}/ai_memory/{aiId}.
+  static const aiIds = ['askoptsam', 'aeye', 'voice'];
+
   final LocalCipher _cipher;
+
+  bool get _cloudReady {
+    if (!AppConfig.firebaseConfigured) return false;
+    try {
+      if (Firebase.apps.isEmpty) return false;
+      return fb.FirebaseAuth.instance.currentUser != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  CollectionReference<Map<String, dynamic>> _cloudMemory(
+    String uid,
+    String aiId,
+  ) => FirebaseFirestore.instance
+      .collection('users')
+      .doc(uid)
+      .collection('ai_memory');
+
+  Future<void> _syncCloud(String uid, String aiId, List<String> facts) async {
+    if (!_cloudReady) return;
+    try {
+      await _cloudMemory(uid, aiId).doc(aiId).set({
+        'ai': aiId,
+        'facts': facts,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).timeout(const Duration(seconds: 6));
+    } catch (error) {
+      debugPrint('AI memory cloud sync skipped: $error');
+    }
+  }
 
   String _suffix(String uid) =>
       base64Url.encode(utf8.encode(uid)).replaceAll('=', '');
@@ -33,38 +72,68 @@ class AiMemoryStore {
   /// Plain string-list store written by older builds, migrated on read.
   String _legacyKey(String uid) => 'ai_memory_${_suffix(uid)}';
 
-  Future<List<String>> loadFacts(String uid) async {
+  Future<List<String>> loadFacts(String uid, {String aiId = 'askoptsam'}) async {
     final prefs = await SharedPreferences.getInstance();
+    var facts = <String>[];
     final raw = prefs.getString(_key(uid));
     if (raw != null && raw.isNotEmpty) {
       final clear = await _cipher.tryDecrypt(raw);
-      if (clear == null) return const [];
-      try {
-        final decoded = jsonDecode(clear);
-        if (decoded is List) {
-          return decoded.map((e) => e.toString()).toList();
-        }
-      } catch (_) {
-        return const [];
+      if (clear != null) {
+        try {
+          final decoded = jsonDecode(clear);
+          if (decoded is List) {
+            facts = decoded.map((e) => e.toString()).toList();
+          }
+        } catch (_) {}
       }
-      return const [];
+    } else {
+      final legacy = prefs.getStringList(_legacyKey(uid));
+      if (legacy != null && legacy.isNotEmpty) {
+        await prefs.setString(
+          _key(uid),
+          await _cipher.encrypt(jsonEncode(legacy)),
+        );
+        await prefs.remove(_legacyKey(uid));
+        facts = legacy;
+      }
     }
 
-    final legacy = prefs.getStringList(_legacyKey(uid));
-    if (legacy != null && legacy.isNotEmpty) {
-      await prefs.setString(
-        _key(uid),
-        await _cipher.encrypt(jsonEncode(legacy)),
-      );
-      await prefs.remove(_legacyKey(uid));
-      return legacy;
+    // Pull the server-side copy for this AI and merge it with local facts.
+    if (_cloudReady) {
+      try {
+        final snap = await _cloudMemory(uid, aiId)
+            .doc(aiId)
+            .get()
+            .timeout(const Duration(seconds: 6));
+        final cloud = snap.data()?['facts'];
+        if (cloud is List && cloud.isNotEmpty) {
+          final merged = [...facts];
+          for (final item in cloud) {
+            final fact = item.toString();
+            if (fact.isNotEmpty && !merged.contains(fact)) merged.add(fact);
+          }
+          if (merged.length != facts.length) {
+            facts = merged;
+            await prefs.setString(
+              _key(uid),
+              await _cipher.encrypt(jsonEncode(facts)),
+            );
+          }
+        }
+      } catch (error) {
+        debugPrint('AI memory cloud load skipped: $error');
+      }
     }
-    return const [];
+    return facts;
   }
 
   /// Merges facts mentioned in [messages] into the stored memory.
   /// Returns the full stored fact list afterwards.
-  Future<List<String>> record(String uid, List<ChatMessage> messages) async {
+  Future<List<String>> record(
+    String uid,
+    List<ChatMessage> messages, {
+    String aiId = 'askoptsam',
+  }) async {
     final existing = await loadFacts(uid);
     final merged = [...existing];
     for (final fact in extractFacts(messages)) {
@@ -78,13 +147,26 @@ class AiMemoryStore {
       _key(uid),
       await _cipher.encrypt(jsonEncode(trimmed)),
     );
+    await _syncCloud(uid, aiId, trimmed);
     return trimmed;
   }
 
-  Future<void> clear(String uid) async {
+  Future<void> clear(String uid, {String? aiId}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key(uid));
     await prefs.remove(_legacyKey(uid));
+    if (!_cloudReady) return;
+    final ids = aiId == null ? aiIds : [aiId];
+    for (final id in ids) {
+      try {
+        await _cloudMemory(
+          uid,
+          id,
+        ).doc(id).delete().timeout(const Duration(seconds: 6));
+      } catch (error) {
+        debugPrint('AI memory cloud delete skipped: $error');
+      }
+    }
   }
 
   /// Keyword rules: canonical fact key -> (English label, Kiswahili label,

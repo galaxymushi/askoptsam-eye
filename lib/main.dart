@@ -1,9 +1,12 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
 import 'config.dart';
+import 'screens/consent_screen.dart';
 import 'eye/services/app_settings.dart';
 import 'eye/services/speech_service.dart';
 import 'l10n.dart';
@@ -13,6 +16,7 @@ import 'services/auth_service.dart';
 import 'services/chat_store.dart';
 import 'services/local_notifications.dart';
 import 'services/settings_controller.dart';
+import 'services/telemetry_service.dart';
 import 'theme.dart';
 import 'widgets/ui.dart';
 import 'widgets/update_gate.dart';
@@ -47,6 +51,16 @@ Future<void> main() async {
     store: createChatStore(cloud: auth.isCloud),
   );
   state.restoreSession();
+
+  // Crash reports (only sent when the user allowed them in consent).
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    TelemetryService.instance.recordCrash(details.exception, details.stack);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    TelemetryService.instance.recordCrash(error, stack);
+    return false;
+  };
 
   runApp(AskOptSamApp(state: state));
 
@@ -95,7 +109,11 @@ class RootGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     if (!app.ready) return const SplashScreen();
-    return app.user == null ? const WelcomeScreen() : const AppShell();
+    if (app.user == null) return const WelcomeScreen();
+    if (!AppSettings.instance.consentDone) {
+      return const ConsentScreen(firstRun: true);
+    }
+    return const AppShell();
   }
 }
 

@@ -21,7 +21,7 @@ class LegalText {
   LegalText._();
 
   static String updated(String lang) =>
-      lang == 'sw' ? '8 Novemba 2026' : '8 November 2026';
+      lang == 'sw' ? '20 Desemba 2026' : '20 December 2026';
 
   static String intro(String lang) => lang == 'sw'
       ? 'AskOptSam (ikiwemo Eye · Msaidizi wa Maono) ni msaidizi wa elimu ya '
@@ -209,6 +209,76 @@ class LegalText {
           'or profile details, (c) withdraw consent at any time by deleting '
           'your chats or account, and (d) contact our privacy team at '
           'optsamtz@gmail.com or via Help and feedback.',
+    ),
+
+    LegalSection(
+      titleSw: 'Ridhaa Yako na Udhibiti wa Data',
+      titleEn: 'Your Consent and Data Control',
+      bodySw:
+          'Mara ya kwanza unapoingia kwenye akaunti, unachagua kama unakubali '
+          'takwimu za matumizi bila jina, ripoti za hitilafu, na kushiriki '
+          'maswali na majibu ya AI. Kushiriki maswali na majibu ya AI ni hiari '
+          'na kumewashwa tu ukikubali. Unaweza kubadilisha au kuondoa ridhaa '
+          'yako wakati wowote kwenye Mipangilio > Faragha na ridhaa.',
+      bodyEn:
+          'The first time you enter your account, you choose whether to allow '
+          'anonymous usage statistics, crash reports, and sharing of AI '
+          'questions and answers. Sharing AI questions and answers is optional '
+          'and is off until you agree. You can change or withdraw your consent '
+          'at any time in Settings > Privacy and consent.',
+    ),
+    LegalSection(
+      titleSw: 'Maoni (Thumbs Up/Down) na Utafiti wa Watumiaji',
+      titleEn: 'Feedback (Thumbs Up/Down) and User Survey',
+      bodySw:
+          'Unapobonyeza thumbs up au thumbs down kwenye jibu la AI, tunaandika '
+          'thamani ya maoni, sababu ya hiari (kwa thumbs down), kitambulisho '
+          'chako cha uid pekee, lugha, na muda. Hatuandiki jina wala barua pepe '
+          'yako kwenye maoni. Utafiti ni swali moja la hiari kwenye Mipangilio '
+          '(kipimo 1 hadi 5 na maoni ya hiari). Maoni na majibu ya utafiti '
+          'huhifadhiwa kwa miezi 12 kisha hufutwa.',
+      bodyEn:
+          'When you tap thumbs up or thumbs down on an AI answer, we store the '
+          'rating value, an optional reason (for thumbs down), your uid only, '
+          'the language, and the time. We do not store your name or email with '
+          'feedback. The survey is one optional question in Settings (a 1 to 5 '
+          'rating and an optional comment). Feedback and survey answers are '
+          'kept for 12 months and then deleted.',
+    ),
+    LegalSection(
+      titleSw: 'Takwimu za Matumizi na Ripoti za Hitilafu',
+      titleEn: 'Usage Statistics and Crash Reports',
+      bodySw:
+          'Tukikubali, tunahesabu matumizi kwa siku kwenye hati moja ya '
+          'jumla (bila uid, bila jina, bila maudhui ya swali). Tukikubali, app '
+          'inaweza kutuma ripoti ya hitilafu yenye uid, aina ya kifaa, toleo '
+          'la app, na maelezo ya hitilafu. Taarifa hizi husaidia tu kuboresha '
+          'app na huhifadhiwa kwa miezi 12.',
+      bodyEn:
+          'With your consent, we count daily usage in one aggregate document '
+          '(no uid, no name, no question text). With your consent, the app may '
+          'send a crash report with your uid, device type, app version, and the '
+          'error details. This data is used only to improve the app and is kept '
+          'for 12 months.',
+    ),
+    LegalSection(
+      titleSw: 'Kumbukumbu ya AI (Memory) kwa Kila AI',
+      titleEn: 'AI Memory for Each Assistant',
+      bodySw:
+          'Ili AI ikumbuke mambo muhimu kuhusu afya ya macho yako kwenye '
+          'mazungumzo mapya, app huhifadhi mambo mafupi yanayotolewa kutoka '
+          'kwenye maswali yako mwenyewe (kwa mfano "anavaa miwani"). Kumbukumbu '
+          'hizi huhifadhiwa kwenye simu yako kwa usimbaji fiche na kwenye wingu '
+          '(Cloud Firestore) chini ya akaunti yako pekee, tofauti kwa kila AI: '
+          'AskOptSam, aEye, na Sauti. Unaweza kuzima kumbukumbu au kuzifuta '
+          'wote kwenye mipangilio ya AI.',
+      bodyEn:
+          'So the AI remembers important facts about your eye health in new '
+          'chats, the app stores short facts extracted only from your own '
+          'messages (for example "wears glasses"). These memories are stored '
+          'encrypted on your phone and in the cloud (Cloud Firestore) under '
+          'your account only, separately for each AI: AskOptSam, aEye, and '
+          'Voice. You can turn memory off or clear it all in the AI settings.',
     ),
   ];
 

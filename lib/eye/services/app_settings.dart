@@ -31,6 +31,10 @@ class AppSettings extends ChangeNotifier {
   static const _temperatureKey = 'ai_temperature';
   static const _memoryEnabledKey = 'ai_memory_enabled';
   static const _responseStyleKey = 'ai_response_style';
+  static const _consentDoneKey = 'consent_done';
+  static const _allowAnalyticsKey = 'allow_analytics';
+  static const _allowCrashKey = 'allow_crash';
+  static const _allowAiShareKey = 'allow_ai_share';
 
   /// Personalization presets: how the chat AI should answer. Each preset
   /// also sets the generation temperature.
@@ -55,6 +59,10 @@ class AppSettings extends ChangeNotifier {
   double _temperature = 0.4;
   String _responseStyle = 'balanced';
   bool _memoryEnabled = true;
+  bool _consentDone = false;
+  bool _allowAnalytics = true;
+  bool _allowCrash = true;
+  bool _allowAiShare = false;
 
   static bool _isKnownDeadKey(String key) {
     final k = key.trim();
@@ -83,6 +91,10 @@ class AppSettings extends ChangeNotifier {
   /// Whether the AI may remember facts from past chats and reuse them in
   /// new conversations. User-controlled from the chat AI settings.
   bool get memoryEnabled => _memoryEnabled;
+  bool get consentDone => _consentDone;
+  bool get allowAnalytics => _allowAnalytics;
+  bool get allowCrash => _allowCrash;
+  bool get allowAiShare => _allowAiShare;
   bool get isConfigured => apiKey.isNotEmpty;
 
   Future<void> load() async {
@@ -135,6 +147,10 @@ class AppSettings extends ChangeNotifier {
       _temperature = responseStyles[_responseStyle]!;
     }
     _memoryEnabled = _prefs!.getBool(_memoryEnabledKey) ?? true;
+    _consentDone = _prefs!.getBool(_consentDoneKey) ?? false;
+    _allowAnalytics = _prefs!.getBool(_allowAnalyticsKey) ?? true;
+    _allowCrash = _prefs!.getBool(_allowCrashKey) ?? true;
+    _allowAiShare = _prefs!.getBool(_allowAiShareKey) ?? false;
     notifyListeners();
   }
 
@@ -215,6 +231,24 @@ class AppSettings extends ChangeNotifier {
   Future<void> completeOnboarding() async {
     _hasOnboarded = true;
     await _prefs?.setBool(_onboardedKey, true);
+    notifyListeners();
+  }
+
+  /// Saves the privacy consent choices. Each choice can be changed later in
+  /// Settings; [allowAiShare] is off unless the user turns it on.
+  Future<void> setConsent({
+    required bool allowAnalytics,
+    required bool allowCrash,
+    required bool allowAiShare,
+  }) async {
+    _allowAnalytics = allowAnalytics;
+    _allowCrash = allowCrash;
+    _allowAiShare = allowAiShare;
+    _consentDone = true;
+    await _prefs?.setBool(_consentDoneKey, true);
+    await _prefs?.setBool(_allowAnalyticsKey, allowAnalytics);
+    await _prefs?.setBool(_allowCrashKey, allowCrash);
+    await _prefs?.setBool(_allowAiShareKey, allowAiShare);
     notifyListeners();
   }
 }
