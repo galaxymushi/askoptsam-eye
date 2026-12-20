@@ -1,8 +1,8 @@
 {
-  "version": "2.4.26",
-  "tagName": "v2.4.26",
-  "title": "AskOptSam v2.4.26 (Login Salama, Ubongo wa Website, Maandalizi ya Play Store)",
-  "notes": "Login sasa inakataa barua pepe isiyo sahihi, mfano .cok, na nywila dhaifu. Nywila lazima iwe na herufi kubwa, herufi ndogo, namba na alama maalum. AI sasa hutumia ubongo wa website ya AskOptSam. Ufungaji wa chat umewekwa salama kwenye simu. Mascot imeondolewa. Nembo za vyanzo (WHO, NEI, AAO, NHS) ziko juu. AAB ya Google Play imeandaliwa.",
-  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.26/AskOptSam-v2.4.26.apk",
+  "version": "2.4.29",
+  "tagName": "v2.4.29",
+  "title": "AskOptSam v2.4.29 (Bango la Eye Limeondolewa, Logos Zimekamilika)",
+  "notes": "Bango la Eye — Msaidizi wa Maono limeondolewa kwenye ukurasa wa mazungumzo mapya. Logos za WHO, NHS England na IAPB hazikatiki tena. Build imerekebishwa kwa Flutter mpya.",
+  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.29/app-release.apk",
   "pageUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/latest"
 }

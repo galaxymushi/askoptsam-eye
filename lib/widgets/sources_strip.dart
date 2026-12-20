@@ -52,12 +52,16 @@ class SourcesStrip extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(
-                      asset,
+                    SizedBox(
+                      width: double.infinity,
                       height: boxed ? 40 : 34,
-                      fit: BoxFit.contain,
-                      semanticLabel: name,
-                      filterQuality: FilterQuality.medium,
+                      child: Image.asset(
+                        asset,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.center,
+                        semanticLabel: name,
+                        filterQuality: FilterQuality.medium,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(

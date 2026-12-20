@@ -587,11 +587,6 @@ class ChatScreenState extends State<ChatScreen> {
                           boxed: false,
                           margin: EdgeInsets.fromLTRB(22, 14, 22, 0),
                         ),
-                        if (widget.onOpenEye != null)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
-                            child: _EyeShortcutBanner(onTap: widget.onOpenEye!),
-                          ),
                         _SuggestionChips(
                           onPick: _send,
                           dailyQuestions: _dailyBriefing.questions(t.language),
@@ -1907,89 +1902,6 @@ class _ErrorCard extends StatelessWidget {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EyeShortcutBanner extends StatelessWidget {
-  const _EyeShortcutBanner({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF0038A8), Color(0xFF0A5FF2)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x330038A8),
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Image.asset(
-                  'assets/branding/eye_logo.png',
-                  fit: BoxFit.contain,
-                ),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Eye — Msaidizi wa Maono',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Tazama dunia kwa sauti · Soma, Uliza, Elezea',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFFD6E3FF),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Colors.white,
-                size: 16,
-              ),
-            ],
-          ),
         ),
       ),
     );
