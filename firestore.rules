@@ -45,6 +45,12 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == resource.data.uid;
     }
 
+    // The app owner can read feedback and anonymous usage data.
+    function isAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email in ['optsamtz@gmail.com', 'optsamclinical@gmail.com'];
+    }
+
     // Verify UID hasn't been tampered with on create
     function uidUnchanged() {
       return !('uid' in request.resource.data) ||
@@ -133,6 +139,11 @@ service cloud.firestore {
       allow update: if isOwner(userId) && uidNotModified() && isValidUser(request.resource.data);
       allow delete: if isOwner(userId);
 
+      // AI memory: one document per AI (askoptsam, aeye, voice), owner-only.
+      match /ai_memory/{aiId} {
+        allow read, write: if isOwner(userId);
+      }
+
       // User chat sessions: strictly owner-only access with schema & immutability checks
       match /sessions/{sessionId} {
         allow read: if isOwner(userId);
@@ -143,6 +154,47 @@ service cloud.firestore {
           areImmutableFieldsUnchanged(['id', 'createdAt']);
         allow delete: if isOwner(userId);
       }
+    }
+
+    // Owner feedback (thumbs up/down + optional reason). Owner writes, admin reads.
+    match /feedback/{docId} {
+      allow create: if isAuthenticated() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.value in ['up', 'down'];
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // One optional survey answer per user submission.
+    match /survey_responses/{docId} {
+      allow create: if isAuthenticated() &&
+        request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Crash reports used to fix app errors.
+    match /crash_reports/{docId} {
+      allow create: if isAuthenticated() &&
+        request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // AI question/answer samples, only when the user agreed to share them.
+    match /ai_samples/{docId} {
+      allow create: if isAuthenticated() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.shareAi == true;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Anonymous daily usage counters (one document per day).
+    match /usage/{dayKey} {
+      allow read: if isAdmin();
+      allow create, update: if isAuthenticated();
+      allow delete: if false;
     }
 
     // Default deny on all other paths
