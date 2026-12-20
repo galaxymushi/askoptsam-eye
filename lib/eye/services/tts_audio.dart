@@ -216,3 +216,59 @@ String? ttsMimeType(Map<String, dynamic> data) {
   }
   return null;
 }
+
+
+/// Raw mono 16-bit PCM extracted from an audio response, with its sample rate.
+class RawPcmAudio {
+  const RawPcmAudio(this.pcm, this.sampleRate);
+
+  final Uint8List pcm;
+  final int sampleRate;
+}
+
+/// Reads audio returned by the hosted TTS endpoint. Gemini may send a RIFF
+/// WAV container or bare PCM; both are accepted here.
+RawPcmAudio? pcmFromAudioBytes(
+  Uint8List bytes, {
+  String? mimeType,
+  int fallbackSampleRate = 24000,
+}) {
+  if (bytes.length < 4) return null;
+  final isWav =
+      bytes.length >= 44 &&
+      bytes[0] == 0x52 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x46 &&
+      bytes[8] == 0x57 &&
+      bytes[9] == 0x41 &&
+      bytes[10] == 0x56 &&
+      bytes[11] == 0x45;
+
+  if (!isWav) {
+    return RawPcmAudio(
+      bytes,
+      sampleRateFromMime(mimeType, fallback: fallbackSampleRate),
+    );
+  }
+
+  final bd = ByteData.sublistView(bytes);
+  var sampleRate = sampleRateFromMime(mimeType, fallback: 24000);
+  Uint8List? pcm;
+  var offset = 12;
+  while (offset + 8 <= bytes.length) {
+    final id = String.fromCharCodes(bytes.sublist(offset, offset + 4));
+    final size = bd.getUint32(offset + 4, Endian.little);
+    if (id == 'fmt ' && offset + 8 + 16 <= bytes.length) {
+      sampleRate = bd.getUint32(offset + 8 + 4, Endian.little);
+    } else if (id == 'data') {
+      final start = offset + 8;
+      final end = (start + size).clamp(start, bytes.length);
+      pcm = bytes.sublist(start, end);
+      break;
+    }
+    offset += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  if (pcm == null || pcm.isEmpty) return null;
+  return RawPcmAudio(pcm, sampleRate);
+}

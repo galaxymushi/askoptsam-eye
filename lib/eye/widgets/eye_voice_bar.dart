@@ -233,16 +233,28 @@ class EyeVoiceCommandBar extends StatefulWidget {
   State<EyeVoiceCommandBar> createState() => _EyeVoiceCommandBarState();
 }
 
-class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
+class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar>
+    with SingleTickerProviderStateMixin {
   final SpeechToText _speech = SpeechToText();
+  late final AnimationController _pulse;
   bool _ready = false;
   bool _listening = false;
   String _heard = '';
   Timer? _commitTimer;
 
   @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+  }
+
+  @override
   void dispose() {
     _commitTimer?.cancel();
+    _pulse.dispose();
     _speech.stop();
     super.dispose();
   }
@@ -324,7 +336,6 @@ class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
     final intent = parseEyeVoiceCommand(spoken);
     final s = S.of(context);
 
-    // Handle global speed / stop commands directly if needed, then delegate
     if (intent.type == EyeVoiceIntentType.faster) {
       final next = (AppSettings.instance.speechRate + 0.25).clamp(0.25, 2.0);
       await AppSettings.instance.setSpeechRate(next);
@@ -356,10 +367,18 @@ class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final theme = Theme.of(context);
+    final hasSpeech = _heard.trim().isNotEmpty;
+    final quietLabel = s.pick(
+      'Nasikiliza... ongea sasa',
+      'Listening... speak now',
+    );
+    final speakingLabel = s.pick(
+      'Nasikiliza... nimesikia',
+      'Listening... I hear you',
+    );
     final label = _listening
-        ? (_heard.isNotEmpty
-              ? '"$_heard"'
-              : s.pick('Nasikiliza amri yako...', 'Listening for command...'))
+        ? (hasSpeech ? '"$_heard"' : quietLabel)
         : s.pick(
             'Amri ya Sauti (Tochi, Elezea, Soma, Tafuta...)',
             'Voice Command (Torch, Describe, Read, Find...)',
@@ -367,18 +386,156 @@ class _EyeVoiceCommandBarState extends State<EyeVoiceCommandBar> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: FilledButton.icon(
-        onPressed: _toggle,
-        icon: Icon(_listening ? Icons.stop_circle : Icons.mic, size: 30),
-        label: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(68),
-          backgroundColor: _listening
-              ? const Color(0xFF00C853)
-              : Theme.of(context).colorScheme.tertiary,
-          foregroundColor: Colors.white,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_listening)
+            Semantics(
+              liveRegion: true,
+              label: hasSpeech ? speakingLabel : quietLabel,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                decoration: BoxDecoration(
+                  color: hasSpeech
+                      ? const Color(0xFFE8F5E9)
+                      : theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: hasSpeech
+                        ? const Color(0xFF00C853)
+                        : theme.colorScheme.primary,
+                    width: 2.5,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        _ListeningMic(pulse: _pulse, active: hasSpeech),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            hasSpeech ? speakingLabel : quietLabel,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: hasSpeech
+                                  ? const Color(0xFF1B5E20)
+                                  : theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (context, _) {
+                        final t = _pulse.value;
+                        return SizedBox(
+                          height: 64,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: List.generate(9, (index) {
+                              final mid = (index - 4).abs() / 4.0;
+                              final base = hasSpeech ? 18.0 : 8.0;
+                              final swing = hasSpeech ? 40.0 : 12.0;
+                              final height =
+                                  base +
+                                  (1 - mid) * swing * (0.35 + 0.65 * t);
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 160),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                width: 5,
+                                height: height,
+                                decoration: BoxDecoration(
+                                  color: hasSpeech
+                                      ? const Color(0xFF00C853)
+                                      : theme.colorScheme.primary.withValues(
+                                          alpha: 0.65,
+                                        ),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              );
+                            }),
+                          ),
+                        );
+                      },
+                    ),
+                    if (hasSpeech) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        '"$_heard"',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF1B5E20),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          FilledButton.icon(
+            onPressed: _toggle,
+            icon: Icon(_listening ? Icons.stop_circle : Icons.mic, size: 30),
+            label: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(68),
+              backgroundColor: _listening
+                  ? const Color(0xFF00C853)
+                  : theme.colorScheme.tertiary,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Pulsing microphone badge shown while aEye listens for a voice command.
+class _ListeningMic extends StatelessWidget {
+  const _ListeningMic({required this.pulse, required this.active});
+
+  final Animation<double> pulse;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF00C853);
+    return AnimatedBuilder(
+      animation: pulse,
+      builder: (context, _) {
+        final t = pulse.value;
+        return Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: active ? green : const Color(0xFFE8F5E9),
+            boxShadow: [
+              BoxShadow(
+                color: green.withValues(alpha: 0.25 + 0.35 * t),
+                blurRadius: 8 + 10 * t,
+                spreadRadius: 1 + 4 * t,
+              ),
+            ],
+          ),
+          child: Icon(
+            Icons.mic,
+            color: active ? Colors.white : green,
+            size: 28,
+          ),
+        );
+      },
     );
   }
 }

@@ -7,6 +7,8 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../config.dart';
+
 import 'app_settings.dart';
 import 'gemini_http.dart';
 import 'tts_audio.dart';
@@ -64,7 +66,6 @@ class GeminiVoice {
   /// sentence) in the background so it plays with zero network delay.
   void prefetchFirstSentence(String text) {
     final settings = AppSettings.instance;
-    if (!settings.isConfigured) return;
     final cleaned = _cleanForTts(text);
     if (cleaned.isEmpty) return;
     final clipText = cleaned.length <= 420
@@ -178,7 +179,7 @@ class GeminiVoice {
   Future<bool> speak(String text) async {
     final settings = AppSettings.instance;
     final cleaned = _cleanForTts(text);
-    if (cleaned.isEmpty || !settings.isConfigured) return false;
+    if (cleaned.isEmpty) return false;
 
     final runId = ++_activeRunId;
     try {
@@ -361,6 +362,56 @@ class GeminiVoice {
   }
 
   Future<_PcmChunk?> _synthesizePcm(
+    String apiKey,
+    String text,
+    String voice,
+  ) async {
+    if (apiKey.trim().isNotEmpty) {
+      final direct = await _synthesizeDirectPcm(apiKey, text, voice);
+      if (direct != null) return direct;
+    }
+    return _synthesizeHostedPcm(text, voice);
+  }
+
+  /// Uses the hosted AskOptSam server (`POST /api/tts`) so the real Gemini
+  /// voice works on every install, even with no Gemini key on the phone.
+  Future<_PcmChunk?> _synthesizeHostedPcm(String text, String voice) async {
+    final base = AppConfig.aiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    if (base.isEmpty) return null;
+    try {
+      final sw = Stopwatch()..start();
+      final response = await GeminiHttp.client
+          .post(
+            Uri.parse('$base/api/tts'),
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'text': text,
+              'voice': voice,
+              'lang': AppSettings.instance.language.name,
+            }),
+          )
+          .timeout(const Duration(seconds: 25));
+      sw.stop();
+      debugPrint(
+        'GeminiVoice hosted TTS: HTTP ${response.statusCode} in ${sw.elapsedMilliseconds}ms (${response.bodyBytes.length} bytes)',
+      );
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is! Map || data['audio'] is! String) return null;
+      final bytes = base64Decode(data['audio'] as String);
+      final mime = data['mimeType'] is String
+          ? data['mimeType'] as String
+          : null;
+      final parsed = pcmFromAudioBytes(bytes, mimeType: mime);
+      if (parsed == null || parsed.pcm.isEmpty) return null;
+      return _PcmChunk(parsed.pcm, parsed.sampleRate);
+    } catch (e) {
+      debugPrint('GeminiVoice hosted TTS error: $e');
+      return null;
+    }
+  }
+
+  Future<_PcmChunk?> _synthesizeDirectPcm(
     String apiKey,
     String text,
     String voice,

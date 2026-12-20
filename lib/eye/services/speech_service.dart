@@ -94,31 +94,25 @@ class SpeechService {
     final runId = ++_speechRunId;
     isSpeaking.value = true;
 
-    final settings = AppSettings.instance;
-    if (settings.isConfigured) {
-      final started = await GeminiVoice.instance.speak(cleaned);
-      if (runId != _speechRunId || (!force && !isEyeTabActive)) {
-        return;
-      }
-      if (started) {
-        _geminiCompletion = GeminiVoice.instance.onComplete.listen((_) {
-          if (runId == _speechRunId) {
-            isSpeaking.value = false;
-          }
-        });
-        return;
-      }
-      // Keep pure Gemini AI voice without falling back to robotic device TTS.
-      debugPrint(
-        'SpeechService: Gemini voice did not start; suppressing robotic device TTS fallback.',
-      );
-      if (runId == _speechRunId) {
-        isSpeaking.value = false;
-      }
+    // Gemini voice first, on every screen: hosted through the AskOptSam server
+    // when no key is saved, or direct with the user's own key.
+    final started = await GeminiVoice.instance.speak(cleaned);
+    if (runId != _speechRunId || (!force && !isEyeTabActive)) {
       return;
     }
-
-    if (runId != _speechRunId || (!force && !isEyeTabActive)) return;
+    if (started) {
+      _geminiCompletion = GeminiVoice.instance.onComplete.listen((_) {
+        if (runId == _speechRunId) {
+          isSpeaking.value = false;
+        }
+      });
+      return;
+    }
+    // Gemini voice could not be reached (for example, no internet). Fall back
+    // to the phone engine so the user is never left in silence.
+    debugPrint(
+      'SpeechService: Gemini voice unavailable; using device TTS fallback.',
+    );
     await _speakWithDevice(cleaned, runId, force: force);
   }
 

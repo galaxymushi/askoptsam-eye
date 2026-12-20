@@ -209,9 +209,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: (_testingVoice || !_settings.isConfigured)
-                ? null
-                : _testVoice,
+            onPressed: _testingVoice ? null : _testVoice,
             icon: _testingVoice
                 ? const SizedBox(
                     width: 24,
@@ -436,8 +434,8 @@ class _ApiKeyCardState extends State<_ApiKeyCard> {
           const SizedBox(height: 6),
           Text(
             s.pick(
-              'aEye inahitaji ufunguo wa bure wa Gemini API ili kusoma maandishi, kuelezea mazingira, na kujibu maswali ya picha.',
-              'aEye requires a free Gemini API key to transcribe text, describe scenes, and answer vision questions.',
+              'Ufunguo wa Gemini ni hiari. Bila ufunguo, aEye hutumia seva ya AskOptSam kwa sauti, kusoma maandishi, kuelezea mazingira, na kujibu maswali ya picha.',
+              'A Gemini key is optional. Without one, aEye uses the AskOptSam server for voice, reading text, describing scenes, and answering image questions.',
             ),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

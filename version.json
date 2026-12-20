@@ -1,8 +1,8 @@
 {
-  "version": "2.4.29",
-  "tagName": "v2.4.29",
-  "title": "AskOptSam v2.4.29 (Bango la Eye Limeondolewa, Logos Zimekamilika)",
-  "notes": "Bango la Eye — Msaidizi wa Maono limeondolewa kwenye ukurasa wa mazungumzo mapya. Logos za WHO, NHS England na IAPB hazikatiki tena. Build imerekebishwa kwa Flutter mpya.",
-  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.29/app-release.apk",
+  "version": "2.4.30",
+  "tagName": "v2.4.30",
+  "title": "AskOptSam v2.4.30 (Sauti ya Gemini Kwenye aEye + UI ya Kusikiliza)",
+  "notes": "aEye sasa inatumia sauti ya Gemini kwenye kila skrini: kukaribisha, miongozo, kusoma, kuelezea na kujibu. Seva ya AskOptSam inatoa sauti, hivyo hata bila ufunguo wa Gemini. UI ya kusikiliza imeboreshwa: inaonyesha wakati unavyoongea na wakati umekaa kimya.",
+  "downloadUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/download/v2.4.30/app-release.apk",
   "pageUrl": "https://github.com/galaxymushi/askoptsam-eye/releases/latest"
 }
